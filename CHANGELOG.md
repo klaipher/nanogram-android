@@ -3,6 +3,10 @@
 Newest first: version, build number, date, commit; what changed and how.
 
 
+## Unreleased
+
+- **tgcalls pin 9f88f1d -> ab989f37** (klaipher/tgcalls `nanogram`, fast-forward; `shared/` -> nanogram-deps 782b457): outgoing video raises the transport start bitrate to 600 kbps (camera) / 700 kbps (screen) when the estimate is below it, so video no longer starts at the lowest quality after an audio-only phase (`InstanceV2Impl`, `VideoStartBitratePolicy.h`); call logs shorten IP addresses and drop the ICE password and DTLS fingerprints (`CallLogRedaction.h`, used by InstanceV2Impl, InstanceV2CompatImpl, InstanceV2ReferenceImpl, ReflectorPort, CallCoreHost). Same commit as iOS fcff00b2c and the Mac. Found in the iOS tester log report of 2026-11-25.
+
 ## 13.2.2 (202611151830) — 2026-11-15 — source 9471adb (since 202611150919 / d1321b0)
 
 - **Release check**: `ng check` passed at 9471adb (arm64 debug build + all JVM tests, including the new `NanogramOpusSkipTest`, `NanogramOpusEnhancementTest` and `NanogramLinkHygieneTest`); this release build (R8) is the first build of the cleanup and the voice-enhancement switch. Device checks pending: voice playback with the switch on and off, Bluetooth-recorded voice messages, link cleaning.
