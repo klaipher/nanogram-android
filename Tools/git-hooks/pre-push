@@ -25,6 +25,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 done
 if [ "$need_check" = 1 ]; then
   [ "$records_touched" = 1 ] || echo "pre-push: warning: product code changed but CHANGELOG.md / NANOGRAM-CHANGES.md were not updated" >&2
+  # Git exports GIT_DIR (and friends) to hooks in linked worktrees; `ng` runs `git -C <submodule>` and would read the
+  # superproject's repository instead of the submodule's.
+  for var in $(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$var"; done
   exec "$root/Tools/dev/ng" check
 fi
 exit 0

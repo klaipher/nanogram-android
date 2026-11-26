@@ -5,6 +5,7 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **pre-push hook in a linked worktree**: Git exports `GIT_DIR` to hooks there, so `ng check`'s cache key ran `git -C <submodule> diff HEAD` against the superproject's repository (a 177 MB diff that failed to decode and stopped every push from `~/Projects/wt/`). The hook unsets every `GIT_*` variable before `exec ng check`, as the iOS and Mac hooks already do.
 - **tgcalls pin 9f88f1d -> ab989f37** (klaipher/tgcalls `nanogram`, fast-forward; `shared/` -> nanogram-deps 782b457): outgoing video raises the transport start bitrate to 600 kbps (camera) / 700 kbps (screen) when the estimate is below it, so video no longer starts at the lowest quality after an audio-only phase (`InstanceV2Impl`, `VideoStartBitratePolicy.h`); call logs shorten IP addresses and drop the ICE password and DTLS fingerprints (`CallLogRedaction.h`, used by InstanceV2Impl, InstanceV2CompatImpl, InstanceV2ReferenceImpl, ReflectorPort, CallCoreHost). Same commit as iOS fcff00b2c and the Mac. Found in the iOS tester log report of 2026-11-25.
 
 ## 13.2.2 (202611151830) — 2026-11-15 — source 9471adb (since 202611150919 / d1321b0)
