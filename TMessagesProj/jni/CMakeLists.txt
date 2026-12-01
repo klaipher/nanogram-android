@@ -51,15 +51,24 @@ add_subdirectory(
         ${CMAKE_CURRENT_BINARY_DIR}/libyuv
         EXCLUDE_FROM_ALL)
 
-# Abseil: official LTS 20260817.0, the fork's nested submodule (voip/webrtc/third_party/abseil-cpp), the same commit
-# iOS and macOS build.
+# Abseil: d9b93ccc (Chromium's WebRTC M159 roll), the fork's nested submodule (voip/webrtc/third_party/abseil-cpp), the
+# same commit iOS and macOS build. WebRTC M159 needs C++20 and absl picks its std:: aliases by the language level, so it
+# is built as C++20 too (as Telegram-Android 13.4 does).
+set(CMAKE_CXX_STANDARD 20)
 set(ABSL_PROPAGATE_CXX_STD ON)
 set(ABSL_BUILD_TESTING OFF)
 set(ABSL_ENABLE_INSTALL OFF)
+# NDEBUG in every build type, as WebRTC and tgcalls are compiled (voip/CMakeLists.txt): absl's containers change their
+# behaviour by NDEBUG (raw_hash_set's kIsDebug), so its compiled part must agree with the inline code in WebRTC, or a
+# Debug build corrupts hash tables (Telegram-Android 13.4 saw a crash in WebRtcVoiceEngine::RegisterSendChannel).
+get_directory_property(ABSL_SAVED_COMPILE_DEFINITIONS COMPILE_DEFINITIONS)
+add_compile_definitions(NDEBUG)
 add_subdirectory(
         voip/webrtc/third_party/abseil-cpp
         ${CMAKE_CURRENT_BINARY_DIR}/absl
         EXCLUDE_FROM_ALL)
+set_directory_properties(PROPERTIES COMPILE_DEFINITIONS "${ABSL_SAVED_COMPILE_DEFINITIONS}")
+set(CMAKE_CXX_STANDARD 17)
 
 add_library(webrtc_absl INTERFACE)
 target_link_libraries(webrtc_absl INTERFACE

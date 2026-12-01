@@ -11,6 +11,8 @@
 -keep class org.webrtc.* { *; }
 -keep class org.webrtc.audio.* { *; }
 -keep class org.webrtc.voiceengine.* { *; }
+# jni_zero (WebRTC M159): native code binds Java_org_jni_1zero_GEN_1JNI_* symbols and looks up the runtime classes by name.
+-keep class org.jni_zero.** { *; }
 # org.telegram.messenger: only the names that native code and reflection resolve at runtime.
 # Before changing these rules run NanogramR8KeepRulesTest (checks the theme-description-fields block).
 # Static JNI exports Java_org_telegram_messenger_<Class>_<method> (Utilities, Intro, MediaController, MrzRecognizer).

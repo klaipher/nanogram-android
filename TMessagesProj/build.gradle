@@ -128,20 +128,19 @@ android {
         }
     }
 
-    // org.webrtc comes from the shared WebRTC fork (submodule jni/voip/webrtc, klaipher/webrtc nanogram), the same
-    // directories its Android build uses, without tests. The Java the app used to copy into src/main/java/org/webrtc
-    // is in the fork, including the Telegram-modified classes (they compile only inside this app).
+    // org.webrtc and org.jni_zero come from the shared WebRTC fork (submodule jni/voip/webrtc, klaipher/webrtc), the
+    // directories Telegram-Android 13.4 copies into its webrtc module: M159's Android Java plus Telegram's four crash
+    // guards, the jni_zero runtime, and the generated JNI proxies, GEN_JNI and enums (nanogram/android-generated/java).
+    // org.webrtc.voiceengine (the legacy audio device's Java) is app code in src/main/java, next to jni/voip/legacy_adm.
     sourceSets {
         main {
             java.srcDirs += [
                 'jni/voip/webrtc/sdk/android/api',
                 'jni/voip/webrtc/sdk/android/src/java',
-                'jni/voip/webrtc/modules/audio_device/android/java/src',
                 'jni/voip/webrtc/rtc_base/java/src',
+                'jni/voip/webrtc/third_party/jni_zero/java/src',
+                'jni/voip/webrtc/nanogram/android-generated/java',
             ]
-            // Upstream-only class the app never carried: it needs EglBase.EglConnection, which the Telegram-modified
-            // EglBase.java in the fork does not have, so it cannot compile here. The other 173 files are the old org/webrtc set.
-            java.exclude '**/org/webrtc/EglThread.java'
         }
     }
 

@@ -42,9 +42,10 @@ Everything goes through `Tools/dev/ng` (`ng --help`): `setup`, `doctor`, `prebui
 ## Layout
 
 - `TMessagesProj/` — the app library: Java UI and logic (`src/main/java/org/telegram`), native code (`jni/`: tgnet,
-  voip/tgcalls, tlottie, sqlite, wallet; prebuilt static libraries are built by `ng prebuild` from the scripts in `jni/prebuild` into `~/.cache/nanogram-android/prebuild/<key>`; nothing is committed, and CMake fails without `nanogramPrebuildDir`). WebRTC (C++ and `org.webrtc` Java) is the
-  submodule `jni/voip/webrtc` (klaipher/webrtc `nanogram`, shared with iOS/macOS); its nested abseil, libsrtp and crc32c
-  are the only copies of those libraries.
+  voip/tgcalls, tlottie, sqlite, wallet; prebuilt static libraries are built by `ng prebuild` from the scripts in `jni/prebuild` into `~/.cache/nanogram-android/prebuild/<key>`; nothing is committed, and CMake fails without `nanogramPrebuildDir`). WebRTC (C++, `org.webrtc` and `org.jni_zero`
+  Java, generated JNI glue) is the submodule `jni/voip/webrtc` (klaipher/webrtc, M159, shared with iOS/macOS); its nested
+  abseil, libsrtp, crc32c and sframe are the only copies of those libraries. Telegram's Android-only call code is app code
+  as upstream keeps it (`jni/voip/legacy_adm` + `org.webrtc.voiceengine`, `jni/voip/broadcast`, `jni/voip/webrtc_sources.cmake`).
 - `TMessagesProj_App/` — the application module we ship (`afat` flavor, arm64 by default).
 - `TMessagesProj_Modules/media` — androidx/media fork (submodule).
 - `buildSrc/` — Gradle plugins that generate strings, TL schema code and assets.
