@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build static libopus for Android: floating point, with Opus 1.6 speech enhancement (OSCE: LACE, NoLACE and bandwidth
-# extension) compiled in. The decoder runs it only when a caller raises the decoder complexity (FFmpeg's libopus decoder
-# options osce_complexity / osce_bwe, set by the opt-in "Enhance voice messages" switch), so every other decode, including
-# calls, stays at complexity 0.
+# Build static libopus for Android: floating point, with the decoder's neural parts compiled in: deep PLC (1:1 calls raise
+# the decoder complexity to 5 to conceal lost packets, tgcalls AudioLossPolicy.h) and Opus 1.6 speech enhancement (OSCE:
+# LACE, NoLACE and bandwidth extension; FFmpeg's libopus decoder options osce_complexity / osce_bwe, set by the opt-in
+# "Enhance voice messages" switch). Every other decode stays at complexity 0, bit-identical to a build without them.
 #
 # Expected layout:
 #
