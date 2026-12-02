@@ -22,7 +22,8 @@
 	url = https://github.com/xiph/opusfile.git
 [submodule "TMessagesProj/jni/third_party/xiph/opus"]
 	path = TMessagesProj/jni/third_party/xiph/opus
-	url = https://github.com/xiph/opus.git
+	url = https://github.com/klaipher/opus.git
+	branch = nanogram
 [submodule "TMessagesProj/jni/third_party/libyuv"]
 	path = TMessagesProj/jni/third_party/libyuv
 	url = https://github.com/klaipher/libyuv.git
