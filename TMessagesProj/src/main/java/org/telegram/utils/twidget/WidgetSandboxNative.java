@@ -20,7 +20,7 @@ final class WidgetSandboxNative {
 
     // The bundles under `key`, which create then takes as its directory (the isolated process has no files).
     static native void registerResources(
-            byte[] key, byte[] sandbox, byte[] validator, byte[] renderer, byte[] sandboxBytecode, byte[] validatorBytecode);
+            byte[] key, byte[] sandbox, byte[] validator, byte[] renderer);
 
     static native void destroy(long session);
 

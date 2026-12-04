@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * The engine in its isolated process (WidgetEngineService), one for every widget: each session runs on threads of its
- * own there, with a QuickJS runtime of its own. The process is bound while sessions live and for a while after the
+ * own there, with a Nova engine of its own. The process is bound while sessions live and for a while after the
  * last. When it dies, its sessions are told once (WidgetSandboxSession#onEngineDied) and calls for them go nowhere;
  * the next session starts a new one.
  */

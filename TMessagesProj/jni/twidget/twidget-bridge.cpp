@@ -1,4 +1,4 @@
-// Android binding only. WidgetHost, validator and QuickJS are compiled directly from
+// Android binding only. WidgetHost and the validator are compiled directly from
 // jni/twidget/widget-sandbox; the renderer is TwidgetCore on its litehtml fork (jni/twidget/twidget).
 #include "twidget-bridge.h"
 #include "backend.h"
@@ -1098,18 +1098,12 @@ std::shared_ptr<twidget::SandboxResources> resources(const std::string &path) {
 // The bundles as bytes under `key`, which create then takes as its directory: the isolated process
 // (WidgetEngineService) reads them from the APK's assets and has no files of its own to put them in.
 extern "C" JNIEXPORT void JNICALL Java_org_telegram_utils_twidget_WidgetSandboxNative_registerResources(
-    JNIEnv *e, jclass, jbyteArray key, jbyteArray sandbox, jbyteArray validator, jbyteArray renderer,
-    jbyteArray sandboxBytecode, jbyteArray validatorBytecode) {
+    JNIEnv *e, jclass, jbyteArray key, jbyteArray sandbox, jbyteArray validator, jbyteArray renderer) {
+    // No bytecode (the `.qbc` bundles are QuickJS's): Nova compiles each bundle once a process.
     auto value = std::make_shared<twidget::SandboxResources>();
     value->sandboxBundle = bytes(e, sandbox);
     value->validatorBundle = bytes(e, validator);
     value->rendererBundle = bytes(e, renderer);
-    auto binary = [e](jbyteArray array) {
-        std::string data = bytes(e, array);
-        return std::vector<uint8_t>(data.begin(), data.end());
-    };
-    value->sandboxBytecode = binary(sandboxBytecode);
-    value->validatorBytecode = binary(validatorBytecode);
     std::lock_guard lock(resourcesMutex);
     resourceCache[bytes(e, key)] = std::move(value);
 }
@@ -1457,7 +1451,7 @@ extern "C" bool registerTwidgetNatives(JNIEnv *e) {
     }
     const JNINativeMethod methods[] = {
         BIND(create, "([B[B[BFFI[B[B[B[BZLjava/lang/Object;)J"),
-        BIND(registerResources, "([B[B[B[B[B[B)V"),
+        BIND(registerResources, "([B[B[B[B)V"),
         BIND(destroy, "(J)V"),
         BIND(visible, "(JZ)V"),
         BIND(theme, "(J[B)V"),

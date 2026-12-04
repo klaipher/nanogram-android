@@ -17,7 +17,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * The widget engine's isolated process (`:widgets`, android:isolatedProcess): the widget's JavaScript (QuickJS), the
+ * The widget engine's isolated process (`:widgets`, android:isolatedProcess): the widget's JavaScript (Nova), the
  * validator and the renderer (TwidgetCore on litehtml) run here, from libtwidget.so alone. The process has no
  * permissions, no network and no access to the app's files, so code that escapes the sandbox finds no account, no
  * messages and no keys. The client (WidgetRemoteEngine) paints what it sends and keeps every request and action.
@@ -184,7 +184,7 @@ public final class WidgetEngineService extends Service {
             try (InputStream stream = assets.open("WidgetSandbox/manifest.txt")) {
                 manifest = WidgetSandboxResources.read(stream);
             }
-            byte[] sandbox = null, validator = null, renderer = null, sandboxBytecode = null, validatorBytecode = null;
+            byte[] sandbox = null, validator = null, renderer = null;
             for (String line : manifest.split("\n")) {
                 if (line.isEmpty()) continue;
                 String[] fields = line.split(" ", 2);
@@ -197,8 +197,6 @@ public final class WidgetEngineService extends Service {
                     case "sandbox-bundle.js": sandbox = value; break;
                     case "validator-bundle.js": validator = value; break;
                     case "renderer-bundle.js": renderer = value; break;
-                    case "sandbox-bundle.qbc": sandboxBytecode = value; break;
-                    case "validator-bundle.qbc": validatorBytecode = value; break;
                 }
             }
             if (sandbox == null || validator == null) throw new IllegalStateException("Widget bundles are missing");
@@ -206,7 +204,7 @@ public final class WidgetEngineService extends Service {
             StringBuilder key = new StringBuilder("assets:");
             for (int i = 0; i < 12; i++) key.append(String.format("%02x", hash[i] & 255));
             WidgetSandboxNative.registerResources(key.toString().getBytes(StandardCharsets.UTF_8), sandbox, validator,
-                    renderer, sandboxBytecode, validatorBytecode);
+                    renderer);
             resources = key.toString();
             return resources;
         } catch (RuntimeException error) {

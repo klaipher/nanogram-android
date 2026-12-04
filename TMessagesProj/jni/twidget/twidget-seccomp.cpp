@@ -1,5 +1,5 @@
 // The widget engine process's own seccomp-bpf filter (WidgetEngineService#onCreate), on top of SELinux isolated_app and
-// the zygote's app filter: code that escapes QuickJS should find no way to start programs or processes, and as little
+// the zygote's app filter: code that escapes the JavaScript engine should find no way to start programs or processes, and as little
 // of the kernel's attack surface (perf events, eBPF, userfaultfd, io_uring, keyrings, ptrace) as possible.
 //
 // Two modes. Audit: the listed calls trap (SIGSYS); the handler records them, logged by a thread as "TwidgetSeccomp"

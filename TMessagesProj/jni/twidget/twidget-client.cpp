@@ -1,5 +1,5 @@
 // What the client process needs of the widget engine's code, compiled into the client library (libtmessages) so the
-// client never loads libtwidget.so: that library, QuickJS and the renderer, is mapped only into the isolated engine
+// client never loads libtwidget.so: that library, the JavaScript engine and the renderer, is mapped only into the isolated engine
 // process (WidgetEngineService) and the debug runners' in-process engine. Two pieces, neither of which reads widget
 // code: widget-sandbox's gesture policy (gesture_policy.cpp) and twidget's CPU filter pass (core/src/filters.cpp).
 // Java: org.telegram.utils.twidget.WidgetClientNative, resolved by name (Java_* is exported, exports.map).
