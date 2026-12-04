@@ -5,6 +5,7 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **tgcalls da3494d0 -> 118958d5, nanogram-deps 7c9dcb0 -> 34396b1** (2026-12-04, the same day as iOS and the Mac): klaipher/tgcalls `nanogram` gains Mac-only fixes for the Mac app on WebRTC M159 (`rtp_timestamp()` in the Mac renderers and desktop capturer, the Mac `Package.swift`); no file Android compiles changes.
 - **nanogram-deps 770f618 -> 7c9dcb0** (2026-12-04): the manifest moves widget-sandbox to 204de742, quickjs to 2e9ba705 and twidget to 8a76284b (the pins below) and lists nova (TelegramMessenger/nova-safe a0d05eaa, `TMessagesProj/jni/twidget/nova`); iOS (8d5e25969) and the Mac move the same day.
 - **Widgets on Telegram's telegram-macos 13.3.0 versions, on Nova** (bd73fc89, 7ebb44c1; 2026-12-04, the owner's decision of that day: Telegram's macOS versions merged into our `nanogram` fork branches, then iOS, the Mac and Android move to the merged commits; the fork commits are on `merge/telegram-macos-133`, not pushed; `shared/` not moved):
   - **Pins**: klaipher/widget-sandbox a779a510 -> 204de742 (3f32d2c2 merges Telegram's 914a5012), its nested klaipher/quickjs 5c5b5d89 -> 2e9ba705 (TelegramMessenger/quickjs fbc91d85, `tdesktop-fixes`); klaipher/twidget a23d9781 -> 8a76284b (f24c32ff merges Telegram's 4e91abb4). New submodule `jni/twidget/nova` = TelegramMessenger/nova-safe a0d05eaa (branch `tdesktop-perf`, its tip), the commit telegram-macos 13.3.0 and Telegram-Android 13.4 pin; `.gitmodules` entry as upstream 13.4's.
