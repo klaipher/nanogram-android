@@ -1,20 +1,27 @@
 # The widget projects and the changes made to them here
 
-The widget renderer is built from two public Telegram repositories, git submodules in `jni/twidget/` (since
-2026-11-07; plain-file copies before), next to the Android bridge (`twidget-bridge.cpp/.h`, `twidget.cmake`).
-Both are used exactly at the pinned commits: Telegram changes to them go into the repositories themselves,
+The widget renderer is built from two public Telegram repositories (as Nanogram's forks) and Telegram's JavaScript engine,
+git submodules in `jni/twidget/` (since 2026-11-07; plain-file copies before), next to the Android bridge
+(`twidget-bridge.cpp/.h`, `twidget.cmake`).
+All are used exactly at the pinned commits: Telegram changes to them go into the repositories themselves,
 and this file lists what earlier patches became there.
 
 | Submodule (`jni/twidget/…`) | Repository | Version |
 |---|---|---|
-| `widget-sandbox/` | github.com/klaipher/widget-sandbox, branch `nanogram` | `7dfed64` = Telegram `v0.6.5` (2026-11-14: QuickJS security release `v0.6.4`, the 1024 nesting-depth cap and loop-based deep-DOM walks of `v0.6.5`; new bundles) plus Nanogram's Swift-only commits and a shallow QuickJS submodule; before it `c498cef` on `v0.6.3` |
-| `widget-sandbox/packages/ios/Sources/CQuickJS/quickjs/` | its submodule, github.com/klaipher/quickjs, branch `nanogram` | `7613b6b7` = TelegramMessenger/quickjs `b526a817` (Telegram's `v0.6.4`/`v0.6.5` pin, memory-safety fixes and the `await using` refusal) plus inert host API commits; only its `quickjs.c`, `dtoa.c`, `libregexp.c` and `libunicode.c` are compiled |
-| `twidget/` | github.com/TelegramMessenger/twidget | `4769d72` (2026-11-09: list markers out of a style's range are decimal, roman past 3999 drew one 'M' per thousand. `8c6d311` before it: var() substitution is capped at 16,384 tokens per declaration, and a layout pass at 100,000 + 50 per element boxes, past which the renderer freezes with its badge: nested var() and nested flex/grid/table boxes ran out of memory or hung the host thread. `f385525` before it: repeating gradients of a zero or tiny period draw their average colour; `repeating-linear-gradient(red 50%, blue 50%)` grew its stops until the engine ran out of memory. On main after the reorganisation (`f083a1f`: `core/`, `litehtml/` at the top), which changed only paths since `db9afca`'s layout fixes) |
+| `widget-sandbox/` | github.com/klaipher/widget-sandbox, branch `nanogram` | `204de742` (2026-12-04) = Telegram `914a5012` (telegram-macos 13.3.0: the desktop C++ core runs JavaScript on Nova, `quickjs_context` became `nova_context`, the remote and hosted engine ends, no `.qbc`) merged into `a779a510` (Telegram `v0.6.5` + the Mac remote-engine commits, Nanogram's Swift-only commits); before it `a779a510`, `7dfed64` on `v0.6.5` |
+| `widget-sandbox/packages/ios/Sources/CQuickJS/quickjs/` | its submodule, github.com/klaipher/quickjs, branch `nanogram` | `2e9ba705` = TelegramMessenger/quickjs `fbc91d85` (Telegram's 914a5012 pin, `tdesktop-fixes`) merged into `5c5b5d89`; not compiled on Android since the move to Nova (iOS still runs it) |
+| `twidget/` | github.com/klaipher/twidget, branch `nanogram` | `8a76284b` (2026-12-04) = Telegram `4e91abb4` (telegram-macos 13.3.0: text widths measured in one batch before layout, `text_widths.cpp`; the build-depth, selector, length and gumbo limits) merged into `a23d9781` (Android's `4769d72` line + the Mac's commits + iOS litehtml edits and gumbo limits, its `NANOGRAM-CHANGES.md`) |
+| `nova/` | github.com/TelegramMessenger/nova-safe, branch `tdesktop-perf` | `a0d05eaa`, the commit telegram-macos 13.3.0 and Telegram-Android 13.4 pin: Nova, a JavaScript engine in Rust whose engine crates forbid `unsafe`. Not compiled by CMake: `ng prebuild` runs `prebuild/build_nova.sh` (Telegram-Android 13.4's script, unchanged) into the prebuild cache, `lib/<abi>/libnova_embed_ffi.a` and `include/nova/nova_engine.h` |
 
 What the Android build compiles (`jni/twidget/twidget.cmake`, into `libtwidget.so` alone, not the client library, but for the client's share below): widget-sandbox's C++ core
-(`packages/desktop/sandbox`, without `icu_intl.cpp`, Windows' ICU: Android answers Intl from Java) and QuickJS, twidget's `core/src` and its litehtml fork
-(`litehtml`); `twidget.cmake` generates `tw_ua_stylesheet.h` from widget-sandbox's `profile.json`, as twidget's CMake does. The JS bundles in `assets/WidgetSandbox/WidgetJS` are widget-sandbox's
-`packages/desktop/WidgetJS` of the same commit, byte for byte; `manifest.txt` is their SHA-256.
+(`packages/desktop/sandbox`, without `icu_intl.cpp`, Windows' ICU: Android answers Intl from Java) linked with Nova's prebuilt
+`libnova_embed_ffi.a`, twidget's `core/src` and its litehtml fork (`litehtml`, parsing with its gumbo); `twidget.cmake` generates
+`tw_ua_stylesheet.h` from widget-sandbox's `profile.json`, as twidget's CMake does. The JS bundles in `assets/WidgetSandbox/WidgetJS`
+are what `pnpm build:desktop` makes at the pinned commit; `manifest.txt` is their SHA-256. At `204de742` the committed
+`packages/desktop/WidgetJS` is stale (Telegram's 914a5012 rebuilt the iOS and Android bundles, not the desktop ones; its
+shipped-bundles test fails for desktop), so the three `.js` come from `packages/ios/Sources/WidgetSandboxResources/WidgetJS`,
+the same esbuild output (desktop and iOS both build the `webkit` transport with the same options). No `.qbc` since the move
+to Nova: the engine compiles each bundle once a process.
 
 The Java side is in `org.telegram.utils.twidget` (the bridge's `WidgetSandboxNative` and `WidgetSandboxBackend`,
 the session and the message, painting, the chat's widget messages in `WidgetMedia`, the debug runners), except what
@@ -23,10 +30,10 @@ draws a widget into a View, which stays in `org.telegram.ui.Components`: `RichWi
 
 ## Processes (since 2026-11-07)
 
-A widget's code (its JavaScript in QuickJS, the validator, the TwidgetCore renderer) runs in an isolated process,
+A widget's code (its JavaScript in Nova, the validator, the TwidgetCore renderer) runs in an isolated process,
 `WidgetEngineService` (`android:isolatedProcess`, `:widgets`): no permissions, no network (no `inet` group), no access
 to the app's files, SELinux `isolated_app`; on every Android widgets run on (6+). One process holds every widget,
-each session on threads of its own with a QuickJS runtime of its own: it keeps the app's accounts, messages and keys
+each session on threads of its own with a Nova engine of its own: it keeps the app's accounts, messages and keys
 from widget code, not one widget from another (a process per bot was tried and dropped on 2026-11-08 for the memory,
 about 25 MB PSS a process). It is bound with `BIND_IMPORTANT`, so it runs in the client's scheduling group (top-app
 with the chat on screen; in `foreground` a weak phone kept it on slow cores). The process loads only `libtwidget.so`
@@ -68,7 +75,7 @@ the client there. When it dies every shown widget restarts (`RichWidgetBlock#res
 - A process that dies (a crash, the system) ends its sessions (`WidgetSandboxSession#onEngineDied`); a shown widget
   starts again through its block, twice a minute at most (`WidgetSandboxMessage#onEngineDied`). The client process
   lives on. A process is unbound 30 s after its last session.
-- The client never loads `libtwidget.so` (since 2026-11-09): QuickJS, the validator and the renderer are mapped only
+- The client never loads `libtwidget.so` (since 2026-11-09): Nova, the validator and the renderer are mapped only
   into the engine process. What the client runs of the same code, widget-sandbox's gesture policy
   (`gesture_policy.cpp`) and twidget's CPU filter pass (`core/src/filters.cpp`), neither of which reads widget code, is
   compiled into the client library as an object library (`twidget_client_sources` in `twidget.cmake`, JNI in
@@ -80,11 +87,13 @@ the client there. When it dies every shown widget restarts (`RichWidgetBlock#res
 
 1. Check out the new commit in the submodule and stage it: `git -C TMessagesProj/jni/twidget/widget-sandbox checkout
    <tag>`, then `git submodule update --init --recursive TMessagesProj/jni/twidget/widget-sandbox` for the QuickJS
-   commit it pins (a fresh clone needs the same command). Ninja rebuilds by the checked-out files' times, which are
+   commit it pins (a fresh clone needs the same command). Nova (`jni/twidget/nova`) moves with the commit Telegram's
+   macOS and Android builds pin; `ng prebuild` rebuilds its archive when the submodule moves (a prebuild input). Ninja rebuilds by the checked-out files' times, which are
    the checkout's own, so no objects go stale (the copies dated by `git archive` once linked old and new code
    together: heap corruption at the first `~WidgetHost`, 2026-10-21 and 2026-10-23).
 2. A change Telegram needs goes into the repository first (a branch or `main`, as its owners take it), then step 1.
-3. Copy the bundles, regenerate `assets/WidgetSandbox/manifest.txt` (`<sha256> <name>` with one space, which
+3. Copy the bundles (a fresh `pnpm build:desktop`, or `packages/desktop/WidgetJS` when Telegram's shipped-bundles test
+   passes for desktop there), regenerate `assets/WidgetSandbox/manifest.txt` (`<sha256> <name>` with one space, which
    `WidgetSandboxResources` splits on: `shasum` writes two), update the table above and the versions in `WidgetStressRunner`.
    New TwidgetCore sources are compiled by name in `twidget.cmake` (widget-sandbox's by a glob). A new or renamed JNI
    callback goes into both backends, `WidgetSandboxBackend` and `WidgetEngineBackend`, and `IWidgetEngineCallback`.
