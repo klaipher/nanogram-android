@@ -90,3 +90,7 @@
 	url = https://github.com/klaipher/sqlcipher-amalgamation.git
 	branch = nanogram
 	shallow = true
+[submodule "TMessagesProj/jni/twidget/nova"]
+	path = TMessagesProj/jni/twidget/nova
+	url = https://github.com/TelegramMessenger/nova-safe.git
+	branch = tdesktop-perf

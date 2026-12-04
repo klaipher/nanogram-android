@@ -268,7 +268,7 @@ def cmd_setup(_: argparse.Namespace) -> None:
     subprocess.check_call(["git", "submodule", "update", "--init", "--recursive", "--depth", "1", "--jobs", "8"], cwd=ROOT)
     rust = TC.get("rust")
     if rust and shutil.which("rustup", path=env["PATH"]):
-        info(f"Rust {rust} with the Android targets (tlottie and wallet-engine)")
+        info(f"Rust {rust} with the Android targets (tlottie, wallet-engine and Nova)")
         subprocess.check_call(["rustup", "toolchain", "install", rust, "--profile", "minimal"], env=env)
         targets = [RUST_ANDROID_TARGETS[a] for a in RUST_ANDROID_TARGETS]
         subprocess.check_call(["rustup", "target", "add", "--toolchain", rust, *targets], env=env)
@@ -290,6 +290,7 @@ PREBUILD_INPUTS = [
     "TMessagesProj/jni/tlottie",
     "TMessagesProj/jni/wallet-engine",
     "TMessagesProj/jni/gram-wallet",
+    "TMessagesProj/jni/twidget/nova",
     "TMessagesProj/jni/td",
     "TMessagesProj/jni/third_party/wamr",
 ]
@@ -386,7 +387,7 @@ def cmd_prebuild(a: argparse.Namespace) -> Path:
     })
     rust = TC.get("rust")
     if rust:
-        # One Rust for tlottie and wallet-engine, the same as iOS and macOS; overrides rust-toolchain.toml and `stable`.
+        # One Rust for tlottie, wallet-engine and Nova, the same as iOS and macOS; overrides rust-toolchain.toml and `stable`.
         env["RUSTUP_TOOLCHAIN"] = rust
         env["TLOTTIE_RUST_TOOLCHAIN"] = rust
     # Outside the scratch dir deleted below: cargo fingerprints skip unchanged wallet crates on the next prebuild.
@@ -405,7 +406,7 @@ def cmd_prebuild(a: argparse.Namespace) -> Path:
         # The Gradle build keeps CCACHE_BASEDIR (jni sources are mapped through relative prefix maps there).
         env.pop("CCACHE_BASEDIR", None)
     if rust and shutil.which("rustup", path=env["PATH"]):
-        # No-ops when present; otherwise tlottie/wallet-engine would fail only after the long C phase.
+        # No-ops when present; otherwise tlottie/wallet-engine/Nova would fail only after the long C phase.
         subprocess.check_call(["rustup", "toolchain", "install", rust, "--profile", "minimal"], env=env)
         subprocess.check_call(["rustup", "target", "add", "--toolchain", rust, *[RUST_ANDROID_TARGETS[a] for a in abis]], env=env)
     t0 = time.time()
