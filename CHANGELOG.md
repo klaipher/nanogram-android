@@ -5,6 +5,7 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **tgcalls 118958d5 -> 7087cac1, nanogram-deps ed7c14a -> a894722** (2026-12-05, the same day as iOS and the Mac): klaipher/tgcalls `nanogram` gains the Mac app's call-media isolation hooks (port of upstream 6301cf7), all behind `#if defined(WEBRTC_MAC) && __has_include("CallsRemote{Audio,Video}.hpp")`; Android never defines `WEBRTC_MAC`, so the files it compiles produce the same code. No behaviour change on Android. The manifest adds the "Sandboxed call video" parity row.
 - **libprisma e930d3c -> c9c36128, nanogram-deps 34396b1 -> ed7c14a** (2026-12-04, the same day as iOS and the Mac): `TokenizeStats` gains `searchesFailed` and `interrupted`, which the Mac's code highlight service uses to fail an incomplete highlight; Android ignores them, no behaviour change.
 - **tgcalls da3494d0 -> 118958d5, nanogram-deps 7c9dcb0 -> 34396b1** (2026-12-04, the same day as iOS and the Mac): klaipher/tgcalls `nanogram` gains Mac-only fixes for the Mac app on WebRTC M159 (`rtp_timestamp()` in the Mac renderers and desktop capturer, the Mac `Package.swift`); no file Android compiles changes.
 - **nanogram-deps 770f618 -> 7c9dcb0** (2026-12-04): the manifest moves widget-sandbox to 204de742, quickjs to 2e9ba705 and twidget to 8a76284b (the pins below) and lists nova (TelegramMessenger/nova-safe a0d05eaa, `TMessagesProj/jni/twidget/nova`); iOS (8d5e25969) and the Mac move the same day.
