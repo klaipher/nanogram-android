@@ -5,6 +5,31 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Calls: Opus DRED on, Telegram-Android 13.4.0's gating, weights compiled in; tgcalls 7087cac1 -> da525a7, webrtc
+  648e2a55 -> 948b3b61e, nanogram-deps a894722 -> 65546a3** (2026-12-05, the same day as iOS and the Mac). libopus builds
+  with DRED from the shared options (`shared/opus/opus-options.sh`: `OPUS_DRED=ON` in the neural options, no
+  `USE_WEIGHTS_FILE`); the compiled tables write Telegram's blob byte for byte (1,998,208 bytes, sha256 f4aed08a...,
+  `shared/opus/dnn-blob.py`), so our DRED and Telegram's decode each other. `jni/voip/CMakeLists.txt`:
+  `target_compile_definitions(tgcalls PRIVATE TGCALLS_ENABLE_OPUS_DRED=1)` as upstream. The WebRTC fork's
+  `WebRtcOpus_DnnWeightsBuiltIn()` and tgcalls' `groupOpusDnnWeightsBuiltIn` use the built-in weights without a blob.
+  `voip/OpusDred.java`: 13.4.0's gating without its download. `android_killswitch_disable_call_dred` turns all of it off:
+  group calls get `GroupSettings.NONE`, and a 1:1 call's custom parameters get `"audio_dred": false` through
+  `OpusDred.customParametersForPrivateCall` (org.json, other keys kept; only that when empty or not a JSON object, since
+  tgcalls ignores such a string and defaults `audio_dred` to on), because withholding the weights no longer turns it off.
+  Group senders use `group_call_dred_loss` (default 25 %, true 25, false 0, clamped 0...100; tgcalls sends 40 kbit/s fixed,
+  FEC off). Group listeners rebuild unless `android_killswitch_disable_group_call_dred_receive` is set or the device is
+  `PERFORMANCE_CLASS_LOW`. 1:1 calls on 10.0.0/11.0.0 follow tgcalls' `audio_dred` (default on, 48-64 kbit/s). Screen
+  shares and live stories stay `NONE`. No `messages.getVoipModels`, no 2 s join wait. `AppGlobalConfig`: the three keys
+  with 13.4.0's semantics in the older key types (`ConfigBoundedInt` for the loss; the kill switches reset to their
+  defaults when a config comes without them, via the new `ConfigInternal.applyAbsent`; JSON nulls skipped as upstream's
+  `ConfigRegistry.apply`; other keys unchanged) until the 13.4.0 sync brings upstream's builders.
+  `prebuild/build_opus.sh`: comments and echo only; the prebuild key changes with `shared/opus`, so libopus is rebuilt.
+  WebRTC 948b3b61e also carries Telegram's NetEq async-decoder support (tg_owt macos-m159 port) for the Mac's sandboxed
+  call audio; no Android decoder returns its codes. Cost: about +0.56 MB of weights per ABI, ~78 KB per Opus encoder, and
+  the DRED encoder while sending (not measured on Android). Tests: `Tools/dev/tests/test_opus_osce_build.py` (CMake
+  define, no `-DOPUS_DRED` literal, no download in `OpusDred.java`, VoIPService routes the parameters) and the new JVM
+  `OpusDredTest` (`testImplementation 'org.json:json:20260814'`: android.jar's org.json is stubs in JVM tests).
+  `docs/nanogram/build.md` updated.
 - **tgcalls 118958d5 -> 7087cac1, nanogram-deps ed7c14a -> a894722** (2026-12-05, the same day as iOS and the Mac): klaipher/tgcalls `nanogram` gains the Mac app's call-media isolation hooks (port of upstream 6301cf7), all behind `#if defined(WEBRTC_MAC) && __has_include("CallsRemote{Audio,Video}.hpp")`; Android never defines `WEBRTC_MAC`, so the files it compiles produce the same code. No behaviour change on Android. The manifest adds the "Sandboxed call video" parity row.
 - **libprisma e930d3c -> c9c36128, nanogram-deps 34396b1 -> ed7c14a** (2026-12-04, the same day as iOS and the Mac): `TokenizeStats` gains `searchesFailed` and `interrupted`, which the Mac's code highlight service uses to fail an incomplete highlight; Android ignores them, no behaviour change.
 - **tgcalls da3494d0 -> 118958d5, nanogram-deps 7c9dcb0 -> 34396b1** (2026-12-04, the same day as iOS and the Mac): klaipher/tgcalls `nanogram` gains Mac-only fixes for the Mac app on WebRTC M159 (`rtp_timestamp()` in the Mac renderers and desktop capturer, the Mac `Package.swift`); no file Android compiles changes.

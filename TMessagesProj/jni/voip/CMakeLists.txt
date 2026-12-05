@@ -44,9 +44,9 @@ add_custom_command(
 # crc32c: consumer-owned crc32c_config.h (SSE4.2 and ARMv8 CRC32C intrinsics off, portable code only).
 set(NANOGRAM_CRC32C_CONFIG_DIR voip/crc32c_config)
 
-# Defines of the WebRTC/tgcalls targets (Telegram-Android 13.4's set). Not defined, on purpose:
-# TGCALLS_ENABLE_OPUS_DRED (our libopus is built without DRED, shared/opus/opus-options.sh, as on iOS and macOS; the
-# engines then send and rebuild no DRED) and TGCALLS_ENABLE_AV1 (no SVT-AV1 on Android, as upstream).
+# Defines of the WebRTC/tgcalls targets (Telegram-Android 13.4's set). TGCALLS_ENABLE_OPUS_DRED is the tgcalls target's
+# own, as upstream (below its PUBLIC defines). Not defined, on purpose: TGCALLS_ENABLE_AV1 (no SVT-AV1 on Android, as
+# upstream).
 set(NANOGRAM_WEBRTC_DEFINES
         WEBRTC_HAVE_DCSCTP RTC_DISABLE_TRACE_EVENTS WEBRTC_OPUS_SUPPORT_120MS_PTIME=1 BWE_TEST_LOGGING_COMPILE_TIME_ENABLE=0 ABSL_ALLOCATOR_NOTHROW=1 WEBRTC_NS_FLOAT WEBRTC_WITHOUT_RUST WEBRTC_INCLUDE_INTERNAL_AUDIO_DEVICE HAVE_PTHREAD RTC_ENABLE_VP9 RTC_ENABLE_H265 WEBRTC_POSIX WEBRTC_LINUX WEBRTC_ANDROID WEBRTC_USE_H264 NDEBUG WEBRTC_HAVE_SCTP WEBRTC_APM_DEBUG_DUMP=0 WEBRTC_OPUS_VARIABLE_COMPLEXITY=0 HAVE_NETINET_IN_H HAVE_WEBRTC_VIDEO)
 
@@ -191,6 +191,10 @@ target_compile_options(tgcalls PUBLIC
 set_target_properties(tgcalls PROPERTIES
         ANDROID_ARM_MODE arm)
 target_compile_definitions(tgcalls PUBLIC ${NANOGRAM_WEBRTC_DEFINES})
+# Opus DRED (tgcalls group/GroupOpusDred.h): the WebRTC fork's DRED patch and libopus built with DRED and its weights
+# compiled in (shared/opus/opus-options.sh, no download). When a call uses it is voip.OpusDred's (the server's keys) and
+# tgcalls' (a 1:1 call's audio_dred).
+target_compile_definitions(tgcalls PRIVATE TGCALLS_ENABLE_OPUS_DRED=1)
 target_include_directories(tgcalls PUBLIC
         ./
         voip

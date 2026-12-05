@@ -58,6 +58,15 @@ public class AppGlobalConfig {
 
     public final ConfigBoolean settingsDisplayPasskeys = ofBoolean("settings_display_passkeys", BuildVars.DEBUG_VERSION ? true : false);
 
+    // Opus DRED in calls, see voip.OpusDred. The loss figure group senders give libopus, as on iOS: false or 0 sends
+    // no DRED, true is 25, a number is that percent; absent is 25.
+    public final ConfigBoundedInt groupCallDredLoss = ofBoundedInt("group_call_dred_loss", 25, 0, 100, 25);
+    // Kill switch for group listeners: true and they ignore DRED (NetEq's own concealment, as before).
+    public final ConfigBoolean groupCallDredReceiveKillswitch = ofBoolean("android_killswitch_disable_group_call_dred_receive", false, true);
+    // Kill switch for all of Opus DRED on Android: true and no call uses it (1:1 and group calls run exactly as without
+    // DRED, sending and receiving).
+    public final ConfigBoolean callDredKillswitch = ofBoolean("android_killswitch_disable_call_dred", false, true);
+
     public final ConfigBoolean disableBlurInLightTheme = ofBoolean("android_disable_blur_in_light_theme", false);
     public final ConfigBoolean disableBlurInDarkTheme = ofBoolean("android_disable_blur_in_dark_theme", false);
 
@@ -127,15 +136,23 @@ public class AppGlobalConfig {
 
     public boolean apply(SharedPreferences.Editor editor, TLRPC.TL_jsonObject object) {
         boolean changed = false;
+        final HashSet<ConfigInternal> present = new HashSet<>();
 
         for (int a = 0, N = object.value.size(); a < N; a++) {
             final TLRPC.TL_jsonObjectValue value = object.value.get(a);
             final ConfigInternal configHandler = map.get(value.key);
-            if (configHandler == null) {
+            if (configHandler == null || value.value == null) {
                 continue;
             }
 
+            present.add(configHandler);
             changed |= configHandler.apply(editor, value.value);
+        }
+
+        for (ConfigInternal configHandler : map.values()) {
+            if (!present.contains(configHandler)) {
+                changed |= configHandler.applyAbsent(editor);
+            }
         }
 
         if (widgetsDisabled.get()) {
@@ -163,6 +180,12 @@ public class AppGlobalConfig {
     private interface ConfigInternal {
         boolean apply(SharedPreferences.Editor editor, TLRPC.JSONValue tlValue);
         void load(SharedPreferences preferences);
+
+        // Nanogram: the key did not come in this config; true when that changed the value (Telegram-Android 13.4.0's
+        // AbsentPolicy: only the keys made to go back to their default do, the others keep the last value)
+        default boolean applyAbsent(SharedPreferences.Editor editor) {
+            return false;
+        }
     }
 
     public static class ConfigInt {
@@ -452,8 +475,8 @@ public class AppGlobalConfig {
     public static class ConfigBoolean {
         private final Internal handler;
 
-        private ConfigBoolean(String name, boolean defaultValue) {
-            this.handler = new Internal(name, defaultValue);
+        private ConfigBoolean(String name, boolean defaultValue, boolean resetWhenAbsent) {
+            this.handler = new Internal(name, defaultValue, resetWhenAbsent);
         }
 
         public boolean get() {
@@ -463,11 +486,13 @@ public class AppGlobalConfig {
         private static class Internal implements ConfigInternal {
             private final String name;
             private final boolean defaultValue;
+            private final boolean resetWhenAbsent;
             private boolean value;
 
-            private Internal(String name, boolean defaultValue) {
+            private Internal(String name, boolean defaultValue, boolean resetWhenAbsent) {
                 this.name = name;
                 this.defaultValue = defaultValue;
+                this.resetWhenAbsent = resetWhenAbsent;
             }
 
             @Override
@@ -484,8 +509,105 @@ public class AppGlobalConfig {
             }
 
             @Override
+            public boolean applyAbsent(SharedPreferences.Editor editor) {
+                if (!resetWhenAbsent || value == defaultValue) {
+                    return false;
+                }
+                value = defaultValue;
+                editor.remove(name);
+                return true;
+            }
+
+            @Override
             public void load(SharedPreferences preferences) {
                 value = preferences.getBoolean(name, defaultValue);
+            }
+        }
+    }
+
+    // Nanogram: Telegram-Android 13.4.0's ConfigInt.builder().range(min, max).acceptBoolean(valueForTrue)
+    // .ifAbsent(AbsentPolicy.RESET_TO_DEFAULT) in this file's older key types, until the 13.4.0 sync brings its builders:
+    // a number outside the range is clamped, true is valueForTrue and false 0, a fraction keeps the last value, and a
+    // value of another type or no value goes back to the default.
+    public static class ConfigBoundedInt {
+        private final Internal handler;
+
+        private ConfigBoundedInt(String name, int defaultValue, int min, int max, int valueForTrue) {
+            this.handler = new Internal(name, defaultValue, min, max, valueForTrue);
+        }
+
+        public int get() {
+            return handler.get();
+        }
+
+        private static class Internal implements ConfigInternal {
+            private final String name;
+            private final int defaultValue;
+            private final int min;
+            private final int max;
+            private final int valueForTrue;
+            // Set while the value came from the server or the preferences; otherwise get() reads the default.
+            private volatile boolean hasValue;
+            private volatile int value;
+
+            private Internal(String name, int defaultValue, int min, int max, int valueForTrue) {
+                this.name = name;
+                this.defaultValue = defaultValue;
+                this.min = min;
+                this.max = max;
+                this.valueForTrue = valueForTrue;
+            }
+
+            private int clamp(int v) {
+                return Math.max(min, Math.min(max, v));
+            }
+
+            private int get() {
+                return hasValue ? value : clamp(defaultValue);
+            }
+
+            @Override
+            public boolean apply(SharedPreferences.Editor editor, TLRPC.JSONValue tlValue) {
+                final double number;
+                if (tlValue instanceof TLRPC.TL_jsonNumber) {
+                    number = ((TLRPC.TL_jsonNumber) tlValue).value;
+                } else if (tlValue instanceof TLRPC.TL_jsonBool) {
+                    number = ((TLRPC.TL_jsonBool) tlValue).value ? valueForTrue : 0;
+                } else {
+                    return applyAbsent(editor);
+                }
+                if (number != Math.rint(number) || number < Integer.MIN_VALUE || number > Integer.MAX_VALUE) {
+                    return false;
+                }
+                final int newValue = clamp((int) number);
+                if (newValue == get()) {
+                    return false;
+                }
+                value = newValue;
+                hasValue = true;
+                editor.putInt(name, newValue);
+                return true;
+            }
+
+            @Override
+            public boolean applyAbsent(SharedPreferences.Editor editor) {
+                if (!hasValue) {
+                    return false;
+                }
+                final int before = value;
+                hasValue = false;
+                editor.remove(name);
+                return before != get();
+            }
+
+            @Override
+            public void load(SharedPreferences preferences) {
+                if (preferences.contains(name)) {
+                    value = clamp(preferences.getInt(name, 0));
+                    hasValue = true;
+                } else {
+                    hasValue = false;
+                }
             }
         }
     }
@@ -526,10 +648,21 @@ public class AppGlobalConfig {
     }
 
     private ConfigBoolean ofBoolean(String name, boolean defaultValue) {
-        ConfigBoolean configBoolean = new ConfigBoolean(name, defaultValue);
+        return ofBoolean(name, defaultValue, false);
+    }
+
+    private ConfigBoolean ofBoolean(String name, boolean defaultValue, boolean resetWhenAbsent) {
+        ConfigBoolean configBoolean = new ConfigBoolean(name, defaultValue, resetWhenAbsent);
         map.put(name, configBoolean.handler);
 
         return configBoolean;
+    }
+
+    private ConfigBoundedInt ofBoundedInt(String name, int defaultValue, int min, int max, int valueForTrue) {
+        ConfigBoundedInt config = new ConfigBoundedInt(name, defaultValue, min, max, valueForTrue);
+        map.put(name, config.handler);
+
+        return config;
     }
 
     private ConfigString ofString(String name, String defaultValue) {

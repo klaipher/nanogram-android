@@ -1,10 +1,11 @@
-"""Guards for the Opus OSCE build (Enhance voice messages): one shared source for the options, float, no deep PLC."""
+"""Guards for the Opus build (Enhance voice messages, deep PLC, call DRED): one shared source for the options, float."""
 import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 JNI = ROOT / "TMessagesProj" / "jni"
+VOIP_JAVA = ROOT / "TMessagesProj/src/main/java/org/telegram/messenger/voip"
 BUILD_OPUS = (JNI / "prebuild" / "build_opus.sh").read_text()
 
 
@@ -14,7 +15,8 @@ class OpusBuildScript(unittest.TestCase):
         self.assertIn('fetch-models.sh" "$OPUS_BUILD_SRC"', BUILD_OPUS)
         self.assertIn("shared/opus", BUILD_OPUS)
         # The values live in nanogram-deps; a literal copy here would let the apps drift.
-        for literal in ("-DOPUS_OSCE=ON", "-DENABLE_OSCE_BWE", "-UENABLE_DEEP_PLC", "OPUS_FIXED_POINT=OFF", "a5177ec6"):
+        for literal in ("-DOPUS_OSCE=ON", "-DOPUS_DRED", "-DENABLE_OSCE_BWE", "-UENABLE_DEEP_PLC", "OPUS_FIXED_POINT=OFF",
+                        "a5177ec6"):
             self.assertNotIn(literal, BUILD_OPUS)
         self.assertIn("$OPUS_COMMON_ARGS", BUILD_OPUS)
         self.assertIn("$OPUS_OSCE_ARGS", BUILD_OPUS)
@@ -35,6 +37,28 @@ class OpusBuildScript(unittest.TestCase):
     def test_main_library_no_longer_defines_fixed_point(self):
         cmake = (JNI / "CMakeLists.txt").read_text()
         self.assertIsNone(re.search(r"\bFIXED_POINT\b", cmake))
+
+
+class OpusDred(unittest.TestCase):
+    """DRED with the weights compiled into libopus (shared/opus/opus-options.sh): tgcalls built with it, no download."""
+
+    def test_tgcalls_is_built_with_dred_as_upstream(self):
+        cmake = (JNI / "voip" / "CMakeLists.txt").read_text()
+        self.assertIn("target_compile_definitions(tgcalls PRIVATE TGCALLS_ENABLE_OPUS_DRED=1)", cmake)
+        # tgcalls' own define, as upstream: not in the defines every WebRTC/tgcalls target shares
+        shared = re.search(r"set\(NANOGRAM_WEBRTC_DEFINES\s+([^)]*)\)", cmake)
+        self.assertIsNotNone(shared)
+        self.assertNotIn("TGCALLS_ENABLE_OPUS_DRED", shared.group(1))
+
+    def test_no_weights_download(self):
+        # An upstream sync that takes Telegram's OpusDred.java brings back its download and blob-gated DRED.
+        java = (VOIP_JAVA / "OpusDred.java").read_text()
+        for upstream_only in ("TL_messages_getVoipModels", "WEIGHTS_SHA256", "loadFile("):
+            self.assertNotIn(upstream_only, java)
+
+    def test_the_kill_switch_reaches_1to1_calls(self):
+        service = (VOIP_JAVA / "VoIPService.java").read_text()
+        self.assertIn("OpusDred.customParametersForPrivateCall(currentAccount, privateCall.custom_parameters", service)
 
 
 class JniRegistration(unittest.TestCase):

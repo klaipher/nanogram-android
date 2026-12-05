@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Build static libopus for Android: floating point, with the decoder's neural parts compiled in: deep PLC (1:1 calls raise
-# the decoder complexity to 5 to conceal lost packets, tgcalls AudioLossPolicy.h) and Opus 1.6 speech enhancement (OSCE:
+# Build static libopus for Android: floating point, with the neural parts compiled in, weights included: deep PLC (1:1 calls
+# raise the decoder complexity to 5 to conceal lost packets, tgcalls AudioLossPolicy.h), Opus 1.6 speech enhancement (OSCE:
 # LACE, NoLACE and bandwidth extension; FFmpeg's libopus decoder options osce_complexity / osce_bwe, set by the opt-in
-# "Enhance voice messages" switch). Every other decode stays at complexity 0, bit-identical to a build without them.
+# "Enhance voice messages" switch) and DRED for calls (tgcalls group/GroupOpusDred.h asks for it where voip.OpusDred and
+# a 1:1 call's audio_dred allow; nothing is downloaded, unlike upstream's USE_WEIGHTS_FILE build). Every other decode stays
+# at complexity 0 and every other encoder sends no DRED, bit-identical to a build without them.
 #
 # Expected layout:
 #
@@ -98,7 +100,7 @@ for abi in $ABIS; do
     esac
 
     echo
-    echo "==> Building Opus $OPUS_VERSION (float, OSCE + BWE, no deep PLC) for $abi (API=$API)"
+    echo "==> Building Opus $OPUS_VERSION (float, OSCE + BWE, deep PLC, DRED; weights compiled in) for $abi (API=$API)"
 
     # Appended to CMAKE_C_FLAGS_RELEASE (the shared file says so), not to CMAKE_C_FLAGS. -w: the vendor code's warnings
     # are not ours. -ffast-math is not used: the float build is the one iOS and macOS ship and the one the models were

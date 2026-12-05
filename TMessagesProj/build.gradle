@@ -59,6 +59,8 @@ dependencies {
     implementation 'org.nanohttpd:nanohttpd:2.3.1'
 
     testImplementation 'junit:junit:4.13.2'
+    // JVM unit tests get only stubs of android.jar's org.json (OpusDredTest)
+    testImplementation 'org.json:json:20260814'
 
     compileOnly 'org.checkerframework:checker-qual:4.4.0'
     compileOnly 'org.checkerframework:checker-compat-qual:2.5.6'
