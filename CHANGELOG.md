@@ -5,6 +5,24 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Opus: klaipher/opus `nanogram` 80d0c3d1 -> 11d5f9a6, upstream DRED, DNN and packet hardening** (2026-12-06
+  dependency round, the same commit as iOS and the Mac; nothing built). Still v1.6.1 plus f1afc422 and 228a0f85, now
+  with 36 commits of xiph/opus main (in no release yet) cherry-picked unchanged: since 2026-12-05 calls decode DRED from
+  received packets, so the DRED parser and decoder, deep PLC and the packet-extension code run on network input. Most
+  of them only reject or bound malformed input or fix error paths (DRED blob and weight checks, `activity_mem` bounds,
+  decoded latents clamped to +/-1024, the FARGAN pitch period clamped, `RESTORE_STACK` in `opus_packet_pad_impl()`,
+  extension length overflows, the SILK PLC no longer reading an uninitialised range decoder, `celt_assert()` instead
+  of `assert()` in the DNN code). What behaves differently: `opus_dred_parse()` decodes enough chunks for the requested
+  duration plus the DRED offset (some requests got too few); a decode handed an `OpusDRED` that was not processed
+  returns `OPUS_BAD_ARG`; the DRED encoder no longer clips before upsampling 8, 12 and 24 kHz input, no longer skips its
+  last chunk and advances stereo input by both channels; the CELT encoder no longer takes low-frequency noise for a very
+  short pitch period; `opus_encode()` returns `OPUS_BAD_ARG` for a `frame_size` above the sampling rate; multi-frame
+  packets size their work buffer from the packet cap (CBR at `OPUS_BITRATE_MAX` is no longer padded to the caller's
+  buffer); a packet whose extensions fail to parse gives `OPUS_INVALID_PACKET`. The fork's records list every commit
+  (`CHANGELOG.md` there); its host-verify.sh passed (DRED weights compiled in, link maps ok). No file added or removed,
+  `CMakeLists.txt`, the `*_sources.mk` lists, `include/` and `autogen.sh` (model archive a5177ec6) unchanged, so
+  `build_opus.sh` and `shared/opus/opus-options.sh` need no change; `ng prebuild` rebuilds libopus. `NANOGRAM-CHANGES.md`
+  Enhance voice messages row: the new pin, and DRED for calls (it still said "no DRED").
 - **FFmpeg 9.0.2 -> 9.1 (klaipher/FFmpeg `nanogram` e9e26f08 -> 2952fc32)** (2026-12-06 dependency round, the same
   commit as iOS and the Mac; nothing built). The fork is official n9.1 (74e43935) with our three patches carried over
   (`mov` resets `stsd_count` with the extradata arrays; VideoToolbox skips attachments it already set, Apple only;
