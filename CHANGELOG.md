@@ -5,6 +5,21 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **twidget: klaipher/twidget `nanogram` 8a76284b -> 724c7f42, core renderer fixes from Telegram-Android 13.4.4**
+  (2026-12-06 dependency round, the same commit as iOS and the Mac; nothing built). Telegram-Android 13.4.4 pins
+  Telegram's twidget 21f54c1 (branch `bot-profile`); the fork took:
+  - A scripted layer keeps the overflow clip it moves under (3b6c9b1): a square-cornered `overflow: hidden` was
+    dropped from every scripted layer, so a column a script rolls in a one-line window showed whole.
+  - Image limits (21f54c1's numbers in the fork's own mechanism): a widget keeps at most 1024 image URLs and 4 MiB of
+    URL bytes over its life (was 4096 and 32 MiB); a URL past either bound is not loaded, its `<img>` gets the error
+    event and the violation is reported once.
+  - The bot profile page (d6eabf2): the core renderer reads the host's `surface` and `deviceSafeArea` messages
+    (`--tg-safe-area-inset-*`, an uncapped content safe area and `--tg-viewport-height` on a page). Android's host sends
+    neither (no bot profile page here), so every widget stays a bubble, as before.
+  - Only `core/src/css.{cpp,h}`, `core/src/renderer.{cpp,h}` and `tests/core_tests.cpp` change (no file added, so
+    `jni/twidget/twidget.cmake` is unchanged; the bridge calls none of the changed functions). widget-sandbox and Nova
+    do not move, so the JS bundles and `manifest.txt` stay. `jni/twidget/patches/README.md` table and
+    `NANOGRAM-CHANGES.md` twidget row name 724c7f42.
 - **tgcalls: klaipher/tgcalls da525a7e -> 73eaf859, crash fixes from Telegram for macOS 13.4.0** (2026-12-06
   dependency round, the same commit as iOS and the Mac; nothing built). Cherry-picked from upstream's 55fad0c0 line
   (none of them is on the iOS 13.5 line the fork is based on); our DRED code is untouched.
