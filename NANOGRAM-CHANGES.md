@@ -4,7 +4,7 @@ Kept current with every change that alters behaviour or build compared with upst
 
 | Area | Difference | Why |
 |---|---|---|
-| Repositories | Telegram-specific submodules point at klaipher forks; tgcalls shares `klaipher/tgcalls` with iOS/Mac (one branch for all three apps); `shared/` = klaipher/nanogram-deps (manifest and checker, same commit as iOS/Mac); media fork branch `nanogram-android` | Control over patches, one tgcalls fork for all apps | Current pin: 7afc0b25.
+| Repositories | Telegram-specific submodules point at klaipher forks; tgcalls shares `klaipher/tgcalls` with iOS/Mac (one branch for all three apps); `shared/` = klaipher/nanogram-deps (manifest and checker, same commit as iOS/Mac); media fork branch `nanogram-android` | Control over patches, one tgcalls fork for all apps | Current pin: 73eaf859.
 | Prebuilt libraries | Upstream's committed `TMessagesProj/jni/prebuild/lib/**` and `prebuild/include/**` are deleted on purpose; `ng prebuild` builds everything from source into `~/.cache/nanogram-android/prebuild/<key>`, and CMake fails without `nanogramPrebuildDir`. An upstream sync that re-adds those files (they change on every upstream FFmpeg/BoringSSL bump) must keep them deleted: resolve modify/delete conflicts as delete | 204 MB of binaries per clone, stale ABI-skewed archives that linked silently, one build path |
 | Identity | `org.klaipher.nanogram`, app name Nanogram, own api_id/api_hash via BuildConfig, own release key, own Firebase config only | Separate app; no Telegram credentials or Firebase project |
 | Fork flags | `IS_BILLING_UNAVAILABLE = true`, `SUPPORTS_PASSKEYS = false`, empty Play Store URL | Play billing and passkeys only work for Telegram's app ids |

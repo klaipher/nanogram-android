@@ -5,6 +5,23 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **tgcalls: klaipher/tgcalls da525a7e -> 73eaf859, crash fixes from Telegram for macOS 13.4.0** (2026-12-06
+  dependency round, the same commit as iOS and the Mac; nothing built). Cherry-picked from upstream's 55fad0c0 line
+  (none of them is on the iOS 13.5 line the fork is based on); our DRED code is untouched.
+  - 1:1 calls on `InstanceV2Impl`: `VideoSinkImpl` guards its sink list with a mutex in `OnFrame`, `OnDiscardedFrame`
+    and `addSink` (port of 4d3f50e with M159 names); `addSink` on the media thread could reallocate the list while the
+    decode thread walked it. This one runs on Android.
+  - Compiled on Android but not reached there: `SetAudioOutputDeviceById` also stops recording and restarts it after
+    playout (dae910e; Android never switches the output device by id), and `DesktopCaptureSourceHelper` drops a
+    screen-share frame whose fitted size rounds to 0 px instead of aborting in `I420Buffer::Create` (55fad0c, desktop
+    capture only).
+  - Not compiled on Android: the HEVC encoder's Annex B rewrite fails a frame with a truncated or out-of-range NALU
+    length instead of reading past the buffer (425af3e, Apple), `VideoMetalViewMac` without Metal returns instead of
+    asserting (b328ce7, macOS). Build only: `Instance.h`, `GroupInstanceImpl.h` and `FakeAudioDeviceModule.h` include
+    `api/scoped_refptr.h` (b676377). Not taken: f0b3358 (RTCP after group-call teardown), which the fork already has as
+    upstream ffbf1c8's `_rtcpSubscriptionAlive`.
+  - No file added or removed, so `jni/voip/webrtc_sources.cmake` is unchanged. `NANOGRAM-CHANGES.md` Repositories row:
+    the current tgcalls pin (it still named 7afc0b25).
 - **WebRTC: klaipher/webrtc `nanogram` 948b3b61 -> c83a2b94, libsrtp v2.8.2 -> v2.8.3 and two tg_owt ports**
   (2026-12-06 dependency round, the same commit as iOS and the Mac; nothing built).
   - libsrtp: the fork's nested `third_party/libsrtp` 448c27f9 -> 64e5ecf1 (cisco/libsrtp tag v2.8.3), and
