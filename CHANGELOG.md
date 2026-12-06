@@ -5,6 +5,15 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **jlatexmath: klaipher/jlatexmath-android `nanogram` 919e50b2 -> f2379d23, a crafted formula can no longer hang the
+  renderer** (2026-12-06 dependency round; nothing built). The fork fast-forwards to dkaraush/jlatexmath-android
+  `android` 7f5bf74a plus a records commit; only `TeXParser.java` changes. Each top-level formula gets a parse work
+  budget (2 Mi characters handed to `parse()` across its nested parsers): macros that parse an argument more than once,
+  such as `\sideset`, nested could make the work grow exponentially without deep recursion; past the budget parsing
+  stops with a `ParseException`. The nesting-depth counter (limit 64) is now per thread instead of one static counter
+  that formulas rendered on several threads at once shared. `ui/iv/Latex.java`, the only caller, already catches
+  `Throwable` around building the drawable, and `DepthLimitExceededException` was a `ParseException` before, so a
+  formula over either limit fails as an over-deep one did.
 - **twidget: klaipher/twidget `nanogram` 8a76284b -> 724c7f42, core renderer fixes from Telegram-Android 13.4.4**
   (2026-12-06 dependency round, the same commit as iOS and the Mac; nothing built). Telegram-Android 13.4.4 pins
   Telegram's twidget 21f54c1 (branch `bot-profile`); the fork took:
