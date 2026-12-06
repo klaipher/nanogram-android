@@ -5,6 +5,20 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **WebRTC: klaipher/webrtc `nanogram` 948b3b61 -> c83a2b94, libsrtp v2.8.2 -> v2.8.3 and two tg_owt ports**
+  (2026-12-06 dependency round, the same commit as iOS and the Mac; nothing built).
+  - libsrtp: the fork's nested `third_party/libsrtp` 448c27f9 -> 64e5ecf1 (cisco/libsrtp tag v2.8.3), and
+    `third_party/libsrtp_config/config.h` says 2.8.3. 2.8.3 adds one fix (#857, 9838277a): `srtp_unprotect_aead`
+    rejects (`srtp_err_status_parse_err`) a packet that uses cryptex while RFC 6904 header-extension encryption is on,
+    instead of walking header elements past the end of the packet (an out-of-bounds read on network input). Android
+    compiles libsrtp from that checkout (`srtp` in `jni/voip/CMakeLists.txt`); no file was added or removed (every
+    listed path exists at 64e5ecf1), so only the comment there changes to v2.8.3. The nested checkout in this work tree
+    is at 64e5ecf1; a fresh clone gets it with `git submodule update --init --recursive`.
+  - `VideoDecoderFactory::ShouldParseReceiveQp()` (port of tg_owt 6b8027bb), default true: `VideoReceiveStream2`
+    parses a VP8 frame's QP only when the stream's decoder factory allows it, so the Mac's sandboxed decoder can be the
+    only code that parses remote VP8. No factory on Android overrides it, so Android behaves as before.
+  - `AudioDeviceMac` ignores an empty input buffer instead of crashing (port of tg_owt 5f2a66e2); macOS only.
+  - `NANOGRAM-CHANGES.md` WebRTC dependencies row: libsrtp v2.8.3.
 - **SQLite: klaipher/sqlcipher-amalgamation `nanogram` 010c1b11 -> fdc3aca9, SQLCipher 4.20.0 -> 4.21.0 on SQLite
   3.54.1** (2026-12-06 dependency round, the same commit as iOS and the Mac; nothing built). Regenerated from SQLCipher's
   `v4.21.0` tag; SQLite stays 3.54.1, the three headers are byte-identical and only SQLCipher code in `sqlite3.c`

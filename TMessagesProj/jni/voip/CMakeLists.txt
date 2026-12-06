@@ -85,7 +85,7 @@ target_compile_definitions(rnnoise PUBLIC
 target_include_directories(rnnoise PUBLIC
         third_party/xiph/rnnoise/include)
 
-#libsrtp (the fork's nested cisco/libsrtp v2.8.2 with its one config.h, voip/webrtc/third_party/libsrtp_config: GCM,
+#libsrtp (the fork's nested cisco/libsrtp v2.8.3 with its one config.h, voip/webrtc/third_party/libsrtp_config: GCM,
 #OPENSSL, CPU_CISC, PACKAGE_VERSION). Cold code: -Os.
 add_library(srtp STATIC
         voip/webrtc/third_party/libsrtp/crypto/cipher/aes_gcm_ossl.c
