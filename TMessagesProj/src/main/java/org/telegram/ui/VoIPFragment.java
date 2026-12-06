@@ -11,7 +11,6 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
-import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.KeyguardManager;
@@ -3045,15 +3044,6 @@ public class VoIPFragment implements
                 .show();
         dlg.setCanceledOnTouchOutside(true);
         dlg.setOnDismissListener(dialog -> windowView.finish());
-    }
-
-    @SuppressLint("InlinedApi")
-    private void requestInlinePermissions() {
-        AlertsCreator.createDrawOverlayPermissionDialog(activity, (dialogInterface, i) -> {
-            if (windowView != null) {
-                windowView.finish();
-            }
-        }, true).show();
     }
 
     public TLRPC.Document replaceEmojiToLottieFrame(CharSequence text, int[] emojiOnly) {

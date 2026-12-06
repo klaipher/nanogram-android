@@ -1,10 +1,12 @@
 # How Nanogram for Android differs from upstream Telegram for Android
 
-Kept current with every change that alters behaviour or build compared with upstream (DrKLO/Telegram 13.2.2 (7303)).
+Kept current with every change that alters behaviour or build compared with upstream (Telegram-Android 13.4.4 (7407), snapshot ff8d2918).
 
 | Area | Difference | Why |
 |---|---|---|
 | Repositories | Telegram-specific submodules point at klaipher forks; tgcalls shares `klaipher/tgcalls` with iOS/Mac (one branch for all three apps); `shared/` = klaipher/nanogram-deps (manifest and checker, same commit as iOS/Mac); media fork branch `nanogram-android` | Control over patches, one tgcalls fork for all apps | Current pin: 73eaf859.
+| Base 13.4.4 (7407) | Merged upstream snapshot ff8d2918 (Telegram-Android 13.4.4, versionCode 7407). Taken: Rust MTProto engine mode (klaipher/mtproto-engine abaf05e3, key `android_mtproto_engine`), rust-bundle, Java audio device, widget Nova code, tinyasr/tinylid, round video V2, GalleryStore, media3 1.11.1. Dropped with upstream: legacy ADM, legacy round recorder, PipRoundVideoView, breakpad, TMessagesProj_Modules/webrtc | Owner rule 5 (always take upstream) | See CHANGELOG Unreleased; pending: widget-sandbox and media fork commits, tinyasr/tinylid v7 |
+| Fork-only features 13.4.4 | Enhanced photos keep a Nanogram-owned Camera2 session (Camera2 Extensions cannot run on Camera1); SpeechRecognizer transcription is a fallback behind tinyasr; 18/19 engine and WAMR kept; sqlite stays on the SQLCipher amalgamation; jlatexmath at TMessagesProj_Modules/jlatexmath | Features without an upstream replacement | Each needs owner OK |
 | Prebuilt libraries | Upstream's committed `TMessagesProj/jni/prebuild/lib/**` and `prebuild/include/**` are deleted on purpose; `ng prebuild` builds everything from source into `~/.cache/nanogram-android/prebuild/<key>`, and CMake fails without `nanogramPrebuildDir`. An upstream sync that re-adds those files (they change on every upstream FFmpeg/BoringSSL bump) must keep them deleted: resolve modify/delete conflicts as delete | 204 MB of binaries per clone, stale ABI-skewed archives that linked silently, one build path |
 | Identity | `org.klaipher.nanogram`, app name Nanogram, own api_id/api_hash via BuildConfig, own release key, own Firebase config only | Separate app; no Telegram credentials or Firebase project |
 | Fork flags | `IS_BILLING_UNAVAILABLE = true`, `SUPPORTS_PASSKEYS = false`, empty Play Store URL | Play billing and passkeys only work for Telegram's app ids |

@@ -163,7 +163,9 @@ add_library(tgnet STATIC
         tgnet/TLObject.cpp
         tgnet/ProxyCheckInfo.cpp
         tgnet/Handshake.cpp
-        tgnet/Config.cpp)
+        tgnet/Config.cpp
+        tgnet/EngineHost.cpp
+        tgnet/ConnectionsManagerEngine.cpp)
 # Nanogram: -O2 for code that runs per message, per file chunk and per frame (was -Oz).
 target_compile_options(tgnet PUBLIC
         -Wall -frtti -finline-functions -ffast-math -O2)
@@ -173,31 +175,31 @@ target_compile_definitions(tgnet PUBLIC
         HAVE_PTHREAD)
 target_include_directories(tgnet PUBLIC
         third_party/boringssl/include
-        openssl/include)
+        openssl/include
+        ${NANOGRAM_PREBUILD_DIR}/include)
+# Every Rust library as one prebuilt static archive (prebuild/build_rust_bundle.sh, into the prebuild cache): tlottie, tinyasr, tinylid,
+# Wallet Engine (gram-wallet) and the MTProto engine over a single copy of the Rust standard library. The engine runs
+# tgnet's sessions in engine mode (tgnet/EngineHost.h), chosen by the debug switch SharedConfig.mtprotoRustEngine.
+add_library(tgrust STATIC IMPORTED)
+set_target_properties(tgrust PROPERTIES
+        IMPORTED_LOCATION ${NANOGRAM_PREBUILD_DIR}/lib/${ANDROID_ABI}/libtgrust.a)
 target_link_libraries(tgnet
-        crypto)
+        crypto
+        tgrust)
 
-# tlottie (prebuilt Rust static library)
-add_library(tlottie STATIC IMPORTED)
-set_target_properties(tlottie PROPERTIES
-        IMPORTED_LOCATION ${NANOGRAM_PREBUILD_DIR}/lib/${ANDROID_ABI}/libtlottie.a)
-
-# Wallet Engine: matching Rust archive and generated UniFFI C++20 wrapper.
+# Wallet Engine: the generated UniFFI C++20 wrapper (prebuild/build_wallet_engine.sh) over its scaffolding in tgrust.
 set(WALLET_ENGINE_INCLUDE_DIR ${NANOGRAM_PREBUILD_DIR}/include/wallet-engine)
-add_library(wallet_engine STATIC IMPORTED)
-set_target_properties(wallet_engine PROPERTIES
-        IMPORTED_LOCATION ${NANOGRAM_PREBUILD_DIR}/lib/${ANDROID_ABI}/libwallet_engine.a)
 
 add_library(wallet_engine_cpp STATIC
         ${WALLET_ENGINE_INCLUDE_DIR}/wallet_engine.cpp
         ${WALLET_ENGINE_INCLUDE_DIR}/gram_wallet.cpp)
-# Keep C++20 local: existing JNI sources include Breakpad's C++17-only headers.
+# Keep C++20 local: the legacy JNI sources build as C++17.
 # Any new source that includes wallet_engine.hpp must also opt into C++20.
 target_compile_features(wallet_engine_cpp PRIVATE cxx_std_20)
 # Keep unused bindings discardable even when voip resets CMAKE_CXX_FLAGS below.
 target_compile_options(wallet_engine_cpp PRIVATE -ffunction-sections -fdata-sections)
 target_include_directories(wallet_engine_cpp PUBLIC ${WALLET_ENGINE_INCLUDE_DIR})
-target_link_libraries(wallet_engine_cpp PUBLIC wallet_engine dl m)
+target_link_libraries(wallet_engine_cpp PUBLIC tgrust dl m)
 
 # Compile the JNI bridge as C++20 without changing the legacy JNI sources.
 # An object library keeps its JNI entry points in the existing tmessages .so.
@@ -226,37 +228,6 @@ target_include_directories(sqlite PUBLIC
         third_party/sqlite/headers)
 target_compile_definitions(sqlite PUBLIC
         NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
-
-#breakpad
-add_library(breakpad STATIC
-        third_party/breakpad/src/client/linux/crash_generation/crash_generation_client.cc
-        third_party/breakpad/src/client/linux/handler/exception_handler.cc
-        third_party/breakpad/src/client/linux/handler/minidump_descriptor.cc
-        third_party/breakpad/src/client/linux/log/log.cc
-        third_party/breakpad/src/client/linux/dump_writer_common/thread_info.cc
-        third_party/breakpad/src/client/linux/dump_writer_common/seccomp_unwinder.cc
-        third_party/breakpad/src/client/linux/dump_writer_common/ucontext_reader.cc
-        third_party/breakpad/src/client/linux/microdump_writer/microdump_writer.cc
-        third_party/breakpad/src/client/linux/minidump_writer/linux_dumper.cc
-        third_party/breakpad/src/client/linux/minidump_writer/linux_ptrace_dumper.cc
-        third_party/breakpad/src/client/linux/minidump_writer/minidump_writer.cc
-        third_party/breakpad/src/client/minidump_file_writer.cc
-        third_party/breakpad/src/common/android/breakpad_getcontext.S
-        third_party/breakpad/src/common/convert_UTF.c
-        third_party/breakpad/src/common/md5.cc
-        third_party/breakpad/src/common/string_conversion.cc
-        third_party/breakpad/src/common/linux/elfutils.cc
-        third_party/breakpad/src/common/linux/file_id.cc
-        third_party/breakpad/src/common/linux/guid_creator.cc
-        third_party/breakpad/src/common/linux/linux_libc_support.cc
-        third_party/breakpad/src/common/linux/memory_mapped_file.cc
-        third_party/breakpad/src/common/linux/safe_readlink.cc)
-set_target_properties(breakpad PROPERTIES ANDROID_ARM_MODE arm)
-set_property(SOURCE third_party/breakpad/src/common/android/breakpad_getcontext.S PROPERTY LANGUAGE C)
-target_include_directories(breakpad PUBLIC
-        third_party/breakpad/src/common/android/include
-        third_party/breakpad/src)
-
 
 #voip
 include(${CMAKE_HOME_DIRECTORY}/voip/CMakeLists.txt)
@@ -295,6 +266,11 @@ target_link_options(twidget PRIVATE "-Wl,-z,max-page-size=16384")
 target_link_options(twidget PRIVATE "$<$<NOT:$<CONFIG:Debug>>:-Wl,--pack-dyn-relocs=android+relr>")
 target_link_options(twidget PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/twidget/exports.map")
 
+# [DICTATION] tinylid: spoken language identification (Rust, C API) — JNI bridge; the library is in the prebuilt tgrust
+target_sources(${NATIVE_LIB} PRIVATE tinylid_jni.c)
+# [DICTATION] tinyasr: speech recognition for en / ru / uk (Rust, C API) — JNI bridge; the library is in the prebuilt tgrust
+target_sources(${NATIVE_LIB} PRIVATE tinyasr_jni.c)
+
 # Compile JNI directly into the shared library so archive extraction cannot drop its exports.
 set(PRISMA_BRIDGE_SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/prisma/bridge/PrismaEngine.cpp"
@@ -325,7 +301,7 @@ target_sources(${NATIVE_LIB} PRIVATE
 target_include_directories(${NATIVE_LIB} PUBLIC
         third_party/xiph/opus/include
         third_party/xiph/opus/silk
-        third_party/xiph/opus/silk/fixed
+        third_party/xiph/opus/silk/float
         third_party/xiph/opus/celt
         third_party/xiph/opus
         third_party/xiph/opusfile/include
@@ -341,6 +317,8 @@ target_include_directories(${NATIVE_LIB} PUBLIC
         exoplayer/include
         intro
         tlottie/include
+        tinylid/include
+        ${NANOGRAM_PREBUILD_DIR}/include/tinyasr
         tgcalls/
         webrtc/
         td/tde2e
@@ -366,11 +344,11 @@ target_link_libraries(${NATIVE_LIB}
         -Wl,--whole-archive rnnoise openh264 voipandroid -Wl,--no-whole-archive
         webrtc_absl
         tgcalls
-        wasm
         tgcalls_tp
         tgnet
         prisma
-        tlottie
+        wasm
+        tgrust
         wallet_engine_jni
         wallet_engine_cpp
         sqlite
@@ -394,8 +372,7 @@ target_link_libraries(${NATIVE_LIB}
         EGL
         android
         OpenSLES
-        cpufeatures
-        breakpad)
+        cpufeatures)
 
 #if (${ANDROID_ABI} STREQUAL "x86" OR ${ANDROID_ABI} STREQUAL "x86_64")
 #    target_link_libraries(${NATIVE_LIB}

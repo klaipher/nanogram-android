@@ -32,8 +32,7 @@ public final class GroupCallEngine {
         if (!TextUtils.isEmpty(override)) {
             return override;
         }
-        // Nanogram: the custom engine, as before M159 (Telegram-Android 13.4 reads android_group_call_engine, default "reference")
-        return NAME_CUSTOM;
+        return MessagesController.getInstance(account).config.groupCallEngine.get();
     }
 
     public static String getDebugOverride() {

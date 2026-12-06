@@ -5,6 +5,43 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Merge of Telegram for Android 13.4.4 (7407), upstream snapshot ff8d2918, into nanogram/upstream-13.4.4** (2026-12-07;
+  nothing built, nothing pushed). Owner rule 5: take upstream, port Nanogram on top. By area:
+  - Taken from upstream: Rust MTProto engine mode in tgnet (EngineHost, ConnectionsManagerEngine; key
+    `android_mtproto_engine`, on in debug, off in release; engine = klaipher/mtproto-engine abaf05e3 which contains
+    Telegram's 0ba93d87), the tgrust rust-bundle (tlottie, wallet, tinyasr, tinylid, engine in one archive), AppGlobalConfig
+    builders, the Java call audio device (CallAudioDevice, default java with OpenSL ES fallback) and GroupCallEngine
+    (default `reference`), widget code (twidget-bridge, seccomp, runners, Nova engine, JS bundles), Dictation/tinyasr
+    (local transcription, VoiceLive, StoryCaptions), round video V2 (InstantCameraView2, RoundVideoSession), GalleryStore,
+    ChatAttachAlert redesign, media3 1.11.1 included build, Gradle wiring, APP_VERSION 13.4.4 / 7407.
+  - Ported on top: IO-6 save-config coalescing in ConnectionsManager.cpp (legacy backend only); StorePurchasePolicy hooks in
+    MessagesController (stars, premium); OpusDred built-in weights and DRED keys; DebugSettings (Nanogram items kept,
+    ID_NANOGRAM_UPDATER 47 -> 92 to free 47 for upstream's call audio device item); TESTER-4 close X on the round mini
+    player (FloatingHost); wide-angle, lens, mic choice in round video V2; Enhanced photos kept as a Nanogram-owned Camera2
+    path (Camera2Session plus camera2 branches in CameraSessionWrapper/CameraController, restored to the 13.2.2 base);
+    SpeechRecognizer on-device transcription kept as a fallback behind tinyasr; ML Kit translation; recent-use gate for the
+    widget engine process; text_widths in twidget.cmake; Nanogram prebuild cache paths in CMake.
+  - Dropped (code gone upstream): legacy ADM (jni/voip/legacy_adm, org.webrtc.voiceengine, MODE_LEGACY; the 1:1 default
+    changes from legacy to the Java ADM, our legacy-ADM fixes no longer apply), legacy round recorder InstantCameraView and
+    PipRoundVideoView (TESTER-1, TESTER-3 and the legacy hardware-codec/mic-route changes go with them), PipRoundCloseState,
+    NanogramGalleryReload (TESTER-5, replaced by upstream GalleryStore), WidgetFilterDepthTest and our filter-depth patch
+    (upstream has the same limit of 16), WidgetRemoteEngine.release hook, breakpad, build_tlottie.sh, committed prebuild
+    archives/headers, upstream's TMessagesProj_Modules/webrtc module, jni_zero copy, generated JNI headers, voip tests.
+  - Submodules: ours kept for tgcalls 73eaf859, boringssl, ffmpeg, libyuv, openh264, sqlite (klaipher/sqlcipher-amalgamation
+    fdc3aca9), voip/webrtc c83a2b94, twidget 724c7f42, widget-sandbox 204de742, media a0b2a775, wamr 0fa42119. New:
+    jni/mtproto-engine abaf05e3, jni/tinyasr 95bf70ab, jni/tinylid cd5b4ae0 (klaipher, branch nanogram), jlatexmath moves to
+    TMessagesProj_Modules/jlatexmath f2379d23. Upstream's top-level absl, libsrtp, sframe are not taken (nested in webrtc).
+  - PENDING before this builds: klaipher/widget-sandbox commit merging Telegram 8cc07581 (the taken bridge, cmake and bundles
+    need it; manifest.txt hashes to be regenerated); klaipher/media 1.11.1 commit (11-module set, AGP 9.5.3, Kotlin 2.5.0,
+    compileSdk 37; the Gradle files already expect it); tinyasr/tinylid to library version 7 (6-argument
+    tinyasr_session_new); manifest in shared/ (jlatexmath path, mtproto-engine/tinyasr/tinylid Android consumers,
+    breakpad dropped); stale gitdir of the moved jlatexmath checkout; NanogramExperiments.CAMERA2_CAPTURE and the CAMERA2
+    perf experiment are now no-ops; device smoke tests for the Rust engine mode, widget seccomp with Nova, Java ADM calls.
+  - Questions for the owner: keep WAMR and the 18/19 engine (upstream dropped them); sqlite stays on the SQLCipher
+    amalgamation instead of upstream's sqlite/sqlite; keep Enhanced photos' Camera2 session; keep the SpeechRecognizer
+    fallback; GroupCallEngine default is now `reference` (was `custom`); TON suggested-post amount keys no longer exist
+    in AppGlobalConfig.
+
 - **jlatexmath: klaipher/jlatexmath-android `nanogram` 919e50b2 -> f2379d23, a crafted formula can no longer hang the
   renderer** (2026-12-06 dependency round; nothing built). The fork fast-forwards to dkaraush/jlatexmath-android
   `android` 7f5bf74a plus a records commit; only `TeXParser.java` changes. Each top-level formula gets a parse work

@@ -3,7 +3,6 @@
 #
 # widget-sandbox (host, validator, protocol, bundles) comes from jni/twidget/widget-sandbox. The JavaScript engine is
 # Nova (jni/twidget/nova, a prebuilt static library) on every ABI; widget-sandbox's quickjs-ng is not compiled.
-# Nanogram: the static library comes from the prebuild cache (`ng prebuild` runs prebuild/build_nova.sh).
 # The renderer is twidget's TwidgetCore on twidget's litehtml fork (TW_LITEHTML_TWIDGET), from
 # jni/twidget/twidget: CSS animations, Web Animations, canvas and compositor layers need the fork.
 # widget-sandbox's own renderer-litehtml and its upstream litehtml are not compiled.
@@ -26,8 +25,8 @@ function(twidget_target_sources target)
     set(core "${TWIDGET_SOURCE_DIR}/core/src")
     set(litehtml "${TWIDGET_SOURCE_DIR}/litehtml")
     set(gumbo "${litehtml}/src/gumbo")
-    foreach(required "${sandbox}/src/widget_host.cpp" "${sandbox}/src/nova_context.cpp"
-                     "${core}/renderer.cpp" "${core}/text_widths.cpp" "${litehtml}/src/document.cpp" "${gumbo}/parser.c")
+    foreach(required "${sandbox}/src/widget_host.cpp"
+                     "${core}/renderer.cpp" "${core}/text_widths.cpp" "${litehtml}/src/document.cpp")
         if(NOT EXISTS "${required}")
             message(FATAL_ERROR "Missing ${required} in jni/twidget")
         endif()
@@ -70,17 +69,14 @@ function(twidget_target_sources target)
 
     # The engine: Nova (widget-sandbox's QuickJSBackend::Nova), nova-safe (the submodule jni/twidget/nova), a
     # JavaScript engine in Rust with `unsafe` forbidden in every engine crate, as the prebuilt static library of its C
-    # interface (prebuild/build_nova.sh), on every ABI. The core is compiled without QuickJS (TW_NO_QUICKJS), so there
+    # interface (prebuild/build_nova.sh), on every ABI. Nanogram: it comes from the prebuild cache, not the tree. The core is compiled without QuickJS (TW_NO_QUICKJS), so there
     # is nothing a session could fall back to, and no library means no build.
-    # Nanogram: klaipher/widget-sandbox `nanogram` carries Telegram's 914a5012 (telegram-macos 13.3.0), whose desktop
-    # core runs on Nova alone (nova_context.cpp, no QuickJS context and no engine switch), so neither
-    # TW_NOVA_ENGINE nor TW_NO_QUICKJS (Telegram's android-dev widget-sandbox, upstream 13.4) means anything to it.
     set(nova_library "${NANOGRAM_PREBUILD_DIR}/lib/${ANDROID_ABI}/libnova_embed_ffi.a")
     set(nova_include "${NANOGRAM_PREBUILD_DIR}/include/nova")
     if(NOT EXISTS "${nova_library}" OR NOT EXISTS "${nova_include}/nova_engine.h")
         message(FATAL_ERROR "twidget: ${nova_library} is missing: build it with prebuild/build_nova.sh (Tools/dev/ng prebuild)")
     endif()
-    set(sandbox_definitions "")
+    set(sandbox_definitions "TW_NOVA_ENGINE=1;TW_NO_QUICKJS=1")
     set(sandbox_includes "${sandbox}/include;${nova_include}")
     # What `cargo rustc -- --print native-static-libs` lists besides the libraries below: the unwinder, which the
     # NDK's clang links itself.

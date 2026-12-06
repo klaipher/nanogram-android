@@ -46,6 +46,7 @@ dependencies {
     implementation 'androidx.dynamicanimation:dynamicanimation:1.1.0'
     implementation "androidx.sharetarget:sharetarget:1.2.0"
     implementation 'androidx.interpolator:interpolator:1.0.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'androidx.biometric:biometric:1.4.0'
     implementation 'androidx.webkit:webkit:1.18.0'
 
@@ -103,12 +104,14 @@ dependencies {
         exclude group: 'ru.noties', module: 'jlatexmath-android'
     }
 
-    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer")
-    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer-dash")
-    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer-hls")
-    api project(":TMessagesProj_Modules:media3:media-lib-decoder-ffmpeg")
-    api project(":TMessagesProj_Modules:media3:media-lib-session")
-    api project(':jlatexmath')
+    // Built from TMessagesProj_Modules/media (included build, see settings.gradle).
+    def media3Version = '1.11.1'
+    api "androidx.media3:media3-exoplayer:$media3Version"
+    api "androidx.media3:media3-exoplayer-dash:$media3Version"
+    api "androidx.media3:media3-exoplayer-hls:$media3Version"
+    api "androidx.media3:media3-decoder-ffmpeg:$media3Version"
+    api "androidx.media3:media3-session:$media3Version"
+    api project(':TMessagesProj_Modules:jlatexmath')
 
     implementation 'com.google.mlkit:translate:17.0.3'
 
@@ -133,7 +136,6 @@ android {
     // org.webrtc and org.jni_zero come from the shared WebRTC fork (submodule jni/voip/webrtc, klaipher/webrtc), the
     // directories Telegram-Android 13.4 copies into its webrtc module: M159's Android Java plus Telegram's four crash
     // guards, the jni_zero runtime, and the generated JNI proxies, GEN_JNI and enums (nanogram/android-generated/java).
-    // org.webrtc.voiceengine (the legacy audio device's Java) is app code in src/main/java, next to jni/voip/legacy_adm.
     sourceSets {
         main {
             java.srcDirs += [
