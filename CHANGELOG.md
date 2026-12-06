@@ -5,6 +5,17 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **SQLite: klaipher/sqlcipher-amalgamation `nanogram` 010c1b11 -> fdc3aca9, SQLCipher 4.20.0 -> 4.21.0 on SQLite
+  3.54.1** (2026-12-06 dependency round, the same commit as iOS and the Mac; nothing built). Regenerated from SQLCipher's
+  `v4.21.0` tag; SQLite stays 3.54.1, the three headers are byte-identical and only SQLCipher code in `sqlite3.c`
+  changed. Android compiles the amalgamation without `SQLITE_HAS_CODEC`, so its library stays plain SQLite 3.54.1: the
+  codec fixes (keyed connections still open at process exit, `ROLLBACK TO` after a schema change leaving stale cached
+  pages, a plaintext header with a different page size, `PRAGMA cipher_migrate` on a read-only database) and the new
+  `SQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init` hook are for iOS and the Mac, and the defines here do not change.
+  The one change outside the codec blocks moves `xReiniter` and `pager_set_pagehash` in `pager_playback_one_page()`
+  after the page-1 `dbFileVers` copy (so the codec decrypts first); without the codec the copy only reads the page, so
+  journal playback behaves as before. The `jni/CMakeLists.txt` comment and the SQLite source row of
+  `NANOGRAM-CHANGES.md` say 4.21.0 (its OpenSSL provider still uses `EVP_MAC`).
 - **Opus: klaipher/opus `nanogram` 80d0c3d1 -> 11d5f9a6, upstream DRED, DNN and packet hardening** (2026-12-06
   dependency round, the same commit as iOS and the Mac; nothing built). Still v1.6.1 plus f1afc422 and 228a0f85, now
   with 36 commits of xiph/opus main (in no release yet) cherry-picked unchanged: since 2026-12-05 calls decode DRED from

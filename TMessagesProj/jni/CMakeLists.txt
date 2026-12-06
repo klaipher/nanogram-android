@@ -206,8 +206,8 @@ target_compile_features(wallet_engine_jni PRIVATE cxx_std_20)
 set_target_properties(wallet_engine_jni PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(wallet_engine_jni PRIVATE wallet_engine_cpp)
 
-#sqlite (klaipher/sqlcipher-amalgamation, SQLCipher 4.20.0 on SQLite 3.54.1: one source for iOS, macOS and Android)
-# Built without the SQLCipher codec (no SQLITE_HAS_CODEC): Android never sets a key, and SQLCipher 4.20's OpenSSL provider
+#sqlite (klaipher/sqlcipher-amalgamation, SQLCipher 4.21.0 on SQLite 3.54.1: one source for iOS, macOS and Android)
+# Built without the SQLCipher codec (no SQLITE_HAS_CODEC): Android never sets a key, and SQLCipher 4.21's OpenSSL provider
 # needs OpenSSL 3 (EVP_MAC) that BoringSSL lacks. The amalgamation is then plain SQLite 3.54.1. SQLITE_DQS=0 and
 # SQLITE_OMIT_DEPRECATED stay off: Java code relies on legacy behaviour.
 add_library(sqlite STATIC
