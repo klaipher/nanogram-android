@@ -10,7 +10,7 @@ Kept current with every change that alters behaviour or build compared with upst
 | Fork flags | `IS_BILLING_UNAVAILABLE = true`, `SUPPORTS_PASSKEYS = false`, empty Play Store URL | Play billing and passkeys only work for Telegram's app ids |
 | ABIs | arm64-v8a only by default (`-PnanogramAbis=all` for all four) | Speed and size; like Apple-Silicon-only on the Mac |
 | versionCode | minutes since 2020-01-01 of the build number × 10 + ABI digit | Every build updates the previous one; marketing version follows upstream |
-| Toolchain | Gradle 9.9, AGP 9.5, Kotlin 2.4, NDK r30, CMake 4.1, compileSdk 37, Java 17 | Current toolchain; targetSdk 36 unchanged (minSdk: see its row) |
+| Toolchain | Gradle 9.9, AGP 9.5, Kotlin 2.5, NDK r30, CMake 4.1, compileSdk 37, Java 17 | Current toolchain; targetSdk 36 unchanged (minSdk: see its row) |
 | Native build | native API level 31 for CMake and every prebuild (cache key changes), RELR plus APS2 packed relocations (`android+relr`), ccache, no LTO in debug, prebuilts rebuilt from submodules into a cache, 16 KB flexible page sizes, uncompressed native libs | Build speed, disk, device storage, 16 KB-page devices |
 | Native deps | FFmpeg 9.0.2 (n9.0.2, same as iOS and macOS); TDLib = iOS pin 0e88653d (1.8.69); abseil d9b93ccc (WebRTC M159's); BoringSSL 0.20261105.0; OpenH264 2.7.0; boost-regex 1.92.0 | Latest releases; one TDLib for iOS and Android |
 | Gradle modules | 11 of 40 media modules; Huawei/HockeyApp/Standalone/test apps are not included in `settings.gradle` (upstream folders stay; unchanged from upstream); they keep minSdk 23/26 and no longer build against the minSdk 31 library (need `tools:overrideLibrary`, unsupported) | Configuration time |

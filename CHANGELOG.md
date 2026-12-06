@@ -5,6 +5,20 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Build tools: Gradle 9.9.1 -> 9.9.3, AGP 9.5.1 -> 9.5.3, Kotlin Gradle plugin 2.4.21 -> 2.5.0, Huawei agcp
+  1.9.6.300 -> 1.9.6.301** (2026-12-06 dependency round; nothing built). `gradle/wrapper/gradle-wrapper.properties`
+  names gradle-9.9.3-bin.zip and pins `distributionSha256Sum` 4f2135b7... (the value services.gradle.org publishes for
+  that zip), so the wrapper refuses any other download; `retries=0` and `retryBackOffMs=500` as in Telegram-Android
+  13.4.4 (7606ec2c, which itself is on Gradle 9.9.2 and AGP 9.5.2). `gradle-wrapper.jar` is not part of this commit (it
+  is regenerated separately). AGP moves in `build.gradle` and `buildSrc/build.gradle.kts` together: buildSrc's runtime
+  classpath is the parent of every build script's, so the two pins must stay equal. The Kotlin Gradle plugin is pinned
+  only in the root `buildscript`; in the default build no module compiles Kotlin (AGP 9's built-in Kotlin only compiles
+  `baselineprofile`'s generator, with `-Pnanogram.baselineProfile=true`), and `TMessagesProj_AppTests` keeps upstream's
+  2.1.0 (not in `settings.gradle`). Kotlin's documentation lists 2.5.0 as fully tested up to Gradle 9.8.1 and AGP 9.4.1;
+  newer Gradle and AGP releases are expected to work but are outside that range. agcp is applied only by the Huawei
+  module, which the default build leaves out. Every version was checked against its repository first (Google Maven,
+  Maven Central, the Huawei repository, services.gradle.org). `docs/nanogram/build.md` and `NANOGRAM-CHANGES.md` now
+  say Kotlin 2.5.
 - **Calls: Opus DRED on, Telegram-Android 13.4.0's gating, weights compiled in; tgcalls 7087cac1 -> da525a7, webrtc
   648e2a55 -> 948b3b61e, nanogram-deps a894722 -> 65546a3** (2026-12-05, the same day as iOS and the Mac). libopus builds
   with DRED from the shared options (`shared/opus/opus-options.sh`: `OPUS_DRED=ON` in the neural options, no

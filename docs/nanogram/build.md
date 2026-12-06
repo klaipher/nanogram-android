@@ -22,7 +22,7 @@ then `Tools/dev/ng build release`. Push notifications need our Firebase config a
 
 | Technique | Where | Effect |
 |---|---|---|
-| Pinned, current toolchain | `Tools/dev/toolchain.properties` (read by ng and Gradle) | JDK 21, Gradle 9.9, AGP 9.5, Kotlin 2.4, NDK r30, CMake 4.1, build-tools 37, Rust 1.99.1 |
+| Pinned, current toolchain | `Tools/dev/toolchain.properties` (read by ng and Gradle) | JDK 21, Gradle 9.9, AGP 9.5, Kotlin 2.5, NDK r30, CMake 4.1, build-tools 37, Rust 1.99.1 |
 | arm64-v8a only | root `build.gradle` `nanogramAbiFilters` | one native build instead of four; `-PnanogramAbis=all` for all ABIs |
 | ccache for every native compile, including the FFmpeg, libvpx and dav1d prebuilds | `jni/CMakeLists.txt` `NANOGRAM_CCACHE`; `prebuild/common.sh` `CCACHE_LAUNCHER` (make-time `CC=`, meson cross-file list), cap 8 GB | clean native rebuilds become cache hits; shared across worktrees (`CCACHE_BASEDIR`) |
 | Shared ThinLTO cache for release links | `NANOGRAM_THINLTO_CACHE_DIR` = `~/.cache/nanogram-android/thinlto`, `jni/CMakeLists.txt` | the lld cache (2 GB, self-pruning) survives new `.cxx/<hash>` trees, prebuild-key changes and worktrees |
