@@ -5,6 +5,22 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Libraries: androidx.biometric 1.1.0 -> 1.4.0, androidx.mediarouter 1.8.1 -> 1.9.0, checker-qual 4.4.0 -> 4.5.0**
+  (2026-12-06 dependency round; nothing built). `TMessagesProj/build.gradle` is the only place each is pinned (the
+  media fork's own modules keep their checker-qual, not touched here). biometric 1.4.0 is the first stable release after
+  1.1.0 (minSdk 24, minCompileSdk 36.1, AGP 8.9.1+). Its Gradle metadata lists biometric-compose only as a constraint,
+  so no Compose comes in; its runtime dependencies are activity 1.9.0, appcompat 1.2.0, fragment 1.6.2,
+  lifecycle-process 2.8.7 and kotlin-stdlib 2.2.20. The calls we make are all still there and unchanged
+  (`BiometricPrompt(FragmentActivity, Executor, AuthenticationCallback)`, `PromptInfo.Builder`
+  `setAllowedAuthenticators`/`setNegativeButtonText`, `BiometricManager.canAuthenticate(BIOMETRIC_STRONG)`,
+  `CryptoObject(Cipher)`). The activity-hosted constructor still takes the `BiometricFragment` path, which reports an
+  error through LiveData once the activity is started again, as 1.1.0 did. 1.4.0-alpha03 fixed the prompt staying up when
+  Home is pressed (b/149770989). Both prompts handle the error that follows such a dismissal (checked by reading the
+  code, no change needed): `PasscodeView` shows the PIN pad on any error and asks for the fingerprint again from
+  `onResume`, and `BotBiometry` answers the bot's pending request once with a failure and clears it. The merged manifest keeps `USE_BIOMETRIC` and
+  `USE_FINGERPRINT`, which are both still in 1.4.0's manifest. mediarouter 1.9.0 needs compileSdk 37 and AGP 9.1+
+  (aar-metadata), both met; it is used by the cast button. checker-qual is compile-only annotations. Versions were
+  checked in Google Maven and Maven Central first. `NANOGRAM-CHANGES.md` Biometrics row: 1.4.0.
 - **Build tools: Gradle 9.9.1 -> 9.9.3, AGP 9.5.1 -> 9.5.3, Kotlin Gradle plugin 2.4.21 -> 2.5.0, Huawei agcp
   1.9.6.300 -> 1.9.6.301** (2026-12-06 dependency round; nothing built). `gradle/wrapper/gradle-wrapper.properties`
   names gradle-9.9.3-bin.zip and pins `distributionSha256Sum` 4f2135b7... (the value services.gradle.org publishes for

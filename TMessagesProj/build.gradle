@@ -46,11 +46,11 @@ dependencies {
     implementation 'androidx.dynamicanimation:dynamicanimation:1.1.0'
     implementation "androidx.sharetarget:sharetarget:1.2.0"
     implementation 'androidx.interpolator:interpolator:1.0.0'
-    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.biometric:biometric:1.4.0'
     implementation 'androidx.webkit:webkit:1.18.0'
 
     implementation 'com.google.android.gms:play-services-cast-framework:23.0.0'
-    implementation "androidx.mediarouter:mediarouter:1.8.1"
+    implementation "androidx.mediarouter:mediarouter:1.9.0"
     implementation 'com.google.zxing:core:3.5.4'
     implementation 'com.neovisionaries:nv-websocket-client:2.14'
 
@@ -62,7 +62,7 @@ dependencies {
     // JVM unit tests get only stubs of android.jar's org.json (OpusDredTest)
     testImplementation 'org.json:json:20260814'
 
-    compileOnly 'org.checkerframework:checker-qual:4.4.0'
+    compileOnly 'org.checkerframework:checker-qual:4.5.0'
     compileOnly 'org.checkerframework:checker-compat-qual:2.5.6'
 
     implementation 'com.google.android.gms:play-services-maps:20.1.0'
