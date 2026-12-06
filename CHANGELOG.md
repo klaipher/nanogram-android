@@ -5,6 +5,34 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **FFmpeg 9.0.2 -> 9.1 (klaipher/FFmpeg `nanogram` e9e26f08 -> 2952fc32)** (2026-12-06 dependency round, the same
+  commit as iOS and the Mac; nothing built). The fork is official n9.1 (74e43935) with our three patches carried over
+  (`mov` resets `stsd_count` with the extradata arrays; VideoToolbox skips attachments it already set, Apple only;
+  libopusdec's `osce_complexity` / `osce_bwe` options, which `NanogramOpusDecoder` sets through `ffmpeg_jni.cc`) and three
+  backports from FFmpeg's release branches: HEVC drops its pending output frames on flush, so frames queued at the end
+  of a stream no longer come back after a seek (2df6dab3); HEVC inverse quantization tables run through QP 75 (12-bit
+  HEVC at QP 74 and 75, 4a598d84); chained Ogg Vorbis streams with headers over 64 KiB (cover art) keep their audio
+  (d7643a0f). Dropped because n9.1 has the same change: the encryption_info stack exhaustion fix, the HEVC slice layer
+  check and the AAC USAC element count fix. The old 9.0.2 series is merged in with `-s ours` (history only), so the
+  branch moved forward without a force push.
+  - Version file: since n9.1 `ffbuild/version.sh` reads the release version from `FF_VERSION`, not `VERSION` (upstream
+    72e5fc4b, because `VERSION` shadowed the C++ `<version>` header on case-insensitive disks); the fork ships
+    `FF_VERSION` (9.1) and no `VERSION`. `prepare_patched_source()` in `jni/prebuild/build_ffmpeg.sh` now reads the
+    fork's `FF_VERSION` and writes it into the private copy (with `-tgN` when local patches apply, as before). Without
+    this, version.sh found no release file in the copy, which has no `.git` and sits inside this repository's work tree,
+    so `av_version_info()` would have reported this repository's `git describe`. Checked by running the function on a
+    scratch copy: the copy's version.sh prints `9.1`, and `9.1-tg1` with one dummy patch.
+  - New `Tools/dev/tests/test_ffmpeg_build.py`: the file `build_ffmpeg.sh` reads and writes is the one the pinned
+    `ffbuild/version.sh` reads and the fork ships, and every `--enable-{decoder,encoder,parser,bsf,demuxer,muxer,protocol}=`
+    name in the script is registered in the pinned FFmpeg. All are in n9.1 (decoders h264, hevc, mpeg4, mjpeg, gif,
+    alac, libopus, mp3, aac, flac, libdav1d, libvpx_vp9, libvpx_vp8; the libvpx encoders; the mov, gif, ogg, matroska,
+    mp3 and aac demuxers; the matroska muxer; both VP9 bitstream filters; the eight parsers; `file`). The other options
+    (`--disable-unstable`, `--disable-everything`, the library, program and x86 toggles) are still in n9.1's
+    `configure`; `FFMPEG_BMI1`/`FFMPEG_BMI2` name no `configure` option in 9.0.2 or 9.1 but default to `auto`, which
+    passes nothing.
+  - The CMake comments on the `-idirafter third_party/ffmpeg` include say the `VERSION` clash is gone with n9.1; the
+    flag stays. `NANOGRAM-CHANGES.md` Native deps and FFmpeg source rows updated. `ng prebuild` keys on the submodule
+    commit and on `jni/prebuild`, so FFmpeg is rebuilt.
 - **Native pins: dav1d 1.5.4 -> 1.5.5, WAMR 2.4.5 -> 2.4.6, libvpx 83cecfe8 -> 7455465e, tlottie v1.0.6 -> 59164037**
   (2026-12-06 dependency round; official upstream commits, nothing built). `shared/` does not move in this commit:
   nanogram-deps' manifest still lists the four old commits, so `check_shared.py --side android` (pre-push) fails on

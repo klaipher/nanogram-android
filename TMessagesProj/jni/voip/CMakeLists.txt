@@ -219,8 +219,8 @@ target_include_directories(tgcalls PUBLIC
         voip/webrtc/third_party/crc32c/src/include
         voip/webrtc/third_party/jni_zero
 )
-# FFmpeg's source root holds a VERSION file; on a case-insensitive disk an -I on it shadows libc++'s <version>.
-# Searching it after the system headers keeps <libavcodec/...> working without the clash.
+# FFmpeg's source root held a VERSION file before n9.1 (FF_VERSION since); on a case-insensitive disk an -I on it
+# shadowed libc++'s <version>. Searching it after the system headers keeps <libavcodec/...> working without such a clash.
 target_compile_options(tgcalls PUBLIC "-idirafter${CMAKE_CURRENT_SOURCE_DIR}/third_party/ffmpeg")
 target_include_directories(tgcalls PUBLIC
         ${NANOGRAM_SHIM_DIR}

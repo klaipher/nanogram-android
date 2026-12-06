@@ -346,8 +346,8 @@ target_include_directories(${NATIVE_LIB} PUBLIC
         td/tde2e
         td/tde2e/td/e2e
 )
-# FFmpeg's source root holds a VERSION file; on a case-insensitive disk an -I on it shadows libc++'s <version>.
-# Searching it after the system headers keeps <libavcodec/...> working without the clash.
+# FFmpeg's source root held a VERSION file before n9.1 (FF_VERSION since); on a case-insensitive disk an -I on it
+# shadowed libc++'s <version>. Searching it after the system headers keeps <libavcodec/...> working without such a clash.
 target_compile_options(${NATIVE_LIB} PUBLIC "-idirafter${CMAKE_CURRENT_SOURCE_DIR}/third_party/ffmpeg")
 
 # The linker map next to the library, for shared/opus/check-link-map.sh --osce (the OSCE weights are static arrays that a stripped

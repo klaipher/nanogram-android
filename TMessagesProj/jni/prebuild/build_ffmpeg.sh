@@ -176,8 +176,9 @@ prepare_patched_source() {
     local source_dir="$1" destination="$2"
     local version patch_file patch_count=0
 
-    # klaipher/FFmpeg (branch nanogram) ships VERSION; fall back to git describe, then RELEASE.
-    version="$(cat "$source_dir/VERSION" 2>/dev/null || git -C "$source_dir" describe --tags --always 2>/dev/null || cat "$source_dir/RELEASE")"
+    # klaipher/FFmpeg (branch nanogram) ships FF_VERSION, the file ffbuild/version.sh reads since n9.1 (VERSION
+    # before); fall back to git describe, then RELEASE.
+    version="$(cat "$source_dir/FF_VERSION" 2>/dev/null || git -C "$source_dir" describe --tags --always 2>/dev/null || cat "$source_dir/RELEASE")"
     mkdir -p "$destination"
     tar -C "$source_dir" --exclude=.git -cf - . | tar -C "$destination" -xf -
 
@@ -193,7 +194,7 @@ prepare_patched_source() {
 
     # The copy has no .git, and version.sh would otherwise describe this repository.
     [[ "$patch_count" == "0" ]] || version+="-tg$patch_count"
-    printf '%s\n' "$version" > "$destination/VERSION"
+    printf '%s\n' "$version" > "$destination/FF_VERSION"
 }
 
 write_opus_pkgconfig() {
