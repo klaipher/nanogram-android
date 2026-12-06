@@ -5,6 +5,33 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Native pins: dav1d 1.5.4 -> 1.5.5, WAMR 2.4.5 -> 2.4.6, libvpx 83cecfe8 -> 7455465e, tlottie v1.0.6 -> 59164037**
+  (2026-12-06 dependency round; official upstream commits, nothing built). `shared/` does not move in this commit:
+  nanogram-deps' manifest still lists the four old commits, so `check_shared.py --side android` (pre-push) fails on
+  these four until `shared/` moves with iOS and the Mac.
+  - dav1d 6c7bee68 (tag 1.5.5, code.videolan.org): AArch64 CDEF, emu_edge and ipred_filter speedups, faster film grain,
+    palette and refmvs; fixes for tile-state reallocation failures, T.35 metadata allocation failures and an x86
+    AVX-512 out-of-bounds read. `include/dav1d` unchanged; the new meson option `asm_debug` defaults to off, so
+    `build_dav1d.sh` needs no change.
+  - WAMR 0fa42119 (tag WAMR-2.4.6): security fixes in libc-wasi (fd_readdir, a double fetch of iovecs and socket
+    addresses, fd_renumber), libc-builtin (strtol/strtoul endptr), realloc and module_malloc pointer checks, thread entry
+    signature checks and AOT bounds-check overflow. `core/iwasm/include` unchanged; `build_wamr.sh` options unchanged.
+  - libvpx 7455465e (main, 2026-12-03; 20 commits after 83cecfe8): VP9 SVC and resize fixes (pending frame sizes
+    overflow, dynamic SVC with LAST as the inter-layer reference, two-stage SVC scaling from libaom, ROI on a resized
+    frame, stale scaled references, 32-bit phase overflow and plane subsampling in `scale_and_extend_frame`), two-pass
+    stats validation, postproc allocation failures return -1 instead of longjmp, x86 AVX2 kernels. `configure`,
+    `build/make/configure.sh` and `vpx/` are unchanged, so `build_libvpx.sh`'s options (run-time dotprod/i8mm,
+    realtime-only, size limit) apply as before.
+  - tlottie 59164037 (dkaraush/tlottie: v1.0.7 8f2bbb55 plus "added missing avx kernels" and "up cargo.lock to 1.0.7",
+    which `cargo --locked` in `build_tlottie.sh` needs; Telegram-Android 13.4.4's pin, 7606ec2c). v1.0.7 lowers the
+    render-pixel cap (64 Mi -> 16 Mi pixel visits per frame at 64x64, scaled by area) and the repeater cap (4096 -> 256
+    copies per group), charges gradient fills x2 (linear), x4 (radial) and x8 (focal) and every shape at least its
+    perimeter against that cap, applies the x/y rotations of 3D layers in perspective as rlottie does, and checks pointer
+    alignment and size overflow in the C API. `include/tlottie.h` unchanged; `lottie.cpp` hands it bitmap or
+    `std::vector` buffers, which are aligned. Effect: an animation over the new caps stops rendering where it rendered
+    before, as in Telegram 13.4.4.
+  - No version strings in `jni/prebuild/*.sh` or the CMake files. `ng prebuild` keys on the checked-out submodule
+    commits, so the next prebuild rebuilds every library. `NANOGRAM-CHANGES.md` tlottie row updated.
 - **Libraries: androidx.biometric 1.1.0 -> 1.4.0, androidx.mediarouter 1.8.1 -> 1.9.0, checker-qual 4.4.0 -> 4.5.0**
   (2026-12-06 dependency round; nothing built). `TMessagesProj/build.gradle` is the only place each is pinned (the
   media fork's own modules keep their checker-qual, not touched here). biometric 1.4.0 is the first stable release after
