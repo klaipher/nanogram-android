@@ -192,7 +192,7 @@ prepare_patched_source() {
         patch_count=$((patch_count + 1))
     done
 
-    # The copy has no .git, and version.sh would otherwise describe this repository.
+    # Rewrite the copied FF_VERSION so the -tgN suffix of local patches reaches version.sh (the copy has no .git).
     [[ "$patch_count" == "0" ]] || version+="-tg$patch_count"
     printf '%s\n' "$version" > "$destination/FF_VERSION"
 }

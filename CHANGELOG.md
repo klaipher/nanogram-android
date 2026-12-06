@@ -102,10 +102,11 @@ Newest first: version, build number, date, commit; what changed and how.
   - Version file: since n9.1 `ffbuild/version.sh` reads the release version from `FF_VERSION`, not `VERSION` (upstream
     72e5fc4b, because `VERSION` shadowed the C++ `<version>` header on case-insensitive disks); the fork ships
     `FF_VERSION` (9.1) and no `VERSION`. `prepare_patched_source()` in `jni/prebuild/build_ffmpeg.sh` now reads the
-    fork's `FF_VERSION` and writes it into the private copy (with `-tgN` when local patches apply, as before). Without
-    this, version.sh found no release file in the copy, which has no `.git` and sits inside this repository's work tree,
-    so `av_version_info()` would have reported this repository's `git describe`. Checked by running the function on a
-    scratch copy: the copy's version.sh prints `9.1`, and `9.1-tg1` with one dummy patch.
+    fork's `FF_VERSION` and writes it into the private copy (with `-tgN` when local patches apply, as before). The copy
+    already carries the fork's `FF_VERSION` (the tar step copies it), so the reported version would still have been 9.1.
+    Without this change, though, the `-tgN` suffix for local patches would be lost, and the script would write back the
+    `VERSION` file that upstream renamed. Checked by running the function on a scratch copy: the copy's version.sh
+    prints `9.1`, and `9.1-tg1` with one dummy patch.
   - New `Tools/dev/tests/test_ffmpeg_build.py`: the file `build_ffmpeg.sh` reads and writes is the one the pinned
     `ffbuild/version.sh` reads and the fork ships, and every `--enable-{decoder,encoder,parser,bsf,demuxer,muxer,protocol}=`
     name in the script is registered in the pinned FFmpeg. All are in n9.1 (decoders h264, hevc, mpeg4, mjpeg, gif,
