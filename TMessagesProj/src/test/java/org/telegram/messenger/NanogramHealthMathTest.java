@@ -185,7 +185,8 @@ public class NanogramHealthMathTest {
     public void experimentReportIncludesHealthLinesOnlyForSupported() {
         EnumMap<NanogramPerfExperiments.Experiment, Boolean> states = new EnumMap<>(NanogramPerfExperiments.Experiment.class);
         String text = NanogramPerfExperiments.report("dev", 33, states, new TreeMap<>(), e -> "HEALTH " + e.id);
-        assertTrue(text, text.contains("HEALTH camera2"));
+        assertTrue(text, text.contains("HEALTH gifFastDecode"));
         assertFalse(text, text.contains("HEALTH adaptiveRefresh"));
+        assertFalse(text, text.contains("HEALTH progressNotifications"));
     }
 }
