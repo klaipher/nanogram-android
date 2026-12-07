@@ -1514,7 +1514,7 @@ public final class DictationAsr {
             onText(null, null, true);
         }
 
-        /** {@link #onUnknownLanguage} with the language tinylid is sure it heard (e.g. "ru"), null for "other" or no verdict. */
+        /** {@link #onUnknownLanguage} with the language tinylid names, sure or not (e.g. "ru"); null for "other" or no verdict. */
         default void onUnknownLanguage(String language) {
             onUnknownLanguage();
         }
