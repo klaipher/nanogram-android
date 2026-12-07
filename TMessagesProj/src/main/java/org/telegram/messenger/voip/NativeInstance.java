@@ -337,6 +337,8 @@ public class NativeInstance {
     public native byte[] getPersistentState();
     private native void stopNative();
     private native void stopGroupNative();
+    /** Nanogram: app audio of a screen share, 48 kHz mono s16 native order (group presentation instance). */
+    public native void addExternalAudioSamples(byte[] data, int length);
     public native void setupOutgoingVideo(VideoSink localSink, int type);
     public native void setupOutgoingVideoCreated(long videoCapturer);
     public native void switchCamera(boolean front);

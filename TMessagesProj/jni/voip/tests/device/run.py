@@ -61,6 +61,22 @@ def compile_flags(entry):
     return compiler, flags, entry['directory']
 
 
+def prebuild_dir(build_dir):
+    value = os.environ.get('NANOGRAM_PREBUILD_DIR')
+    if value:
+        return value
+    try:
+        with open(os.path.join(build_dir, 'CMakeCache.txt')) as cache:
+            for line in cache:
+                if line.startswith('NANOGRAM_PREBUILD_DIR:'):
+                    value = line.split('=', 1)[1].strip()
+                    if value:
+                        return value
+    except OSError:
+        pass
+    sys.exit("set NANOGRAM_PREBUILD_DIR to ng prebuild's directory")
+
+
 def run(args, **kwargs):
     print('+', ' '.join(args[:6]), '...' if len(args) > 6 else '', flush=True)
     subprocess.run(args, check=True, **kwargs)
@@ -77,7 +93,10 @@ def build(out):
         run([compiler] + flags + includes + ['-Wno-unused-parameter', '-c', os.path.join(HERE, source), '-o', obj], cwd=directory)
         objects.append(obj)
     archives = sorted(glob.glob(os.path.join(build_dir, '**', '*.a'), recursive=True))
-    archives += sorted(glob.glob(os.path.join(os.environ.get('NANOGRAM_PREBUILD_DIR', os.path.join(JNI, 'prebuild')), 'lib', 'arm64-v8a', '*.a')))
+    prebuilt = sorted(glob.glob(os.path.join(prebuild_dir(build_dir), 'lib', 'arm64-v8a', '*.a')))
+    if not prebuilt:
+        sys.exit('no FFmpeg/Opus archives under ' + os.path.join(prebuild_dir(build_dir), 'lib', 'arm64-v8a'))
+    archives += prebuilt
     target = [f for f in flags if f.startswith('--target=') or f.startswith('--sysroot=')]
     binary = os.path.join(out, 'voip_device_tests')
     run([compiler] + target + objects + ['-Wl,--start-group'] + archives + ['-Wl,--end-group',

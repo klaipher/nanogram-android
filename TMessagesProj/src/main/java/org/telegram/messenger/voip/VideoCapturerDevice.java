@@ -264,7 +264,7 @@ public class VideoCapturerDevice {
     }
 
     public static MediaProjection getMediaProjection() {
-        if (instance[1] == null) {
+        if (instance[1] == null || !(instance[1].videoCapturer instanceof ScreenCapturerAndroid)) {
             return null;
         }
         return ((ScreenCapturerAndroid) instance[1].videoCapturer).getMediaProjection();

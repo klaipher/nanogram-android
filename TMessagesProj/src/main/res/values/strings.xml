@@ -11879,6 +11879,8 @@
     <string name="WalletStakingInTime">in %1$s</string>
     <string name="WalletStakingSoon">soon</string>
     <string name="WalletStakingSent">Staking %1$s…</string>
+    <string name="WalletConfirmDestinationTitle">Confirm destination</string>
+    <string name="WalletConfirmDestination">Pays to %1$s</string>
     <string name="WalletUnstakingSent">Unstaking %1$s…</string>
     <string name="WalletUnstakingAllSent">Unstaking all Grams…</string>
     <string name="WalletStakingRowTitle">Gram Staking</string>

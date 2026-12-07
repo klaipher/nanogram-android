@@ -31327,6 +31327,9 @@ public class ChatActivity extends BaseFragment implements
     public void onResume() {
         super.onResume();
         checkShowBlur(false);
+        if (messageMetricsView != null) {
+            messageMetricsView.resume();
+        }
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
             // the chat was kept open (back stack, app in background): the bot's description is not pushed by the server

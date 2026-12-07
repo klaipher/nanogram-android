@@ -347,7 +347,6 @@ target_link_libraries(${NATIVE_LIB}
         tgcalls_tp
         tgnet
         prisma
-        wasm
         tgrust
         wallet_engine_jni
         wallet_engine_cpp

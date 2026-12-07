@@ -27,7 +27,7 @@ public class NanogramPerfExperimentsTest {
             assertFalse(e.description.isEmpty());
             assertFalse(e.applyHint.isEmpty());
         }
-        assertEquals(8, ids.size());
+        assertEquals(7, ids.size());
     }
 
     @Test
@@ -36,19 +36,16 @@ public class NanogramPerfExperimentsTest {
         assertTrue(NanogramPerfExperiments.Experiment.ADAPTIVE_REFRESH.isSupported(35));
         assertFalse(NanogramPerfExperiments.Experiment.TELECOM.isSupported(33));
         assertTrue(NanogramPerfExperiments.Experiment.TELECOM.isSupported(34));
-        assertTrue(NanogramPerfExperiments.Experiment.CAMERA2.isSupported(23));
     }
 
     @Test
     public void statKeysMatchMeasurementPoints() {
         assertEquals(NanogramPerfStats.FRAME_TIME, NanogramPerfExperiments.Experiment.ADAPTIVE_REFRESH.statKeys[0]);
         assertEquals(NanogramPerfStats.CALL_SETUP, NanogramPerfExperiments.Experiment.TELECOM.statKeys[1]);
-        assertEquals(NanogramPerfStats.CAMERA_FIRST_FRAME, NanogramPerfExperiments.Experiment.CAMERA2.statKeys[0]);
         assertEquals(NanogramPerfStats.IMAGE_UPLOAD, NanogramPerfExperiments.Experiment.GPU_PREUPLOAD.statKeys[0]);
         assertEquals(NanogramPerfStats.GIF_FRAME_DECODE, NanogramPerfExperiments.Experiment.GIF_FAST_DECODE.statKeys[0]);
         assertEquals(0, NanogramPerfExperiments.Experiment.DB_TUNING.statKeys.length);
         assertEquals(NanogramPerfStats.TELECOM_CALLS, NanogramPerfExperiments.Experiment.TELECOM.statKeys[2]);
-        assertEquals(NanogramPerfStats.CAMERA2_OPENED, NanogramPerfExperiments.Experiment.CAMERA2.statKeys[1]);
         assertEquals(0, NanogramPerfExperiments.Experiment.PROGRESS_NOTIFICATIONS.statKeys.length);
         assertEquals(0, NanogramPerfExperiments.Experiment.SYSTEM_PHOTO_PICKER.statKeys.length);
     }

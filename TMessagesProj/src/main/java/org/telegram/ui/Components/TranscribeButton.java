@@ -709,6 +709,7 @@ public class TranscribeButton {
                 final org.telegram.ui.Dictation.DictationAsr.Route route = org.telegram.ui.Dictation.DictationAsr.route(
                     org.telegram.ui.Dictation.DictationLanguages.collectForFile(messageObject.getDialogId()));
                 if (route == null && allowOnDevice && transcribeOnDevice(messageObject, dialogId, messageId, delegate, start, minDuration)) {
+                    // [DICT-FALLBACK] Nanogram: no tinyasr model knows this language: the system recognizer (when its switch is on) takes it
                     return;
                 }
                 if (route == null || org.telegram.ui.Dictation.DictationAsr.needsManualDownload(route.model)) {
@@ -841,6 +842,9 @@ public class TranscribeButton {
         transcribeOperationsByDialogPosition.put((Integer) reqInfoHash(messageObject), messageObject);
         onDeviceRuns.add(reqInfoHash(messageObject));
         final Runnable go = () -> {
+            if (!onDeviceRuns.contains(reqInfoHash(messageObject))) {
+                return;
+            }
             final File file = voiceFile(messageObject);
             if (file == null) {
                 onDeviceFailed(messageObject, NanogramOnDeviceTranscription.FAIL_GENERIC, delegate);
@@ -851,7 +855,11 @@ public class TranscribeButton {
         if (voiceFile(messageObject) != null) {
             go.run();
         } else {
-            new OnDeviceVoiceLoader(messageObject, go, () -> onDeviceFailed(messageObject, NanogramOnDeviceTranscription.FAIL_GENERIC, delegate)).start();
+            new OnDeviceVoiceLoader(messageObject, go, () -> {
+                if (onDeviceRuns.contains(reqInfoHash(messageObject))) {
+                    onDeviceFailed(messageObject, NanogramOnDeviceTranscription.FAIL_GENERIC, delegate);
+                }
+            }).start();
         }
         return true;
     }
@@ -874,6 +882,9 @@ public class TranscribeButton {
         final int account = messageObject.currentAccount;
         final String tag = NanogramOnDevice.speechTag(LocaleController.getInstance().getCurrentLocale().toLanguageTag());
         NanogramOnDeviceTranscription.transcribe(context, file, tag, (long) Math.ceil(messageObject.getDuration()), (text, failure) -> {
+            if (!onDeviceRuns.contains(reqInfoHash(messageObject))) {
+                return;
+            }
             if (text == null) {
                 onDeviceFailed(messageObject, failure, delegate);
                 return;
@@ -894,7 +905,7 @@ public class TranscribeButton {
     private static void onDeviceFailed(MessageObject messageObject, int failure, ChatMessageCell.ChatMessageCellDelegate delegate) {
         onDeviceRuns.remove(reqInfoHash(messageObject));
         final boolean premium = UserConfig.getInstance(messageObject.currentAccount).isPremium();
-        if (NanogramOnDevice.mayCallServer(true, premium)) {
+        if (!useLocal(messageObject) && NanogramOnDevice.mayCallServer(true, premium)) {
             transcribePressed(messageObject, true, delegate, false);
         } else {
             finishFailed(messageObject, failure);
@@ -1188,6 +1199,14 @@ public class TranscribeButton {
 
             @Override
             public void onUnknownLanguage() {
+                if (NanogramOnDeviceTranscription.isEnabledCached() && Build.VERSION.SDK_INT >= 33) {
+                    localDownloadEnd(key);
+                    localTranscriptions.remove(key);
+                    localCancels.remove(key);
+                    if (transcribeOnDevice(messageObject, messageObject.getDialogId(), messageObject.getId(), delegate, SystemClock.elapsedRealtime(), 350)) {
+                        return;
+                    }
+                }
                 localUnknownLanguage(messageObject);
             }
 

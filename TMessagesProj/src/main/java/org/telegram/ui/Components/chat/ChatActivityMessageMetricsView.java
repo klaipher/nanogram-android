@@ -153,11 +153,18 @@ public class ChatActivityMessageMetricsView extends View implements ViewTreeObse
         playing = play ? message : null;
         timed.begin(event, action.equals("open_media"), play || PhotoViewer.hasInstance() && PhotoViewer.getInstance().isVisible());
         FeedReports.hold(chat.getCurrentAccount(), event, ivUrl); // a kill sends it untimed
+        stopTick();
         startTick(100);
     }
 
     private void invalidateViewPort() {
         viewPort.set(viewPortInsets.left, viewPortInsets.top, getMeasuredWidth() - viewPortInsets.right, getMeasuredHeight() - viewPortInsets.bottom);
+    }
+
+    /** The chat is back on screen: the idle slow poll gives way to the fast one at once. */
+    public void resume() {
+        stopTick();
+        startTick(100);
     }
 
     public void finish() {

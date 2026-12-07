@@ -22,7 +22,7 @@ python3 TMessagesProj/jni/voip/tests/device/run.py [--serial emulator-5554]
 
 Needs an arm64-v8a build of the app first: the tests compile with the flags the app
 uses for `broadcast/BroadcastAudioCore.cpp` (from that build's `compile_commands.json`)
-and link against its static libraries and `jni/prebuild` FFmpeg/Opus. Fixtures are made
+and link against its static libraries and the FFmpeg/Opus archives of `ng prebuild` (`NANOGRAM_PREBUILD_DIR`, default: the `NANOGRAM_PREBUILD_DIR` in that build's CMakeCache.txt; Nanogram has no `jni/prebuild/lib`). Fixtures are made
 on the Mac by `make_fixtures.py` (ffmpeg with libopus and libx264, and `say`).
 
 - `BroadcastAudioCoreTest`: the audio core on the sample axis (play start, offset,

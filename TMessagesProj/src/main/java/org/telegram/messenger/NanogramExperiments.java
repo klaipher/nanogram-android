@@ -11,7 +11,6 @@ public final class NanogramExperiments {
 
     public static final String ADAPTIVE_REFRESH_RATE = "adaptiveRefreshRate";
     public static final String SELF_MANAGED_TELECOM = "selfManagedTelecom";
-    public static final String CAMERA2_CAPTURE = "camera2Capture";
     public static final String PROGRESS_NOTIFICATIONS = "progressNotifications";
     public static final String SYSTEM_PHOTO_PICKER = "systemPhotoPicker";
 

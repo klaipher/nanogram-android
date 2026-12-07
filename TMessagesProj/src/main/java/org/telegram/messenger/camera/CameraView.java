@@ -129,6 +129,20 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     private final long[] cameraOpenStartNanos = new long[2];
     private final CameraSessionWrapper[] cameraSession = new CameraSessionWrapper[2];
     private CameraSessionWrapper cameraSessionRecording;
+    private final java.util.concurrent.atomic.AtomicIntegerArray camera2Generation = new java.util.concurrent.atomic.AtomicIntegerArray(2);
+    private static DispatchQueue camera2OpenQueue;
+
+    private static synchronized DispatchQueue getCamera2OpenQueue() {
+        if (camera2OpenQueue == null) {
+            camera2OpenQueue = new DispatchQueue("camera2Open");
+        }
+        return camera2OpenQueue;
+    }
+
+    private void invalidateCamera2Creates() {
+        camera2Generation.incrementAndGet(0);
+        camera2Generation.incrementAndGet(1);
+    }
 
     private boolean useMaxPreview;
 
@@ -284,6 +298,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 cameraSessionRecording = null;
             }
             cameraSession[1] = null;
+            camera2Generation.incrementAndGet(1);
             addToDualWait(400L);
             return;
         }
@@ -301,6 +316,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 addToDualWait(1200L);
             });
             cameraSession[0] = null;
+            camera2Generation.incrementAndGet(0);
             return;
         }
         updateCameraInfoSize(1);
@@ -356,6 +372,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                     }
                 });
                 cameraSession[1] = null;
+                camera2Generation.incrementAndGet(1);
                 previewSize[1] = null;
                 pictureSize[1] = null;
                 info[1] = null;
@@ -669,6 +686,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 cameraThread.reinitForNewCamera();
             });
             cameraSession[0] = null;
+            camera2Generation.incrementAndGet(0);
         }
         isFrontface = !isFrontface;
     }
@@ -691,6 +709,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 cameraThread.reinitForNewCamera();
             });
             cameraSession[0] = null;
+            camera2Generation.incrementAndGet(0);
         }
     }
 
@@ -812,6 +831,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
     @Override
     public boolean onSurfaceTextureDestroyed(SurfaceTexture surfaceTexture) {
+        invalidateCamera2Creates();
         if (cameraThread != null) {
             cameraThread.shutdown(0);
             cameraThread.postRunnable(() -> this.cameraThread = null);
@@ -1011,6 +1031,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     public void destroy(boolean async, final Runnable beforeDestroyRunnable) {
+        invalidateCamera2Creates();
         for (int i = 0; i < 2; ++i) {
             if (cameraSession[i] != null) {
                 cameraSession[i].destroy(async, beforeDestroyRunnable, null);
@@ -2307,14 +2328,15 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
             }
 
             cameraOpenStartNanos[i] = System.nanoTime();
-            if (useCamera2 && !optimizeForBarcode) {
+            if (useCamera2 && !optimizeForBarcode && i == 0 && !dual) {
                 // [CAM2-THREAD] Nanogram: the camera ids, the characteristics and the HAL open take 50-300 ms: not on the main thread
                 final boolean front = i == 0 ? isFrontface : !isFrontface;
                 final int width = surfaceWidth, height = surfaceHeight;
-                Utilities.globalQueue.postRunnable(() -> {
-                    final Camera2Session created = Camera2Session.create(front, width, height, 0, i == 0);
+                final int gen = camera2Generation.incrementAndGet(i);
+                getCamera2OpenQueue().postRunnable(() -> {
+                    final Camera2Session created = Camera2Session.create(front, width, height, i == 0);
                     AndroidUtilities.runOnUIThread(() -> {
-                        if (this.cameraThread != cameraThread) {
+                        if (this.cameraThread != cameraThread || gen != camera2Generation.get(i) || cameraSession[i] != null) {
                             if (created != null) created.destroy(true);
                             return;
                         }

@@ -154,7 +154,9 @@ public final class FeedReports {
             LinkedHashMap<String, ArrayList<FeedTelemetry.Metric>> byPeer = new LinkedHashMap<>();
             HashMap<String, TLRPC.InputPeer> peers = new HashMap<>();
             for (FeedTelemetry.Metric m : pending) {
-                TLRPC.InputPeer peer = peer(account, m.dialogId, 0, m.via, m.viaMsg);
+                // [NG-READS-CHANNEL] Nanogram: reading statistics stay channel-only (13.2.2 scope): a forward's source seen in a private chat or a group is not reported
+                if (m.via != 0) continue;
+                TLRPC.InputPeer peer = peer(account, m.dialogId, 0, 0, 0);
                 if (peer == null) continue;
                 String key = m.dialogId + (peer instanceof TLRPC.TL_inputPeerChannelFromMessage ? "/" + m.via + ":" + m.viaMsg : "");
                 if (!byPeer.containsKey(key)) byPeer.put(key, new ArrayList<>());
@@ -216,8 +218,11 @@ public final class FeedReports {
         enqueue(owner(account), event);
     }
 
+    /** [NG-READS-CHANNEL] Nanogram: the feed-event outbox is off (upstream's list_view, open_link, open_media and the like are not sent). */
+    private static final boolean EVENTS_ENABLED = false;
+
     private static void enqueue(String owner, FeedTelemetry.Event event) {
-        if (owner != null) queue.postRunnable(() -> outbox(owner).enqueue(event));
+        if (EVENTS_ENABLED && owner != null) queue.postRunnable(() -> outbox(owner).enqueue(event));
     }
 
     /** open_media's kind; null for a sticker. */
@@ -248,7 +253,7 @@ public final class FeedReports {
         ivUrl = url;
         String owner = owner(account);
         FeedTelemetry.Event copy = FeedTelemetry.Event.decode(event.encode());
-        if (owner != null) queue.postRunnable(() -> outbox(owner).hold(copy));
+        if (EVENTS_ENABLED && owner != null) queue.postRunnable(() -> outbox(owner).hold(copy));
     }
 
     /** Browser.openUrl's Instant View answer for `url`: if it fell back to the browser, the open_iv of that link is an external link. */
@@ -299,7 +304,7 @@ public final class FeedReports {
     /** The account started: send what an earlier run left in its user's outbox. */
     public static void resume(int account) {
         String owner = owner(account);
-        if (owner != null) queue.postRunnable(() -> outbox(owner).resume());
+        if (EVENTS_ENABLED && owner != null) queue.postRunnable(() -> outbox(owner).resume());
     }
 
     private static String owner(int account) {

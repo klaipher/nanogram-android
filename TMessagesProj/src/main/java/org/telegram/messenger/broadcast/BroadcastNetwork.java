@@ -95,7 +95,7 @@ public final class BroadcastNetwork {
         final int requestId = connections().sendRequest(req, (response, error, responseTime) -> {
             final BroadcastController.PartAnswer answer = mapAnswer(response, error, responseTime);
             executor.execute(() -> callback.onAnswer(answer));
-        }, ConnectionsManager.RequestFlagFailOnServerErrorsExceptFloodWait, ConnectionsManager.ConnectionTypeDownload, datacenterId);
+        }, ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagFailOnServerErrorsExceptFloodWait, ConnectionsManager.ConnectionTypeDownload, datacenterId);
         return () -> connections().cancelRequest(requestId, true);
     }
 

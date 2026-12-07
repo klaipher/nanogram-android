@@ -49,6 +49,7 @@ public class OnchainGiftConfirmSheet extends BottomSheetLayouted {
     public final TableView tableView;
     private final LinkSpanDrawable.LinksTextView noteView;
     private final TextView feeView;
+    private final TextView destinationView;
     private final ButtonWithCounterView cancelButton;
     private final ButtonWithCounterView confirmButton;
 
@@ -138,6 +139,11 @@ public class OnchainGiftConfirmSheet extends BottomSheetLayouted {
         feeView = TextHelper.makeTextView(context, 14, Theme.key_windowBackgroundWhiteGrayText, false);
         feeView.setGravity(Gravity.CENTER);
         layout.addView(feeView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 32, 14, 32, 12));
+        // [WALLET-DEST] Nanogram: the server prepares the message, so the address it will pay is shown before signing
+        destinationView = TextHelper.makeTextView(context, 12, Theme.key_windowBackgroundWhiteGrayText, false);
+        destinationView.setGravity(Gravity.CENTER);
+        destinationView.setVisibility(View.GONE);
+        layout.addView(destinationView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 32, 0, 32, 12));
 
         final FrameLayout buttonContainer = new FrameLayout(context);
         ThemeBind.backgroundColor(buttonContainer, Theme.key_dialogBackground, resourcesProvider);
@@ -289,6 +295,12 @@ public class OnchainGiftConfirmSheet extends BottomSheetLayouted {
     public OnchainGiftConfirmSheet setMessage(GramWallet.PreparedMessage message) {
         this.message = message;
         if (cancelEmulation != null) cancelEmulation.run();
+        if (message != null && message.address != null) {
+            destinationView.setText(LocaleController.formatString(R.string.WalletConfirmDestination, message.address));
+            destinationView.setVisibility(View.VISIBLE);
+        } else {
+            destinationView.setVisibility(View.GONE);
+        }
         final SpannableStringBuilder loading = new SpannableStringBuilder(" ");
         loading.setSpan(new LoadingSpan(feeView, dp(140)), 0, loading.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         feeView.setText(loading);

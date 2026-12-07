@@ -1330,6 +1330,17 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		return switchingCamera;
 	}
 
+	private ScreenAudioCapture screenAudio;
+
+	/** Nanogram: the share's device audio stops before its instance does (the capture calls into that instance). */
+	private void stopScreenAudio() {
+		ScreenAudioCapture capture = screenAudio;
+		screenAudio = null;
+		if (capture != null) {
+			capture.stop();
+		}
+	}
+
 	public void createCaptureDevice(boolean screencast) {
 		if (screencast) {
 			gotMediaProjection = true;
@@ -1451,6 +1462,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 				MessagesController.getInstance(currentAccount).processUpdates(updates, false);
 			}
 		});
+		stopScreenAudio();
 		NativeInstance instance = tgVoip[CAPTURE_DEVICE_SCREEN];
 		if (instance != null) {
 			Utilities.globalQueue.postRunnable(instance::stopGroup);
@@ -3354,6 +3366,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			}, conference != null, groupCall != null && groupCall.call != null && groupCall.call.rtmp_stream ? CallAudioDevice.getMediaMode() : CallAudioDevice.getMode(currentAccount), GroupCallEngine.isReference(currentAccount),
 				type == CAPTURE_DEVICE_SCREEN ? OpusDred.GroupSettings.NONE : OpusDred.forGroupCall(currentAccount));
 			tgVoip[type].setOnStateUpdatedListener((state, inTransition) -> updateConnectionState(type, state, inTransition));
+			if (type == CAPTURE_DEVICE_SCREEN) {
+				stopScreenAudio();
+				screenAudio = ScreenAudioCapture.start(tgVoip[type]);
+			}
 			if (type == CAPTURE_DEVICE_CAMERA) {
 				tgVoip[type].setBroadcastStateCallback((playing, isUnified) -> AndroidUtilities.runOnUIThread(() -> onBroadcastStateChanged(playing, isUnified)));
 			}
@@ -4497,6 +4513,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			releaseRtmpStreamPlayer();
 		}
 		destroyConverting();
+		stopScreenAudio();
 		if (tgVoip[CAPTURE_DEVICE_SCREEN] != null) {
 			NativeInstance instance = tgVoip[CAPTURE_DEVICE_SCREEN];
 			Utilities.globalQueue.postRunnable(instance::stopGroup);

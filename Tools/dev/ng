@@ -296,7 +296,6 @@ PREBUILD_INPUTS = [
     "TMessagesProj/jni/gram-wallet",
     "TMessagesProj/jni/twidget/nova",
     "TMessagesProj/jni/td",
-    "TMessagesProj/jni/third_party/wamr",
 ]
 
 
@@ -401,7 +400,7 @@ def cmd_prebuild(a: argparse.Namespace) -> Path:
     env["CARGO_TARGET_DIR"] = str(CACHE / "prebuild-work" / wt / "cargo")
     env["CARGO_PROFILE_DEV_DEBUG"] = "0"  # the bindgen `cargo run` uses the dev profile
     if env.get("NANOGRAM_CCACHE"):
-        # CMake-based libraries (BoringSSL, td, openh264, wamr) reuse earlier compiles.
+        # CMake-based libraries (BoringSSL, td, openh264) reuse earlier compiles.
         env["CMAKE_C_COMPILER_LAUNCHER"] = env["NANOGRAM_CCACHE"]
         env["CMAKE_CXX_COMPILER_LAUNCHER"] = env["NANOGRAM_CCACHE"]
         # CCACHE_BASEDIR would make ccache rewrite absolute source paths to relative ones before calling clang, which

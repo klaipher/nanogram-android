@@ -34,7 +34,6 @@
 #include "tgcalls/AudioFrame.h"
 #include "tgcalls/v2/InstanceV2Impl.h"
 #include "tgcalls/v2/InstanceV2ReferenceImpl.h"
-#include "v2wasm/InstanceV2PumpImpl.h"
 
 #include "e2e_api.h"
 #include "CallAudioDeviceModule.h"
@@ -43,10 +42,6 @@ using namespace tgcalls;
 
 const auto RegisterTagV2_4_0_1 = Register<InstanceV2Impl>();
 const auto RegisterTagV2_4_1_2 = Register<InstanceV2ReferenceImpl>();
-// Nanogram: 18/19 (the WebAssembly call core run by WAMR), as iOS and macOS register it; Telegram-Android 13.4 dropped it.
-#if defined(__aarch64__)
-const auto RegisterTagV2_Pump = Register<InstanceV2PumpImpl>();
-#endif
 
 // Renders the broadcast listener's audio over the call's playout, for the engine that has no onPlayoutFrame.
 class PlayoutFrameObserver : public webrtc::AudioDeviceDataObserver {
@@ -1278,6 +1273,22 @@ JNIEXPORT void JNICALL Java_org_telegram_messenger_voip_NativeInstance_stopNativ
         env->CallVoidMethod(globalRef, env->GetMethodID(NativeInstanceClass, "onStop", "(Lorg/telegram/messenger/voip/Instance$FinalState;)V"), asJavaFinalState(env, finalState));
         delete instance;
     });
+}
+
+extern "C"
+JNIEXPORT void JNICALL Java_org_telegram_messenger_voip_NativeInstance_addExternalAudioSamples(JNIEnv *env, jobject obj, jbyteArray data, jint length) {
+    InstanceHolder *instance = getInstanceHolder(env, obj);
+    if (instance == nullptr || data == nullptr || length <= 0) {
+        return;
+    }
+    const jsize size = std::min(length, env->GetArrayLength(data));
+    std::vector<uint8_t> samples((size_t) size);
+    env->GetByteArrayRegion(data, 0, size, (jbyte *) samples.data());
+    if (instance->groupNativeInstance != nullptr) {
+        instance->groupNativeInstance->addExternalAudioSamples(std::move(samples));
+    } else if (instance->nativeInstance != nullptr) {
+        instance->nativeInstance->addExternalAudioSamples(std::move(samples));
+    }
 }
 
 extern "C"

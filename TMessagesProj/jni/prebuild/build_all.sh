@@ -31,7 +31,6 @@ build_scripts=(
     build_wallet_engine.sh
     build_nova.sh
     build_tdlib.sh
-    build_wamr.sh
 )
 
 for script in "${build_scripts[@]}"; do

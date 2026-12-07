@@ -46,6 +46,7 @@ physical goods and services (3.1.3(e) and Play policy allow them).
 | `BoostRepository.payGiftCode()`, `payGiveAway()`, `BoostPagerBottomSheet.show()` | no buying gift codes or giveaways; a prepaid giveaway can still be launched |
 | `LoginActivity` paid SMS code ("pay for the code with Premium days") | button hidden |
 | `BillingController.startConnection()`, `ApplicationLoader` startup | billing never connects |
+| `OnchainGiftSale.canPayStarsLotFromWallet()` (StarGiftSheet resale: the "or N TON" subtext and the pay-from-wallet option) | false (`STARS_TOPUP`): a Stars resale listing cannot be paid with Grams from the wallet, because the server credits the price as Stars (owner decision 2026-12-07: keep blocked) |
 | TON top-up | already off upstream unless the build is standalone, beta or Huawei, so off in both flavors |
 
 Not purchases, left as is: the ads account link for channel owners (earnings, not a payment), TON wallet screens,

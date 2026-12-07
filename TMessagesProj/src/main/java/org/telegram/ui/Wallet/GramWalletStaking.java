@@ -354,15 +354,19 @@ public class GramWalletStaking {
             final GramWallet.PreparedMessage message = new GramWallet.PreparedMessage(prepared.destination, prepared.value, prepared.body, null, GramWallet.PreparedMessage.MODE_DEFAULT)
                 .withPendingStaking(action.run(prepared), amount.run(prepared));
             final TL_wallet.walletStakingInfo base = info;
-            wallet.sendPreparedMessage(message, whenSent, success -> {
-                if (success) {
-                    pollAfterSend(base);
-                } else {
-                    stopPolling();
-                    load(true);
-                }
-                wallet.invalidateState();
-            }, () -> pollAfterSend(base));
+            // [WALLET-DEST] Nanogram: the server prepared this message: its destination address is shown before it is signed
+            final Runnable signIt = () -> {
+                wallet.sendPreparedMessage(message, whenSent, success -> {
+                    if (success) {
+                        pollAfterSend(base);
+                    } else {
+                        stopPolling();
+                        load(true);
+                    }
+                    wallet.invalidateState();
+                }, () -> pollAfterSend(base));
+            };
+            confirmDestination(prepared.destination, signIt, () -> whenSent.run(GramWallet.ERROR_CANCELLED));
         });
     }
 
@@ -398,6 +402,29 @@ public class GramWalletStaking {
     }
 
     /** Errors of wallet.stake / wallet.unstake and of the checks above as text, null for the generic error bulletin. */
+    /** Nanogram: shows the address the server-prepared message pays and signs only after the user confirms it. */
+    private static void confirmDestination(String destination, Runnable confirmed, Runnable cancelled) {
+        final org.telegram.ui.ActionBar.BaseFragment fragment = org.telegram.ui.LaunchActivity.getSafeLastFragment();
+        final Context context = fragment != null && fragment.getParentActivity() != null ? fragment.getParentActivity() : null;
+        if (context == null || TextUtils.isEmpty(destination)) {
+            cancelled.run();
+            return;
+        }
+        final boolean[] done = new boolean[1];
+        final org.telegram.ui.ActionBar.AlertDialog.Builder builder = new org.telegram.ui.ActionBar.AlertDialog.Builder(context);
+        builder.setTitle(LocaleController.getString(R.string.WalletConfirmDestinationTitle));
+        builder.setMessage(LocaleController.formatString(R.string.WalletConfirmDestination, destination));
+        builder.setPositiveButton(LocaleController.getString(R.string.Continue), (d, w) -> {
+            done[0] = true;
+            confirmed.run();
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        builder.setOnDismissListener(d -> {
+            if (!done[0]) cancelled.run();
+        });
+        fragment.showDialog(builder.create());
+    }
+
     public static CharSequence errorText(String error) {
         if (error == null) return null;
         switch (error) {

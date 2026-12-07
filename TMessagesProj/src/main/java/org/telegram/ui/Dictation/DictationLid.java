@@ -73,7 +73,8 @@ public final class DictationLid {
         if (context == null || !DictationAsr.anyManualDownloaded()) return;
         // [DICT-STARTUP] Nanogram: not on a push wake-up (app not shown), not when speech is off, only on Wi-Fi
         if (org.telegram.messenger.ApplicationLoader.mainInterfacePaused || !DictationAsr.isAllowed(org.telegram.messenger.UserConfig.selectedAccount)
-            || !org.telegram.messenger.ApplicationLoader.isConnectedToWiFi()) return;
+            || org.telegram.messenger.ApplicationLoader.getAutodownloadNetworkType() != org.telegram.messenger.StatsController.TYPE_WIFI
+            || !org.telegram.messenger.DownloadController.getInstance(org.telegram.messenger.UserConfig.selectedAccount).getCurrentWiFiPreset().enabled) return;
         ensure(context, true, false);
     }
 

@@ -55,11 +55,6 @@ add_library(openh264 STATIC IMPORTED)
 set_target_properties(openh264 PROPERTIES
         IMPORTED_LOCATION ${NANOGRAM_PREBUILD_DIR}/lib/${ANDROID_ABI}/libopenh264.a)
 
-#wasm (prebuilt static library; WAMR for the 18/19 engine, tgcalls v2wasm)
-add_library(wasm STATIC IMPORTED)
-set_target_properties(wasm PROPERTIES
-        IMPORTED_LOCATION ${NANOGRAM_PREBUILD_DIR}/lib/${ANDROID_ABI}/libiwasm.a)
-
 #rnnoise (klaipher/rnnoise, xiph 0.2 + Nanogram changes; same source and renames as iOS and macOS)
 add_library(rnnoise STATIC
         third_party/xiph/rnnoise/src/celt_lpc.c
@@ -169,22 +164,6 @@ add_library(tgcalls STATIC
         voip/webrtc/third_party/jni_zero/logging.cc
         ${TGCALLS_SOURCES}
         ${WEBRTC_SOURCES}
-
-        # Nanogram: the 18/19 engine (InstanceV2PumpImpl, tgcalls v2wasm) with the reference call core embedded as a
-        # WebAssembly module and run by WAMR (Telegram-Android 13.4 no longer registers 18/19; iOS and macOS still do).
-        voip/ReferenceCoreEmbedded.cpp
-        tgcalls/tgcalls/v2wasm/CallCoreHost.cpp
-        tgcalls/tgcalls/v2wasm/CoreGzip.cpp
-        tgcalls/tgcalls/v2wasm/HostCompressionService.cpp
-        tgcalls/tgcalls/v2wasm/InstanceV2PumpImpl.cpp
-        tgcalls/tgcalls/v2wasm/NativeCoreBackend.cpp
-        tgcalls/tgcalls/v2wasm/ReferenceCallCore.cpp
-        tgcalls/tgcalls/v2wasm/reference_core_factory.cpp
-        tgcalls/tgcalls/v2wasm/SignalingFraming.cpp
-        tgcalls/tgcalls/v2wasm/VariantCallCore.cpp
-        tgcalls/tgcalls/v2wasm/variant_core_factory.cpp
-        tgcalls/tgcalls/v2wasm/WamrCoreBackend.cpp
-        tgcalls/tgcalls/v2wasm/wasm_module_entry.cpp
 )
 target_compile_options(tgcalls PUBLIC
         -Wall -finline-functions -ffast-math)
@@ -205,7 +184,6 @@ target_include_directories(tgcalls PUBLIC
         third_party/xiph/rnnoise/include
         voip/webrtc
         voip/webrtc/third_party/abseil-cpp
-        third_party/wamr/core/iwasm/include
         third_party/xiph/opus/include
         third_party/xiph/opus/silk
         third_party/xiph/opus/silk/float

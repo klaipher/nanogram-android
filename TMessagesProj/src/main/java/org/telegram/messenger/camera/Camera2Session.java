@@ -37,7 +37,6 @@ import androidx.annotation.RequiresApi;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
-import org.telegram.messenger.video.RoundVideoEncodingPolicy;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NanogramPerfStats;
 import org.telegram.messenger.nanogram.NanogramFeatures;
@@ -106,16 +105,8 @@ public class Camera2Session {
 
     private static final String TAG_STILL = "nanogram_still";
 
-    public static Camera2Session create(boolean front, int viewWidth, int viewHeight) {
-        return create(front, viewWidth, viewHeight, 0, false);
-    }
-
-    public static Camera2Session create(boolean front, int viewWidth, int viewHeight, int fallbackSize) {
-        return create(front, viewWidth, viewHeight, fallbackSize, false);
-    }
-
     /** allowExtensions is only for the photo camera: it enables the full-size still reader and, with the Nanogram switch on, camera extensions. */
-    public static Camera2Session create(boolean front, int viewWidth, int viewHeight, int fallbackSize, boolean allowExtensions) {
+    public static Camera2Session create(boolean front, int viewWidth, int viewHeight, boolean allowExtensions) {
         final Context context = ApplicationLoader.applicationContext;
         final CameraManager cameraManager = (CameraManager) context.getSystemService(Context.CAMERA_SERVICE);
 
@@ -140,9 +131,6 @@ public class Camera2Session {
                 if (bestAspectRatio <= 0 || Math.abs((float) viewWidth / viewHeight - bestAspectRatio) > Math.abs((float) viewWidth / viewHeight - cameraAspectRatio)) {
                     if (confMap != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                         Size size = chooseOptimalSize(confMap.getOutputSizes(SurfaceTexture.class), viewWidth, viewHeight, false);
-                        if (fallbackSize > 0 && size != null && !RoundVideoEncodingPolicy.cameraSizeAcceptable(viewWidth, size.getWidth(), size.getHeight())) {
-                            size = chooseOptimalSize(confMap.getOutputSizes(SurfaceTexture.class), fallbackSize, fallbackSize, false);
-                        }
                         if (size != null) {
                             bestAspectRatio = cameraAspectRatio;
                             cameraId = id;
@@ -360,7 +348,7 @@ public class Camera2Session {
     }
 
     private int desiredExtension() {
-        if (!allowExtensions || plan == null || extensionsBlocked || recordingVideo || scanningBarcode || flashing) return -1;
+        if (!allowExtensions || plan == null || extensionsBlocked || recordingVideo || scanningBarcode) return -1;
         if (!NanogramFeatures.enhancedPhotos()) return -1;
         if (NanogramCameraExtensions.isBlacklisted(cameraId, plan.extension)) return -1;
         return plan.extension;
@@ -731,35 +719,6 @@ public class Camera2Session {
         return diffOrientation;
     }
 
-    /**
-     * Rotation the round video recorder applies to its GL quad on top of the SurfaceTexture
-     * transform, which only makes the frame upright for the device's natural orientation.
-     * Counter-clockwise degrees equal to the display rotation. {@link #getWorldAngle()} stays
-     * as the attach camera (CameraView) expects it.
-     */
-    public int getRoundVideoRotationAngle() {
-        try {
-            Context context = ApplicationLoader.applicationContext;
-            if (context == null) {
-                return 0;
-            }
-            int rotation = ((WindowManager) context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRotation();
-            switch (rotation) {
-                case Surface.ROTATION_90:
-                    return 90;
-                case Surface.ROTATION_180:
-                    return 180;
-                case Surface.ROTATION_270:
-                    return 270;
-                default:
-                    return 0;
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        return 0;
-    }
-
     public int getCurrentOrientation() {
         return getJpegOrientation();
     }
@@ -782,17 +741,6 @@ public class Camera2Session {
         } catch (Exception e) {
             FileLog.e(e);
         }
-    }
-
-    private boolean flashing;
-    public void setFlash(boolean flash) {
-        if (flashing != flash) {
-            flashing = flash;
-            onModeStateChanged();
-        }
-    }
-    public boolean getFlash() {
-        return flashing;
     }
 
     public float getZoom() {
@@ -897,14 +845,6 @@ public class Camera2Session {
         }
     }
 
-    private boolean nightMode;
-    public void setNightMode(boolean enable) {
-        if (nightMode != enable) {
-            nightMode = enable;
-            updateCaptureRequest();
-        }
-    }
-
     private void updateCaptureRequest() {
         if (extensionSession != null) {
             updateExtensionRequest();
@@ -924,11 +864,9 @@ public class Camera2Session {
 
             if (scanningBarcode) {
                 captureRequestBuilder.set(CaptureRequest.CONTROL_SCENE_MODE, CameraMetadata.CONTROL_SCENE_MODE_BARCODE);
-            } else if (nightMode) {
-                captureRequestBuilder.set(CaptureRequest.CONTROL_SCENE_MODE, isFront ? CameraMetadata.CONTROL_SCENE_MODE_NIGHT_PORTRAIT : CameraMetadata.CONTROL_SCENE_MODE_NIGHT);
             }
 
-            captureRequestBuilder.set(CaptureRequest.FLASH_MODE, flashing ? (recordingVideo ? CaptureRequest.FLASH_MODE_TORCH : CaptureRequest.FLASH_MODE_SINGLE) : CaptureRequest.FLASH_MODE_OFF);
+            captureRequestBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF);
 
             if (recordingVideo) {
                 captureRequestBuilder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, new Range<Integer>(30, 60));

@@ -225,6 +225,16 @@ static float *decode_opus(const char *path, size_t *n, int err[3]) {
         free(file_buf);
         return NULL;
     }
+    {
+        // [DICT-SIZE] Nanogram: a file whose real length is over the cap (a forged duration) is refused before any decoding
+        const long long total = op_pcm_total(of, -1);
+        if (total > 0 && (size_t) (total / 3) >= DECODE_MAX_SAMPLES) {
+            err[0] = 2;
+            op_free(of);
+            free(file_buf);
+            return NULL;
+        }
+    }
     size_t cap = 16000 * 10, len = 0;
     errno = 0;
     float *out = (float *) malloc(cap * sizeof(float));

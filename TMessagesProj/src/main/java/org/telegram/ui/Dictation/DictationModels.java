@@ -240,18 +240,18 @@ final class DictationModels {
         e.apply();
     }
 
-    /** user 11-14: the auto-download preset of the network now (Wi-Fi / mobile / roaming) is on — a missing model, the
-     *  VAD or tinylid may download by itself; off: only what the user asks for (the settings, a language picked) */
+    /** user 11-14: the device is on unmetered Wi-Fi and the Wi-Fi auto-download preset is on: a missing model, the
+     *  VAD or tinylid may download by itself; otherwise only what the user asks for (the settings, a language picked) */
     public static boolean canAutoDownload() {
         // [DICT-WIFI] Nanogram: models (about 40 MB) download by themselves on Wi-Fi only, never on mobile data or roaming
         final DownloadController dc = DownloadController.getInstance(account());
         final DownloadController.Preset p = dc.getCurrentWiFiPreset();
-        return ApplicationLoader.isConnectedToWiFi() && p != null && p.enabled;
+        return ApplicationLoader.getAutodownloadNetworkType() == org.telegram.messenger.StatsController.TYPE_WIFI && p != null && p.enabled;
     }
 
     /** A newer Document for a file that's there replaces it in the background: on Wi-Fi, with auto-download on. */
     private static boolean canUpdate() {
-        return ApplicationLoader.isConnectedToWiFi() && DownloadController.getInstance(account()).getCurrentWiFiPreset().enabled;
+        return ApplicationLoader.getAutodownloadNetworkType() == org.telegram.messenger.StatsController.TYPE_WIFI && DownloadController.getInstance(account()).getCurrentWiFiPreset().enabled;
     }
 
     /** {@code f} is there but from another Document than {@code m}'s: an update the background download skips off Wi-Fi /

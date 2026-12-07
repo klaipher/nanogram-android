@@ -10,7 +10,6 @@ public final class NanogramPerfExperiments {
     public enum Experiment {
         ADAPTIVE_REFRESH("adaptiveRefresh", "Adaptive refresh rate", "Android 15 or newer: the screen may drop below its top refresh rate when little moves, and rises while you scroll.", "Restart the app to apply.", Build.VERSION_CODES.VANILLA_ICE_CREAM, NanogramPerfStats.FRAME_TIME, NanogramPerfStats.FRAME_INTERVAL),
         TELECOM("telecom", "System call integration", "Android 14 or newer: one-to-one calls are also registered with the phone's call system (Bluetooth, car, watch buttons).", "Applies to the next call.", Build.VERSION_CODES.UPSIDE_DOWN_CAKE, NanogramPerfStats.TELECOM_REGISTER, NanogramPerfStats.CALL_SETUP, NanogramPerfStats.TELECOM_CALLS),
-        CAMERA2("camera2", "Camera2 capture", "Stories and the chat camera use the newer camera interface.", "Close and reopen the camera to apply.", 0, NanogramPerfStats.CAMERA_FIRST_FRAME, NanogramPerfStats.CAMERA2_OPENED, NanogramPerfStats.CAMERA2_UNAVAILABLE, NanogramPerfStats.CAMERA_EXTENSION_OPENED, NanogramPerfStats.CAMERA_EXTENSION_FAILED),
         GPU_PREUPLOAD("gpuPreupload", "Early image upload to the GPU", "Pictures are prepared for the screen while they load, so the first draw has less work.", "Restart the app to apply.", 0, NanogramPerfStats.IMAGE_UPLOAD),
         GIF_FAST_DECODE("gifFastDecode", "Lighter decoding for small GIFs", "Small GIFs (up to 320 px) decode faster, with slightly softer edges possible.", "Restart the app to apply.", 0, NanogramPerfStats.GIF_FRAME_DECODE),
         DB_TUNING("dbTuning", "Database tuning", "A larger database cache and memory mapping for the local message database.", "Restart the app to apply.", 0),
@@ -47,8 +46,6 @@ public final class NanogramPerfExperiments {
                 return NanogramExperiments.isEnabled(NanogramExperiments.ADAPTIVE_REFRESH_RATE);
             case TELECOM:
                 return NanogramExperiments.isEnabled(NanogramExperiments.SELF_MANAGED_TELECOM);
-            case CAMERA2:
-                return NanogramExperiments.isEnabled(NanogramExperiments.CAMERA2_CAPTURE);
             case GPU_PREUPLOAD:
                 return NanogramImageFlags.isGpuPreuploadEnabled();
             case GIF_FAST_DECODE:
@@ -100,9 +97,6 @@ public final class NanogramPerfExperiments {
                 break;
             case TELECOM:
                 NanogramExperiments.setEnabled(NanogramExperiments.SELF_MANAGED_TELECOM, enabled);
-                break;
-            case CAMERA2:
-                NanogramExperiments.setEnabled(NanogramExperiments.CAMERA2_CAPTURE, enabled);
                 break;
             case GPU_PREUPLOAD:
                 NanogramImageFlags.setGpuPreuploadEnabled(enabled);
