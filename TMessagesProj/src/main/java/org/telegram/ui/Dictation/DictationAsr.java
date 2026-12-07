@@ -1514,6 +1514,11 @@ public final class DictationAsr {
             onText(null, null, true);
         }
 
+        /** {@link #onUnknownLanguage} with the language tinylid is sure it heard (e.g. "ru"), null for "other" or no verdict. */
+        default void onUnknownLanguage(String language) {
+            onUnknownLanguage();
+        }
+
         /** On the main thread: the model {@code language} is recognized with isn't here and is downloading now (with
          *  what it needs beside it: the VAD) — {@code read} / {@code total} bytes; {@code downloading} false: it's no
          *  longer waited for (downloaded and loading, failed, or the transcription cancelled). */
@@ -1584,11 +1589,12 @@ public final class DictationAsr {
                 });
                 return;
             }
-            final Route r = !cancelled[0] ? detectRoute(pcm, route) : route;
+            final String[] heard = {null};
+            final Route r = !cancelled[0] ? detectRoute(pcm, route, heard) : route;
             AndroidUtilities.runOnUIThread(() -> {
                 if (cancelled[0]) return;
                 if (r == null) {
-                    listener.onUnknownLanguage();
+                    listener.onUnknownLanguage(heard[0]);
                     return;
                 }
                 // the model tinylid picked may not be here yet: its download shows (else nothing would for minutes)
@@ -1685,6 +1691,11 @@ public final class DictationAsr {
     /** On a background thread: the route tinylid's verdict on the file gives; without a verdict, {@code fallback}; null
      *  when the verdict is a language nothing here can recognize ("other", or one no model has). */
     private static Route detectRoute(float[] pcm, Route fallback) {
+        return detectRoute(pcm, fallback, null);
+    }
+
+    /** As above; {@code heard[0]} gets the language tinylid is sure of when no model has it (null for "other" or no verdict). */
+    private static Route detectRoute(float[] pcm, Route fallback, String[] heard) {
         final int n = Math.min(pcm.length, LID_FILE_SECONDS * 16000);
         final byte[] pcm16 = new byte[n * 2];
         for (int i = 0; i < n; i++) {
@@ -1703,6 +1714,7 @@ public final class DictationAsr {
         } else if (v != null && !("other".equals(v.lang) && v.p >= .6f)) {
             r = routeAmong(DictationLid.languages(), probs, fallback, true); // null: none of the likely ones has a model
         }
+        if (r == null && heard != null && v != null && v.sure && !"other".equals(v.lang) && !"nospeech".equals(v.lang)) heard[0] = v.lang;
         if (r == null && (v == null || "nospeech".equals(v.lang))) r = fallback; // no verdict, or nothing said (older models)
         FileLog.d("Dictation: tinylid: file, " + speechMs[0] + " ms speech in " + (SystemClock.elapsedRealtime() - t0) + " ms: " + v
             + " → " + (r != null ? r : "unknown language"));

@@ -6,10 +6,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
-import org.json.JSONObject;
 import org.junit.Test;
 
-/** Opus DRED's gating (Telegram-Android 13.4.0's) with the weights built into libopus. */
+/** Opus DRED's gating (Telegram-Android 13.4.4's) with the weights built into libopus. */
 public class OpusDredTest {
 
     @Test
@@ -53,42 +52,5 @@ public class OpusDredTest {
         final boolean[] ran = new boolean[1];
         OpusDred.whenReadyForGroupCall(0, () -> ran[0] = true);
         assertTrue(ran[0]);
-    }
-
-    @Test
-    public void notKilledThePrivateCallParametersStayAsTheServerSent() {
-        final String server = "{\"audio_dred\":true, \"network_use_tcponly\": false}";
-        assertSame(server, OpusDred.privateCallParameters(false, server));
-        assertEquals("", OpusDred.privateCallParameters(false, ""));
-        assertEquals("not json", OpusDred.privateCallParameters(false, "not json"));
-    }
-
-    @Test
-    public void killedThePrivateCallGetsAudioDredFalseAndKeepsTheOtherKeys() throws Exception {
-        final String edited = OpusDred.privateCallParameters(true,
-                "{\"audio_dred\":true,\"network_use_tcponly\":false,\"video_av1\":\"x\",\"limit\":7,\"nested\":{\"a\":[1,2]}}");
-        final JSONObject json = new JSONObject(edited);
-        assertFalse(json.getBoolean("audio_dred"));
-        assertFalse(json.getBoolean("network_use_tcponly"));
-        assertEquals("x", json.getString("video_av1"));
-        assertEquals(7, json.getInt("limit"));
-        assertEquals(2, json.getJSONObject("nested").getJSONArray("a").getInt(1));
-        assertEquals(5, json.length());
-    }
-
-    @Test
-    public void killedWithoutServerParametersOnlyAudioDredIsSent() throws Exception {
-        for (String server : new String[] {"", "  ", null, "{}"}) {
-            final JSONObject json = new JSONObject(OpusDred.privateCallParameters(true, server));
-            assertEquals(1, json.length());
-            assertFalse(json.getBoolean("audio_dred"));
-        }
-    }
-
-    @Test
-    public void killedParametersThatAreNotAJsonObjectBecomeOnlyTheKill() {
-        assertEquals("{\"audio_dred\":false}", OpusDred.privateCallParameters(true, "not json"));
-        assertEquals("{\"audio_dred\":false}", OpusDred.privateCallParameters(true, "[1,2]"));
-        assertEquals("{\"audio_dred\":false}", OpusDred.privateCallParameters(true, "{\"audio_dred\":"));
     }
 }

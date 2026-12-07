@@ -60,9 +60,9 @@ public class NanogramPerfExperimentsTest {
 
     @Test
     public void countersAreReportedAsTimes() {
-        NanogramPerfStats.count(NanogramPerfStats.CAMERA2_OPENED);
-        NanogramPerfStats.count(NanogramPerfStats.CAMERA2_OPENED);
-        assertEquals("camera2Opened: 2 times", NanogramPerfStats.formatLine(NanogramPerfStats.CAMERA2_OPENED, NanogramPerfStats.snapshot().get(NanogramPerfStats.CAMERA2_OPENED)));
+        NanogramPerfStats.count(NanogramPerfStats.TELECOM_CALLS);
+        NanogramPerfStats.count(NanogramPerfStats.TELECOM_CALLS);
+        assertEquals("telecomCalls: 2 times", NanogramPerfStats.formatLine(NanogramPerfStats.TELECOM_CALLS, NanogramPerfStats.snapshot().get(NanogramPerfStats.TELECOM_CALLS)));
         assertEquals("telecomCalls: 0 times", NanogramPerfStats.formatLine(NanogramPerfStats.TELECOM_CALLS, null));
     }
 
@@ -83,7 +83,7 @@ public class NanogramPerfExperimentsTest {
         assertTrue(report.contains("Lighter decoding for small GIFs: ON\n  gifFrameDecode: n=1, average 3.0 ms, longest 3.0 ms\n"));
         assertTrue(report.contains("Adaptive refresh rate: not available (needs API 35)\n"));
         assertTrue(report.contains("System call integration: not available (needs API 34)\n"));
-        assertTrue(report.contains("Camera2 capture: off\n  cameraFirstFrame: no samples\n"));
+        assertFalse(report.contains("Camera2"));
         assertTrue(report.contains("Database tuning: off\n  no measured numbers"));
     }
 }

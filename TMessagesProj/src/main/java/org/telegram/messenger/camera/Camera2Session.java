@@ -412,7 +412,6 @@ public class Camera2Session {
             FileLog.e("Camera2Session extension " + NanogramCameraExtensions.name(ext) + " failed to start", e);
             requestedExtension = -1;
             sessionStarting = false;
-            NanogramPerfStats.count(NanogramPerfStats.CAMERA_EXTENSION_FAILED);
             NanogramCameraExtensions.blacklist(cameraId, ext);
             return false;
         }
@@ -498,7 +497,6 @@ public class Camera2Session {
             }
             extensionSession = session;
             lastTime = System.currentTimeMillis();
-            NanogramPerfStats.count(NanogramPerfStats.CAMERA_EXTENSION_OPENED);
             FileLog.d("Camera2Session camera #" + cameraId + " extension " + NanogramCameraExtensions.name(extension) + " configured" + latencyInfo());
             updateExtensionRequest();
             notifyReady();
@@ -512,7 +510,6 @@ public class Camera2Session {
             }
             sessionStarting = false;
             FileLog.e("Camera2Session camera #" + cameraId + " extension session failed to configure");
-            NanogramPerfStats.count(NanogramPerfStats.CAMERA_EXTENSION_FAILED);
             NanogramCameraExtensions.blacklist(cameraId, extension);
             extensionSession = null;
             if (!isClosed) {
@@ -572,7 +569,6 @@ public class Camera2Session {
             if (!TAG_STILL.equals(request.getTag()) || failedHandled) return;
             failedHandled = true;
             FileLog.e("Camera2Session camera #" + cameraId + " extension capture failed");
-            NanogramPerfStats.count(NanogramPerfStats.CAMERA_EXTENSION_FAILED);
             if (requestedExtension >= 0) {
                 NanogramCameraExtensions.blacklist(cameraId, requestedExtension);
             }

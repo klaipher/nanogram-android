@@ -401,7 +401,6 @@ public class GramWalletStaking {
         data.cleanup();
     }
 
-    /** Errors of wallet.stake / wallet.unstake and of the checks above as text, null for the generic error bulletin. */
     /** Nanogram: shows the address the server-prepared message pays and signs only after the user confirms it. */
     private static void confirmDestination(String destination, Runnable confirmed, Runnable cancelled) {
         final org.telegram.ui.ActionBar.BaseFragment fragment = org.telegram.ui.LaunchActivity.getSafeLastFragment();
@@ -419,12 +418,14 @@ public class GramWalletStaking {
             confirmed.run();
         });
         builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-        builder.setOnDismissListener(d -> {
+        if (fragment.showDialog(builder.create(), d -> {
             if (!done[0]) cancelled.run();
-        });
-        fragment.showDialog(builder.create());
+        }) == null) {
+            cancelled.run();
+        }
     }
 
+    /** Errors of wallet.stake / wallet.unstake and of the checks above as text, null for the generic error bulletin. */
     public static CharSequence errorText(String error) {
         if (error == null) return null;
         switch (error) {

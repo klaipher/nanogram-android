@@ -291,12 +291,30 @@ public class OnchainGiftConfirmSheet extends BottomSheetLayouted {
         return this;
     }
 
+    /** Every address the signed message pays: each of a batch, and the relayer variant's when it will be sent; null when none. */
+    public static String destinations(GramWallet.PreparedMessage message, boolean gaslessAvailable) {
+        if (message == null) return null;
+        final java.util.LinkedHashSet<String> addresses = new java.util.LinkedHashSet<>();
+        final GramWallet.PreparedMessage signed = gaslessAvailable && message.gasless != null ? message.gasless : message;
+        for (GramWallet.PreparedMessage m : signed.messages()) {
+            if (m.address != null) addresses.add(m.address);
+        }
+        if (addresses.isEmpty()) return null;
+        final StringBuilder sb = new StringBuilder();
+        for (String address : addresses) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(LocaleController.formatString(R.string.WalletConfirmDestination, address));
+        }
+        return sb.toString();
+    }
+
     /** The server-prepared message to sign; starts the fee estimation. */
     public OnchainGiftConfirmSheet setMessage(GramWallet.PreparedMessage message) {
         this.message = message;
         if (cancelEmulation != null) cancelEmulation.run();
-        if (message != null && message.address != null) {
-            destinationView.setText(LocaleController.formatString(R.string.WalletConfirmDestination, message.address));
+        final String destinations = destinations(message, wallet.isGaslessAvailable());
+        if (destinations != null) {
+            destinationView.setText(destinations);
             destinationView.setVisibility(View.VISIBLE);
         } else {
             destinationView.setVisibility(View.GONE);

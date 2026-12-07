@@ -126,7 +126,6 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     private Drawable thumbDrawable;
 
     private final boolean useCamera2 = NanogramFeatures.enhancedPhotos() && NanogramCameraExtensions.anySupportedCached();
-    private final long[] cameraOpenStartNanos = new long[2];
     private final CameraSessionWrapper[] cameraSession = new CameraSessionWrapper[2];
     private CameraSessionWrapper cameraSessionRecording;
     private final java.util.concurrent.atomic.AtomicIntegerArray camera2Generation = new java.util.concurrent.atomic.AtomicIntegerArray(2);
@@ -671,6 +670,9 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 handler.sendMessage(handler.obtainMessage(cameraThread.DO_DUAL_FLIP));
             }
             return;
+        }
+        if (cameraSession[0] == null) {
+            return; // a create in flight would still open the old facing: the flip waits for the first session
         }
         startSwitchingAnimation();
         if (cameraSession[0] != null) {
@@ -2279,8 +2281,6 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     private void onFirstFrameRendered(int i) {
-        NanogramPerfStats.recordSince(NanogramPerfStats.CAMERA_FIRST_FRAME, cameraOpenStartNanos[i]);
-        cameraOpenStartNanos[i] = 0;
         if (i == 0) {
             flipping = false;
             if (blurredStubView.getVisibility() == View.VISIBLE) {
@@ -2340,7 +2340,6 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                             if (created != null) created.destroy(true);
                             return;
                         }
-                        NanogramPerfStats.count(created != null ? NanogramPerfStats.CAMERA2_OPENED : NanogramPerfStats.CAMERA2_UNAVAILABLE);
                         openCameraSession(cameraThread, surfaceTexture, i, created);
                     });
                 });

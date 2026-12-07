@@ -50,15 +50,17 @@ class OpusDred(unittest.TestCase):
         self.assertIsNotNone(shared)
         self.assertNotIn("TGCALLS_ENABLE_OPUS_DRED", shared.group(1))
 
-    def test_no_weights_download(self):
-        # An upstream sync that takes Telegram's OpusDred.java brings back its download and blob-gated DRED.
+    def test_no_weights_download_and_upstream_loader_kept(self):
         java = (VOIP_JAVA / "OpusDred.java").read_text()
-        for upstream_only in ("TL_messages_getVoipModels", "WEIGHTS_SHA256", "loadFile("):
-            self.assertNotIn(upstream_only, java)
+        self.assertIn("BUILT_IN_WEIGHTS = true", java)
+        self.assertIn("TL_messages_getVoipModels", java)
+        self.assertRegex(java, r"public static void prefetch\(int account\) \{\s+if \(BUILT_IN_WEIGHTS")
+        self.assertRegex(java, r"public static String weightsForPrivateCall\(int account\) \{\s+return null;")
 
-    def test_the_kill_switch_reaches_1to1_calls(self):
+    def test_1to1_calls_take_the_servers_custom_parameters_as_upstream(self):
         service = (VOIP_JAVA / "VoIPService.java").read_text()
-        self.assertIn("OpusDred.customParametersForPrivateCall(currentAccount, privateCall.custom_parameters", service)
+        self.assertNotIn("customParametersForPrivateCall", service)
+        self.assertIn("privateCall.custom_parameters == null ? \"\" : privateCall.custom_parameters.data)", service)
 
 
 class JniRegistration(unittest.TestCase):

@@ -4,13 +4,12 @@ For testers with a **Pixel** (or another Android phone). No computer, no develop
 total, spread over a day or two. Each experiment is tested twice: first with its switch **off** (A), then **on** (B).
 Please say which phone you used: Pixels differ a lot (Pixel 6 and 7 Tensor, Pixel 8 and 9 newer Tensor, Pixel 10).
 
-Eight experiments, each with its own switch:
+Seven experiments, each with its own switch:
 
 | Switch | What it changes | What you test |
 |---|---|---|
 | Adaptive refresh rate | Android 15 or newer: the screen may go below its top refresh rate when little moves | Test 1: scrolling |
 | System call integration | Android 14 or newer: calls are also registered with the phone's call system | Test 2: calls (extra checks) |
-| Camera2 capture | Stories and the chat camera use the newer camera interface | Test 3: camera (extra checks) |
 | Early image upload to the GPU | Pictures are prepared for the screen while they load | Test 4: photos |
 | Lighter decoding for small GIFs | Small GIFs decode faster | Test 5: GIFs |
 | Database tuning | Bigger cache for the local message database | Test 6: big chats and search |
@@ -82,18 +81,9 @@ Extra checks (write down for A and B: works / wrong / not tested):
 
 The numbers `telecomRegister` (time to register the call, only in B) and `callSetup` (time from key exchange to the call being connected) fill after each call.
 
-## Test 3: camera (switch "Camera2 capture")
+## Test 3: removed
 
-Script (about 10 minutes per run), switch off (A) then on (B), reopen the camera after flipping:
-1. Open the chat camera. Take a photo. Take a 10-second video. Record a 20-second **round video**.
-2. Open the story camera. Take a photo. Record a 1-minute video (watch the framing: does the picture shift or zoom when recording starts?).
-3. Flip front/back camera 5 times. Turn the flash on and off, take one photo with flash.
-4. Pinch-zoom while recording. Tap to focus.
-5. Open and close the camera 10 times in a row (watch for a black screen or a freeze).
-
-Write down for A and B: first picture appears fast / slow / black screen; photo sharp and right colours; video sound in sync; framing the same
-before and during recording; flash works; front/back flip works; the camera app of the phone still opens afterwards.
-The QR scanner always keeps the old camera; you do not need to test it. The number `cameraFirstFrame` (time from opening to the first picture) fills each time you open the camera.
+The Camera2 capture switch no longer exists (Enhanced photos has its own switch in the camera settings). The numbering of the later tests is unchanged.
 
 ## Test 4: photos (switch "Early image upload to the GPU")
 
@@ -184,7 +174,7 @@ For each experiment, and for A and B separately, send the project owner (a messa
   wakelock, network, energy and heat numbers. Only durations, counts and the phone model are in these files. The zip also holds
   the normal logs (device state, error log), so send it only if you are fine with that.
 
-Under Camera2 capture and System call integration you also see counter lines such as "Camera2 opened: 5 times"; they are in `performance-experiments.txt` too.
+Under System call integration you also see counter lines such as "Telecom calls: 5 times"; they are in `performance-experiments.txt` too.
 
 The same numbers show in grey under the switches in the Debug Menu (close and reopen the screen to refresh). Numbers reset every time the app restarts or you flip that experiment's switch, so take the zip before either.
 
@@ -194,9 +184,9 @@ An experiment is turned on by default for a device class (this Pixel generation)
 phone (at least 3 testers or 3 runs on at least 2 phone models):
 
 1. median smoothness in B is not lower than in A, and no more testers report stutter in B than in A;
-2. its measured time in the export (`frameTime` and slow-frame counts for refresh rate, `cameraFirstFrame`, `callSetup`, `imageUpload`
+2. its measured time in the export (`frameTime` and slow-frame counts for refresh rate, `callSetup`, `imageUpload`
    not worse than the cost it saves, `gifFrameDecode`) is not worse in B: average at most 5% higher and longest at most 25% higher,
-   and for the experiments meant to be faster (images, GIFs, camera) at least 10% lower on average. For refresh rate `frameInterval` is only
+   and for the experiments meant to be faster (images, GIFs) at least 10% lower on average. For refresh rate `frameInterval` is only
    an observation: B is expected to be higher because content may draw below the top rate;
 3. CPU time per minute on screen in B is at most 5% higher than in A and, where the phone has power monitors, energy per minute in B is at most 5% higher than in A (the battery drop is at most 1 percentage point higher only where these numbers are missing), and no tester reports hot in B while cool or warm in A;
 4. for calls and camera: every extra check works in B. One wrong check (no sound, black camera, a call that cannot be hung up, framing that changes)

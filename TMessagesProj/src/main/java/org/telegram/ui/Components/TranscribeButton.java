@@ -832,6 +832,11 @@ public class TranscribeButton {
 
     // On-device recognizer when the Nanogram switch is on; a missing voice file is downloaded first. False means use the server.
     private static boolean transcribeOnDevice(MessageObject messageObject, long dialogId, int messageId, ChatMessageCell.ChatMessageCellDelegate delegate, long start, long minDuration) {
+        return transcribeOnDevice(messageObject, dialogId, messageId, delegate, start, minDuration, null);
+    }
+
+    // heard: the language tinylid detected, the recognizer's language instead of the UI one; null keeps the UI locale.
+    private static boolean transcribeOnDevice(MessageObject messageObject, long dialogId, int messageId, ChatMessageCell.ChatMessageCellDelegate delegate, long start, long minDuration, String heard) {
         final Context context = ApplicationLoader.applicationContext;
         if (Build.VERSION.SDK_INT < 33 || context == null || !NanogramOnDeviceTranscription.isEnabledCached()) {
             return false;
@@ -850,7 +855,7 @@ public class TranscribeButton {
                 onDeviceFailed(messageObject, NanogramOnDeviceTranscription.FAIL_GENERIC, delegate);
                 return;
             }
-            startOnDevice(context, messageObject, file, dialogId, messageId, delegate, start, minDuration);
+            startOnDevice(context, messageObject, file, dialogId, messageId, delegate, start, minDuration, heard);
         };
         if (voiceFile(messageObject) != null) {
             go.run();
@@ -878,9 +883,9 @@ public class TranscribeButton {
     }
 
     @RequiresApi(33)
-    private static void startOnDevice(Context context, MessageObject messageObject, File file, long dialogId, int messageId, ChatMessageCell.ChatMessageCellDelegate delegate, long start, long minDuration) {
+    private static void startOnDevice(Context context, MessageObject messageObject, File file, long dialogId, int messageId, ChatMessageCell.ChatMessageCellDelegate delegate, long start, long minDuration, String heard) {
         final int account = messageObject.currentAccount;
-        final String tag = NanogramOnDevice.speechTag(LocaleController.getInstance().getCurrentLocale().toLanguageTag());
+        final String tag = NanogramOnDevice.speechTag(heard != null ? heard : LocaleController.getInstance().getCurrentLocale().toLanguageTag());
         NanogramOnDeviceTranscription.transcribe(context, file, tag, (long) Math.ceil(messageObject.getDuration()), (text, failure) -> {
             if (!onDeviceRuns.contains(reqInfoHash(messageObject))) {
                 return;
@@ -1199,11 +1204,16 @@ public class TranscribeButton {
 
             @Override
             public void onUnknownLanguage() {
+                onUnknownLanguage(null);
+            }
+
+            @Override
+            public void onUnknownLanguage(String heard) {
                 if (NanogramOnDeviceTranscription.isEnabledCached() && Build.VERSION.SDK_INT >= 33) {
                     localDownloadEnd(key);
                     localTranscriptions.remove(key);
                     localCancels.remove(key);
-                    if (transcribeOnDevice(messageObject, messageObject.getDialogId(), messageObject.getId(), delegate, SystemClock.elapsedRealtime(), 350)) {
+                    if (transcribeOnDevice(messageObject, messageObject.getDialogId(), messageObject.getId(), delegate, SystemClock.elapsedRealtime(), 350, heard)) {
                         return;
                     }
                 }

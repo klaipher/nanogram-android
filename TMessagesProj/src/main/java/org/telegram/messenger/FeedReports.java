@@ -218,11 +218,15 @@ public final class FeedReports {
         enqueue(owner(account), event);
     }
 
-    /** [NG-READS-CHANNEL] Nanogram: the feed-event outbox is off (upstream's list_view, open_link, open_media and the like are not sent). */
+    /** [NG-READS-CHANNEL] Nanogram: the feed-event outbox is off (upstream's list_view, open_link, open_media and the like are not sent); feed.likePost and feed.dislikePost are user actions and still go out. */
     private static final boolean EVENTS_ENABLED = false;
 
+    public static boolean eventsEnabled() {
+        return EVENTS_ENABLED;
+    }
+
     private static void enqueue(String owner, FeedTelemetry.Event event) {
-        if (EVENTS_ENABLED && owner != null) queue.postRunnable(() -> outbox(owner).enqueue(event));
+        if ((EVENTS_ENABLED || event.isCall()) && owner != null) queue.postRunnable(() -> outbox(owner).enqueue(event));
     }
 
     /** open_media's kind; null for a sticker. */
@@ -253,7 +257,7 @@ public final class FeedReports {
         ivUrl = url;
         String owner = owner(account);
         FeedTelemetry.Event copy = FeedTelemetry.Event.decode(event.encode());
-        if (EVENTS_ENABLED && owner != null) queue.postRunnable(() -> outbox(owner).hold(copy));
+        if ((EVENTS_ENABLED || copy.isCall()) && owner != null) queue.postRunnable(() -> outbox(owner).hold(copy));
     }
 
     /** Browser.openUrl's Instant View answer for `url`: if it fell back to the browser, the open_iv of that link is an external link. */
@@ -304,7 +308,7 @@ public final class FeedReports {
     /** The account started: send what an earlier run left in its user's outbox. */
     public static void resume(int account) {
         String owner = owner(account);
-        if (EVENTS_ENABLED && owner != null) queue.postRunnable(() -> outbox(owner).resume());
+        if (owner != null) queue.postRunnable(() -> outbox(owner).resume());
     }
 
     private static String owner(int account) {
