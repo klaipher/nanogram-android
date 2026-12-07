@@ -291,13 +291,20 @@ public class OnchainGiftConfirmSheet extends BottomSheetLayouted {
         return this;
     }
 
-    /** Every address the signed message pays: each of a batch, and the relayer variant's when it will be sent; null when none. */
-    public static String destinations(GramWallet.PreparedMessage message, boolean gaslessAvailable) {
+    /**
+     * Every address the signed message pays: each of a batch, and the relayer variant's too. Both variants are signed and
+     * the server picks the one that goes on chain, so none may stay hidden; null when none.
+     */
+    public static String destinations(GramWallet.PreparedMessage message) {
         if (message == null) return null;
         final java.util.LinkedHashSet<String> addresses = new java.util.LinkedHashSet<>();
-        final GramWallet.PreparedMessage signed = gaslessAvailable && message.gasless != null ? message.gasless : message;
-        for (GramWallet.PreparedMessage m : signed.messages()) {
+        for (GramWallet.PreparedMessage m : message.messages()) {
             if (m.address != null) addresses.add(m.address);
+        }
+        if (message.gasless != null) {
+            for (GramWallet.PreparedMessage m : message.gasless.messages()) {
+                if (m.address != null) addresses.add(m.address);
+            }
         }
         if (addresses.isEmpty()) return null;
         final StringBuilder sb = new StringBuilder();
@@ -312,7 +319,7 @@ public class OnchainGiftConfirmSheet extends BottomSheetLayouted {
     public OnchainGiftConfirmSheet setMessage(GramWallet.PreparedMessage message) {
         this.message = message;
         if (cancelEmulation != null) cancelEmulation.run();
-        final String destinations = destinations(message, wallet.isGaslessAvailable());
+        final String destinations = destinations(message);
         if (destinations != null) {
             destinationView.setText(destinations);
             destinationView.setVisibility(View.VISIBLE);
@@ -376,6 +383,11 @@ public class OnchainGiftConfirmSheet extends BottomSheetLayouted {
                 confirmButton.setLoading(false);
                 // isShowing() stays true through the closing animation: a quote that comes then must not send
                 if (fresh == null || handedOver || isDismissed()) return;
+                // a fresh quote that pays other addresses than the ones shown is shown first and needs another tap
+                if (!java.util.Objects.equals(destinations(fresh), destinations(message))) {
+                    setMessage(fresh);
+                    return;
+                }
                 message = fresh;
                 checkedBeforeSend = true;
                 doConfirm();

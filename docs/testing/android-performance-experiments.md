@@ -38,8 +38,7 @@ If a switch says "not available on this phone", your Android is too old for it. 
 
 1. Debug Menu > Performance experiments > flip **one** switch. Flipping a switch clears the numbers of that experiment, so the zip of run B holds only B. Only one switch is on at a time.
 2. Under the switch it says how it applies. When it says "Restart the app": open the recent-apps screen, swipe
-   Nanogram away, open it again. "Applies to the next call": nothing to restart. "Close and reopen the camera": leave the
-   camera screen and open it again.
+   Nanogram away, open it again. "Applies to the next call": nothing to restart.
 3. Open the Debug Menu again and check the switch shows what you want.
 
 Always do **A (off) first, then B (on)**, back to back, same content and same place in the chat. Write down your
@@ -164,17 +163,17 @@ For each experiment, and for A and B separately, send the project owner (a messa
 - **Stutters:** yes or no (and where).
 - **Warm / hot** after the 10 minutes: cool, warm or hot.
 - **CPU and energy lines** of that experiment from the Debug Menu or the zip, for A and B. If the phone has no energy line, send the **battery drop** over the 10 minutes (e.g. 4%) instead.
-- The extra checks for calls and camera (works / wrong / not tested).
+- The extra checks for calls (works / wrong / not tested).
 - The **report zip**, made right after finishing that run, **before** you flip the switch or restart: Settings > Help >
   **Send report** (or the first item of the Debug Menu) > **Share…** or **Send to a Nanogram chat**. It is one zip with
   everything (logs, crash and exit info, system traces, health and energy numbers, device info) and a README that lists
   every part and anything missing. It contains a file
   `performance-experiments.txt` with the state of every switch and the numbers since that switch last changed: count, average and
-  longest time per frame, per GIF frame, per camera start, per call setup, plus the CPU and energy lines. A second file, `health-energy.txt`, has the detailed CPU,
+  longest time per frame, per GIF frame, per call setup, plus the CPU and energy lines. A second file, `health-energy.txt`, has the detailed CPU,
   wakelock, network, energy and heat numbers. Only durations, counts and the phone model are in these files. The zip also holds
   the normal logs (device state, error log), so send it only if you are fine with that.
 
-Under System call integration you also see counter lines such as "Telecom calls: 5 times"; they are in `performance-experiments.txt` too.
+Under System call integration you also see counter lines such as `telecomCalls: 5 times`; they are in `performance-experiments.txt` too.
 
 The same numbers show in grey under the switches in the Debug Menu (close and reopen the screen to refresh). Numbers reset every time the app restarts or you flip that experiment's switch, so take the zip before either.
 
@@ -189,7 +188,7 @@ phone (at least 3 testers or 3 runs on at least 2 phone models):
    and for the experiments meant to be faster (images, GIFs) at least 10% lower on average. For refresh rate `frameInterval` is only
    an observation: B is expected to be higher because content may draw below the top rate;
 3. CPU time per minute on screen in B is at most 5% higher than in A and, where the phone has power monitors, energy per minute in B is at most 5% higher than in A (the battery drop is at most 1 percentage point higher only where these numbers are missing), and no tester reports hot in B while cool or warm in A;
-4. for calls and camera: every extra check works in B. One wrong check (no sound, black camera, a call that cannot be hung up, framing that changes)
+4. for calls: every extra check works in B. One wrong check (no sound, a call that cannot be hung up)
    keeps the experiment off.
 
 "Not worse on the device" is the bar for adaptive refresh rate and database tuning (they save battery or time in

@@ -1694,7 +1694,7 @@ public final class DictationAsr {
         return detectRoute(pcm, fallback, null);
     }
 
-    /** As above; {@code heard[0]} gets the language tinylid is sure of when no model has it (null for "other" or no verdict). */
+    /** As above; {@code heard[0]} gets the language tinylid names (sure or not) when no model has it (null for "other" or no verdict). */
     private static Route detectRoute(float[] pcm, Route fallback, String[] heard) {
         final int n = Math.min(pcm.length, LID_FILE_SECONDS * 16000);
         final byte[] pcm16 = new byte[n * 2];
@@ -1714,7 +1714,7 @@ public final class DictationAsr {
         } else if (v != null && !("other".equals(v.lang) && v.p >= .6f)) {
             r = routeAmong(DictationLid.languages(), probs, fallback, true); // null: none of the likely ones has a model
         }
-        if (r == null && heard != null && v != null && v.sure && !"other".equals(v.lang) && !"nospeech".equals(v.lang)) heard[0] = v.lang;
+        if (r == null && heard != null && v != null && !"other".equals(v.lang) && !"nospeech".equals(v.lang)) heard[0] = v.lang;
         if (r == null && (v == null || "nospeech".equals(v.lang))) r = fallback; // no verdict, or nothing said (older models)
         FileLog.d("Dictation: tinylid: file, " + speechMs[0] + " ms speech in " + (SystemClock.elapsedRealtime() - t0) + " ms: " + v
             + " → " + (r != null ? r : "unknown language"));

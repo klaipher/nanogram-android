@@ -70,7 +70,6 @@ import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.nanogram.NanogramFeatures;
-import org.telegram.messenger.NanogramPerfStats;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
@@ -2327,7 +2326,6 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 FileLog.d("CameraView " + "create camera"+(useCamera2 && !optimizeForBarcode ? "2" : "")+" session " + i);
             }
 
-            cameraOpenStartNanos[i] = System.nanoTime();
             if (useCamera2 && !optimizeForBarcode && i == 0 && !dual) {
                 // [CAM2-THREAD] Nanogram: the camera ids, the characteristics and the HAL open take 50-300 ms: not on the main thread
                 final boolean front = i == 0 ? isFrontface : !isFrontface;

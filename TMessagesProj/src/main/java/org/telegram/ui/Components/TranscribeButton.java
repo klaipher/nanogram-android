@@ -708,10 +708,6 @@ public class TranscribeButton {
                 // nothing would transcribe — the speech settings instead, where it's downloaded by hand
                 final org.telegram.ui.Dictation.DictationAsr.Route route = org.telegram.ui.Dictation.DictationAsr.route(
                     org.telegram.ui.Dictation.DictationLanguages.collectForFile(messageObject.getDialogId()));
-                if (route == null && allowOnDevice && transcribeOnDevice(messageObject, dialogId, messageId, delegate, start, minDuration)) {
-                    // [DICT-FALLBACK] Nanogram: no tinyasr model knows this language: the system recognizer (when its switch is on) takes it
-                    return;
-                }
                 if (route == null || org.telegram.ui.Dictation.DictationAsr.needsManualDownload(route.model)) {
                     localNeedsModel(messageObject, route != null ? route.first() : null);
                 } else {

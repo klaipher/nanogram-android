@@ -38,7 +38,6 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessagesController;
-import org.telegram.messenger.NanogramPerfStats;
 import org.telegram.messenger.nanogram.NanogramFeatures;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;

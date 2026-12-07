@@ -529,7 +529,7 @@ public class OnchainGiftOffers {
         final CharSequence text = AndroidUtilities.replaceTags(fine > 0 ?
             formatString(R.string.GiftOnchainOfferWithdrawFee, OnchainGiftSale.gramText(fine), OnchainGiftSale.gramText(refund)) :
             formatString(R.string.GiftOnchainOfferWithdrawFree, OnchainGiftSale.gramText(refund)));
-        final String withdrawDestinations = OnchainGiftConfirmSheet.destinations(message, GramWallet.getInstance(currentAccount).isGaslessAvailable());
+        final String withdrawDestinations = OnchainGiftConfirmSheet.destinations(message);
         final CharSequence alertText = withdrawDestinations != null ? TextUtils.concat(text, "\n\n", withdrawDestinations) : text;
         final CharSequence button = fine > 0 ?
             formatString(R.string.GiftOnchainOfferWithdrawFor, OnchainGiftSale.gramText(fine)) :
