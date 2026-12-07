@@ -8732,7 +8732,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             int maxPinnedCount;
             if (containsFilter && filter != null) {
-                maxPinnedCount = NanogramFolderPins.maxPinned(getUserConfig().isPremium() ? getMessagesController().dialogFiltersChatsLimitPremium : getMessagesController().dialogFiltersChatsLimitDefault, filter.alwaysShow.size(), pinnedCount);
+                maxPinnedCount = NanogramFolderPins.maxPinned(getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersChatsLimitPremium.get() : getMessagesController().config.dialogFiltersChatsLimitDefault.get(), filter.alwaysShow.size(), pinnedCount);
             } else if (folderId != 0 || filter != null) {
                 if (getUserConfig().isPremium()) {
                     maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
@@ -9413,7 +9413,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             int maxPinnedCount;
             if (containsFilter) {
-                maxPinnedCount = NanogramFolderPins.maxPinned(getUserConfig().isPremium() ? getMessagesController().dialogFiltersChatsLimitPremium : getMessagesController().dialogFiltersChatsLimitDefault, filter.alwaysShow.size(), pinnedCount);
+                maxPinnedCount = NanogramFolderPins.maxPinned(getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersChatsLimitPremium.get() : getMessagesController().config.dialogFiltersChatsLimitDefault.get(), filter.alwaysShow.size(), pinnedCount);
             } else if (folderId != 0 || filter != null) {
                 if (UserConfig.getInstance(currentAccount).isPremium()) {
                     maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;

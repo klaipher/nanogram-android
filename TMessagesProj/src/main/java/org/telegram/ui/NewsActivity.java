@@ -1060,6 +1060,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
 
     @Override public void onResume() {
         super.onResume();
+        AndroidUtilities.cancelRunOnUIThread(telemetryTick);
+        AndroidUtilities.runOnUIThread(telemetryTick, 50);
         if (parentLayout == null || !parentLayout.isInPreviewMode()) hidePreviewBlur();
         checkFontSize();
         if (wasSelected && pager != null) {
@@ -2340,7 +2342,9 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             reads[page].tracker.setActive(on);
             reads[page].tracker.tick();
         }
-        AndroidUtilities.runOnUIThread(telemetryTick, counting || active ? 100 : 400);
+        // [NEWS-IDLE] Nanogram: nothing visible, counting or timed: a slow poll (onResume restarts the fast one), not 2.5 wake-ups a second
+        final boolean idle = !visible && !counting && timed.event == null;
+        AndroidUtilities.runOnUIThread(telemetryTick, counting || active ? 100 : idle ? 2000 : 400);
     }
 
     /**

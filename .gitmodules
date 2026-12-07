@@ -11,7 +11,7 @@
 	path = TMessagesProj/jni/third_party/ffmpeg
 	url = https://github.com/klaipher/FFmpeg.git
 	branch = nanogram
-[submodule "TMessagesProj_Modules/jlatexmath"]
+[submodule "TMessagesProj/lib/jlatexmath"]
 	path = TMessagesProj_Modules/jlatexmath
 	url = https://github.com/klaipher/jlatexmath-android.git
 [submodule "TMessagesProj/jni/third_party/xiph/ogg"]

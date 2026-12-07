@@ -90,11 +90,12 @@ public final class BroadcastNetwork {
         req.location = location;
         req.offset = 0;
         req.limit = request.videoChannel != 0 ? VIDEO_PART_LIMIT : AUDIO_PART_LIMIT;
-        // no automatic flood-wait handling: the controller retries itself
+        // [BCAST-FLOOD] Nanogram: tgnet waits out a FLOOD_WAIT itself (as 13.2.2 did), so the controller's 100 ms retry
+        // does not hammer a flood-waited datacenter
         final int requestId = connections().sendRequest(req, (response, error, responseTime) -> {
             final BroadcastController.PartAnswer answer = mapAnswer(response, error, responseTime);
             executor.execute(() -> callback.onAnswer(answer));
-        }, ConnectionsManager.RequestFlagFailOnServerErrors, ConnectionsManager.ConnectionTypeDownload, datacenterId);
+        }, ConnectionsManager.RequestFlagFailOnServerErrorsExceptFloodWait, ConnectionsManager.ConnectionTypeDownload, datacenterId);
         return () -> connections().cancelRequest(requestId, true);
     }
 

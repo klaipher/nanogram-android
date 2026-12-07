@@ -11051,6 +11051,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         isPaused = true;
         if (voiceLive != null) voiceLive.dispose("chat paused"); // [VOICE-LIVE]
         if (dictHold() && recordingAudioVideo) dictRecordingStop(); // [DICT-VOICE] nothing records: the text stays
+        if (dictation != null && dictation.isListening() && !dictation.isEmbedded()) dictation.onStop(); // [DICT-PAUSE] release the microphone when the chat pauses; the text stays
         if (senderSelectPopupWindow != null) {
             senderSelectPopupWindow.setPauseNotifications(false);
             senderSelectPopupWindow.dismiss();

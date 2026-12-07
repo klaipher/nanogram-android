@@ -192,7 +192,8 @@ public class ChatActivityMessageMetricsView extends View implements ViewTreeObse
             reads.tracker.tick();
         }
         // Outside a channel only while a forwarded channel post shows, a read is open or an action is timed.
-        if (channel || rows.size() > 0 || timed.event != null || reads != null && !reads.tracker.idle()) startTick(active ? 100 : 400);
+        if (channel || rows.size() > 0 || timed.event != null || reads != null && !reads.tracker.idle()) // [NEWS-IDLE] Nanogram: hidden with nothing timed or read: a slow poll, not 2.5 wake-ups a second in the background
+            startTick(active ? 100 : !visible && timed.event == null && (reads == null || reads.tracker.idle()) ? 2000 : 400);
     }
 
     /** The channel post a message stands for (FeedTelemetry.source); null: it sends nothing. */

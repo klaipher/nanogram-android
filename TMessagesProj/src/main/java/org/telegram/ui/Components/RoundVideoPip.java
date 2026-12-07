@@ -85,6 +85,10 @@ public final class RoundVideoPip implements PipContent {
         if (message.isRoundOnce() || message.messageOwner != null && message.messageOwner.noforwards) {
             return true;
         }
+        // [PIP-SECURE] Nanogram: the circle is its own window, so the main window's passcode FLAG_SECURE does not cover it
+        if (org.telegram.messenger.SharedConfig.passcodeHash.length() > 0 && !org.telegram.messenger.SharedConfig.allowScreenCapture) {
+            return true;
+        }
         final long dialogId = message.getDialogId();
         return DialogObject.isEncryptedDialog(dialogId) || MessagesController.getInstance(message.currentAccount).isPeerNoForwards(dialogId);
     }

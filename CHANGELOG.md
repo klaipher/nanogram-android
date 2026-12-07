@@ -5,6 +5,17 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+### New-module review fixes (13.4.4 sync)
+
+- Other review fixes: VoIPVideoFrameDrawer conflict markers removed; DialogsActivity folder limits read from config; OnchainGiftSale wallet Stars top-up honours StorePurchasePolicy; TranscribeButton counts on-device runs so upstream's isCloudPending ignores them, MessagesStorage.deleteLocalVoiceTranscriptions also removes on-device transcripts; wide angle disables dual-active in round video; twidget.cmake keeps the gumbo parser.c check; rust-bundle Cargo.lock refreshed (url, libz-sys) and wallet crates back on the root release profile (opt-level 3); EngineHost sets the engine log filter; voip tests restored from upstream; jlatexmath .gitmodules section name matches upstream; media3 README placeholder removed; Tools/dev/ng puts CARGO_TARGET_DIR under prebuild-work.
+- Still open (needs owner pushes, no index writes by fixers): tinyasr gitlink to fb2cd203 (library version 7), tinylid to 1212a151, media to 5bda1a58, tgcalls to include the Mac's 55fad0c0, widget-sandbox commit with the 8cc07581 APIs, nanogram-deps manifest.
+- Dictation: leaving the chat (onPause) stops a running swipe-to-dictate session and releases the microphone; the text stays (ChatActivityEnterView). Models and tinylid auto-download on Wi-Fi only (DictationModels.canAutoDownload), the startup tinylid check skips push wake-ups, speech-off and non-Wi-Fi (DictationLid.ensureOnStartup). Local transcription refuses documents over 64 MB (TranscribeButton.useLocal). AI styles refuse secret chats on every path (DictationController.runStyle).
+- Reading statistics timers (NewsActivity.telemetryTick, ChatActivityMessageMetricsView.tick): a 2 s poll while nothing is visible, timed or read, instead of 400 ms; NewsActivity.onResume restarts the fast poll.
+- Broadcast parts (BroadcastNetwork.loadPart) use RequestFlagFailOnServerErrorsExceptFloodWait again: tgnet waits out a FLOOD_WAIT instead of a 100 ms retry loop.
+- Camera: Camera2Session closes a device that opens after destroy and on disconnect/error; its fields are volatile. CameraView builds the Camera2 session off the main thread. Round-video PiP window is FLAG_SECURE when a passcode is set and screen capture is off. Compass heading sensors use SENSOR_DELAY_UI. GiftStarsSheet is blocked in the store build.
+- tgnet engine mode: a recreated session drops its pending temporary key, a failed CDN key exchange destroys its key maker (a new CDN config is asked for), the environment no-op goes only to the main session, legacy runs delete tgnet_engine.dat.
+
+
 - **Merge of Telegram for Android 13.4.4 (7407), upstream snapshot ff8d2918, into nanogram/upstream-13.4.4** (2026-12-07;
   nothing built, nothing pushed). Owner rule 5: take upstream, port Nanogram on top. By area:
   - Taken from upstream: Rust MTProto engine mode in tgnet (EngineHost, ConnectionsManagerEngine; key
@@ -22,13 +33,13 @@ Newest first: version, build number, date, commit; what changed and how.
     SpeechRecognizer on-device transcription kept as a fallback behind tinyasr; ML Kit translation; recent-use gate for the
     widget engine process; text_widths in twidget.cmake; Nanogram prebuild cache paths in CMake.
   - Dropped (code gone upstream): legacy ADM (jni/voip/legacy_adm, org.webrtc.voiceengine, MODE_LEGACY; the 1:1 default
-    changes from legacy to the Java ADM, our legacy-ADM fixes no longer apply), legacy round recorder InstantCameraView and
+    changes from legacy to the Java ADM; Nanogram carried no fixes in the legacy ADM, which was Telegram 13.4.0 verbatim. Also gone: the voiceengine statics (speaker mute, track usage and stream type, recorded-samples hook; the Java ADM covers them) and the native last-resort fallback to the legacy module, so a call gets no ADM if both Java and OpenSL ES fail, as upstream), legacy round recorder InstantCameraView and
     PipRoundVideoView (TESTER-1, TESTER-3 and the legacy hardware-codec/mic-route changes go with them), PipRoundCloseState,
     NanogramGalleryReload (TESTER-5, replaced by upstream GalleryStore), WidgetFilterDepthTest and our filter-depth patch
     (upstream has the same limit of 16), WidgetRemoteEngine.release hook, breakpad, build_tlottie.sh, committed prebuild
-    archives/headers, upstream's TMessagesProj_Modules/webrtc module, jni_zero copy, generated JNI headers, voip tests.
+    archives/headers, upstream's TMessagesProj_Modules/webrtc module, jni_zero copy, generated JNI headers. Also dropped: e19f1428 app-config key patch (fixed upstream in the AppGlobalConfig builders).
   - Submodules: ours kept for tgcalls 73eaf859, boringssl, ffmpeg, libyuv, openh264, sqlite (klaipher/sqlcipher-amalgamation
-    fdc3aca9), voip/webrtc c83a2b94, twidget 724c7f42, widget-sandbox 204de742, media a0b2a775, wamr 0fa42119. New:
+    fdc3aca9), voip/webrtc c83a2b94, twidget 724c7f42, widget-sandbox 204de742, media a0b2a775 (to move to 5bda1a58, branch series-1.11.1 of klaipher/media, once pushed; a0b2a775 has no build-logic-settings and does not build), wamr 0fa42119. New:
     jni/mtproto-engine abaf05e3, jni/tinyasr 95bf70ab, jni/tinylid cd5b4ae0 (klaipher, branch nanogram), jlatexmath moves to
     TMessagesProj_Modules/jlatexmath f2379d23. Upstream's top-level absl, libsrtp, sframe are not taken (nested in webrtc).
   - PENDING before this builds: klaipher/widget-sandbox commit merging Telegram 8cc07581 (the taken bridge, cmake and bundles
@@ -39,8 +50,8 @@ Newest first: version, build number, date, commit; what changed and how.
     perf experiment are now no-ops; device smoke tests for the Rust engine mode, widget seccomp with Nova, Java ADM calls.
   - Questions for the owner: keep WAMR and the 18/19 engine (upstream dropped them); sqlite stays on the SQLCipher
     amalgamation instead of upstream's sqlite/sqlite; keep Enhanced photos' Camera2 session; keep the SpeechRecognizer
-    fallback; GroupCallEngine default is now `reference` (was `custom`); TON suggested-post amount keys no longer exist
-    in AppGlobalConfig.
+    fallback; GroupCallEngine default is now `reference` (was `custom`); upstream removed ton_suggested_post_amount_min/max in 13.4.4;
+    nothing reads them (not a Nanogram loss).
 
 - **jlatexmath: klaipher/jlatexmath-android `nanogram` 919e50b2 -> f2379d23, a crafted formula can no longer hang the
   renderer** (2026-12-06 dependency round; nothing built). The fork fast-forwards to dkaraush/jlatexmath-android

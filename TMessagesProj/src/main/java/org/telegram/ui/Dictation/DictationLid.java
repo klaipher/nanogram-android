@@ -71,6 +71,9 @@ public final class DictationLid {
      *  auto-download is disabled (without preloading it into memory). */
     public static void ensureOnStartup(Context context) {
         if (context == null || !DictationAsr.anyManualDownloaded()) return;
+        // [DICT-STARTUP] Nanogram: not on a push wake-up (app not shown), not when speech is off, only on Wi-Fi
+        if (org.telegram.messenger.ApplicationLoader.mainInterfacePaused || !DictationAsr.isAllowed(org.telegram.messenger.UserConfig.selectedAccount)
+            || !org.telegram.messenger.ApplicationLoader.isConnectedToWiFi()) return;
         ensure(context, true, false);
     }
 

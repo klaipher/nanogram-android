@@ -65,6 +65,8 @@ The submodule is pinned to a commit of the local branch `android/init-flags`: up
 `session_runtime.rs` (`RACE_STALL_AFTER`; a racer whose connect fails at once marks its address too). bionic has `getifaddrs` only from API 24,
 so `EngineHost.cpp` resolves it from libc at run time.
 
+Nanogram: the submodule is klaipher/mtproto-engine `nanogram` (see `shared/shared-libraries.json`), which contains Telegram-Android's 0ba93d87; the differences are in the fork's NANOGRAM-CHANGES.md.
+
 ## Checking it
 
 On a test-server account (Debug Menu switch on, restart), with `adb logcat -s tgnet`:

@@ -22,6 +22,7 @@ import org.telegram.messenger.BillingController;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
+import org.telegram.messenger.StorePurchasePolicy;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.utils.tlutils.AmountUtils;
@@ -229,6 +230,7 @@ public class OnchainGiftSale {
         if (recipientId < 0) return false;
         final AppGlobalConfig config = MessagesController.getInstance(currentAccount).config;
         return config.starsResaleTonTopupEnabled.get() && config.walletAvailable.get()
+            && !StorePurchasePolicy.blocks(StorePurchasePolicy.Entry.STARS_TOPUP)
             && gift.getResellAmount(AmountUtils.Currency.STARS).asDecimal() > 0;
     }
 

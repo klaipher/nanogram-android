@@ -62,6 +62,7 @@ private:
     EngineHost();
     static void onEvent(void *context, MTSessionHandle session, const MTEvent *event);
     static void onLog(void *context, int32_t level, MTString message);
+    static uint8_t onLogFilter(void *context, int32_t level);
 
     MTEngine *mtEngine = nullptr;
     std::recursive_mutex mutex;

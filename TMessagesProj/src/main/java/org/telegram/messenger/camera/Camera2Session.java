@@ -59,9 +59,9 @@ import java.util.concurrent.Executor;
 @TargetApi(Build.VERSION_CODES.LOLLIPOP)
 public class Camera2Session {
 
-    private boolean isError;
+    private volatile boolean isError;
     private boolean isSuccess;
-    private boolean isClosed;
+    private volatile boolean isClosed;
 
     private final CameraManager cameraManager;
     private final boolean isFront;
@@ -71,9 +71,9 @@ public class Camera2Session {
     private HandlerThread thread;
     private Handler handler;
 
-    private CameraDevice cameraDevice;
+    private volatile CameraDevice cameraDevice;
     private SurfaceTexture surfaceTexture;
-    private CameraCaptureSession captureSession;
+    private volatile CameraCaptureSession captureSession;
     private Surface surface;
 
     private final CameraDevice.StateCallback cameraStateCallback;
@@ -192,6 +192,11 @@ public class Camera2Session {
         cameraStateCallback = new CameraDevice.StateCallback() {
             @Override
             public void onOpened(@NonNull CameraDevice camera) {
+                // [CAM2-LIFECYCLE] destroyed before the device opened: close it, or it stays held (camera indicator, battery)
+                if (isClosed) {
+                    camera.close();
+                    return;
+                }
                 Camera2Session.this.cameraDevice = camera;
                 Camera2Session.this.lastTime = System.currentTimeMillis();
                 FileLog.d("Camera2Session camera #" + cameraId + " opened");
@@ -200,17 +205,18 @@ public class Camera2Session {
 
             @Override
             public void onDisconnected(@NonNull CameraDevice camera) {
-                Camera2Session.this.cameraDevice = camera;
                 FileLog.d("Camera2Session camera #" + cameraId + " disconnected");
+                isError = true;
+                if (Camera2Session.this.cameraDevice == camera) Camera2Session.this.cameraDevice = null;
+                camera.close();
             }
 
             @Override
             public void onError(@NonNull CameraDevice camera, int error) {
-                Camera2Session.this.cameraDevice = camera;
                 FileLog.e("Camera2Session camera #" + cameraId + " received " + error + " error");
-                AndroidUtilities.runOnUIThread(() -> {
-                    isError = true;
-                });
+                isError = true;
+                if (Camera2Session.this.cameraDevice == camera) Camera2Session.this.cameraDevice = null;
+                camera.close();
             }
         };
 

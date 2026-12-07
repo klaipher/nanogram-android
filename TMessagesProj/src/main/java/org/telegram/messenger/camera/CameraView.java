@@ -2307,10 +2307,30 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
             }
 
             cameraOpenStartNanos[i] = System.nanoTime();
-            final Camera2Session camera2 = useCamera2 && !optimizeForBarcode ? Camera2Session.create(i == 0 ? isFrontface : !isFrontface, surfaceWidth, surfaceHeight, 0, i == 0) : null;
             if (useCamera2 && !optimizeForBarcode) {
-                NanogramPerfStats.count(camera2 != null ? NanogramPerfStats.CAMERA2_OPENED : NanogramPerfStats.CAMERA2_UNAVAILABLE);
+                // [CAM2-THREAD] Nanogram: the camera ids, the characteristics and the HAL open take 50-300 ms: not on the main thread
+                final boolean front = i == 0 ? isFrontface : !isFrontface;
+                final int width = surfaceWidth, height = surfaceHeight;
+                Utilities.globalQueue.postRunnable(() -> {
+                    final Camera2Session created = Camera2Session.create(front, width, height, 0, i == 0);
+                    AndroidUtilities.runOnUIThread(() -> {
+                        if (this.cameraThread != cameraThread) {
+                            if (created != null) created.destroy(true);
+                            return;
+                        }
+                        NanogramPerfStats.count(created != null ? NanogramPerfStats.CAMERA2_OPENED : NanogramPerfStats.CAMERA2_UNAVAILABLE);
+                        openCameraSession(cameraThread, surfaceTexture, i, created);
+                    });
+                });
+            } else {
+                openCameraSession(cameraThread, surfaceTexture, i, null);
             }
+        });
+    }
+
+    private void openCameraSession(CameraGLThread cameraThread, SurfaceTexture surfaceTexture, int i, Camera2Session camera2) {
+        {
+            {
             if (camera2 != null) {
                 final Camera2Session session = camera2;
                 if (i == 0 && dual) {
@@ -2363,7 +2383,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                     }
                 }, () -> cameraThread.setCurrentSession(cameraSession[i], i));
             }
-        });
+            }
+        }
     }
 
     protected void receivedAmplitude(double amplitude) {

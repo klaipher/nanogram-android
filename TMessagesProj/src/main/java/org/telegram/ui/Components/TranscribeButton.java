@@ -827,6 +827,8 @@ public class TranscribeButton {
         }
     }
 
+    private static final java.util.Set<Integer> onDeviceRuns = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
     // On-device recognizer when the Nanogram switch is on; a missing voice file is downloaded first. False means use the server.
     private static boolean transcribeOnDevice(MessageObject messageObject, long dialogId, int messageId, ChatMessageCell.ChatMessageCellDelegate delegate, long start, long minDuration) {
         final Context context = ApplicationLoader.applicationContext;
@@ -837,6 +839,7 @@ public class TranscribeButton {
             transcribeOperationsByDialogPosition = new HashMap<>();
         }
         transcribeOperationsByDialogPosition.put((Integer) reqInfoHash(messageObject), messageObject);
+        onDeviceRuns.add(reqInfoHash(messageObject));
         final Runnable go = () -> {
             final File file = voiceFile(messageObject);
             if (file == null) {
@@ -875,6 +878,9 @@ public class TranscribeButton {
                 onDeviceFailed(messageObject, failure, delegate);
                 return;
             }
+            if (!onDeviceRuns.remove(reqInfoHash(messageObject))) {
+                return;
+            }
             TranscribeButton.openVideoTranscription(messageObject);
             messageObject.messageOwner.voiceTranscriptionOpen = true;
             messageObject.messageOwner.voiceTranscriptionId = 0;
@@ -886,6 +892,7 @@ public class TranscribeButton {
 
     // Non-Premium stops here with a bulletin; Premium still falls back to the server.
     private static void onDeviceFailed(MessageObject messageObject, int failure, ChatMessageCell.ChatMessageCellDelegate delegate) {
+        onDeviceRuns.remove(reqInfoHash(messageObject));
         final boolean premium = UserConfig.getInstance(messageObject.currentAccount).isPremium();
         if (NanogramOnDevice.mayCallServer(true, premium)) {
             transcribePressed(messageObject, true, delegate, false);
@@ -900,6 +907,7 @@ public class TranscribeButton {
             return;
         }
         final int account = messageObject.currentAccount;
+        onDeviceRuns.remove(reqInfoHash(messageObject));
         AndroidUtilities.runOnUIThread(() -> {
             if (transcribeOperationsByDialogPosition != null) {
                 transcribeOperationsByDialogPosition.remove((Integer) reqInfoHash(messageObject));
@@ -1030,6 +1038,10 @@ public class TranscribeButton {
      *  settings). */
     public static boolean useLocal(MessageObject messageObject) {
         if (messageObject == null || !messageObject.isVoice() && !messageObject.isRoundVideo()) return false;
+        // [DICT-SIZE] Nanogram: the sender sets the duration attribute, the file itself is capped: a crafted message can't make
+        // one tap download and decode a huge file
+        final TLRPC.Document doc = messageObject.getDocument();
+        if (doc != null && doc.size > 64L * 1024 * 1024) return false;
         // a secret chat's messages aren't on the server: on the device whatever the setting says, or not at all
         final boolean local = isSecret(messageObject)
             || org.telegram.ui.Dictation.DictationAsr.isLocalTranscription(messageObject.currentAccount);
@@ -1066,6 +1078,7 @@ public class TranscribeButton {
      */
     private static boolean isCloudPending(MessageObject messageObject) {
         if (messageObject == null || messageObject.messageOwner == null || !useLocal(messageObject) || isSecret(messageObject)) return false;
+        if (onDeviceRuns.contains(reqInfoHash(messageObject))) return false;
         final TLRPC.Message owner = messageObject.messageOwner;
         if (owner.voiceTranscriptionLocal || owner.voiceTranscriptionFinal || localTranscriptions.containsKey(reqInfoHash(messageObject))) return false;
         return owner.voiceTranscriptionOpen || isTranscribing(messageObject); // a reply with "pending", or the request still on its way
@@ -1276,6 +1289,7 @@ public class TranscribeButton {
     /** Stops the message's on-device transcription, if one runs; the text found so far is dropped (it was never final). */
     private static void stopLocal(MessageObject messageObject) {
         final Integer key = reqInfoHash(messageObject);
+        onDeviceRuns.remove(key);
         final MessageObject running = localTranscriptions.remove(key);
         final Runnable cancel = localCancels.remove(key);
         localDownloadEnd(key);

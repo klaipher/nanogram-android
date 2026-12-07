@@ -393,12 +393,12 @@ def cmd_prebuild(a: argparse.Namespace) -> Path:
     if rust:
         # One Rust for the Rust bundle (tlottie, tinyasr, tinylid, MTProto engine, wallet-engine) and Nova, the same as iOS and macOS; overrides rust-toolchain.toml and `stable`.
         env["RUSTUP_TOOLCHAIN"] = rust
-        env["TLOTTIE_RUST_TOOLCHAIN"] = rust
     # Outside the scratch dir deleted below: cargo fingerprints skip unchanged wallet crates on the next prebuild.
     # Per worktree: cargo's lock covers only cargo, not the copy of the archive and headers that follows, so two
     # worktrees must not share a target dir.
     wt = hashlib.sha256(str(ROOT).encode()).hexdigest()[:8]
     env["WALLET_ENGINE_BUILD_DIR"] = str(CACHE / "prebuild-work" / wt / "wallet-engine")
+    env["CARGO_TARGET_DIR"] = str(CACHE / "prebuild-work" / wt / "cargo")
     env["CARGO_PROFILE_DEV_DEBUG"] = "0"  # the bindgen `cargo run` uses the dev profile
     if env.get("NANOGRAM_CCACHE"):
         # CMake-based libraries (BoringSSL, td, openh264, wamr) reuse earlier compiles.

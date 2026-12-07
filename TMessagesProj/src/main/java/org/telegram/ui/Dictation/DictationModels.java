@@ -243,11 +243,10 @@ final class DictationModels {
     /** user 11-14: the auto-download preset of the network now (Wi-Fi / mobile / roaming) is on — a missing model, the
      *  VAD or tinylid may download by itself; off: only what the user asks for (the settings, a language picked) */
     public static boolean canAutoDownload() {
+        // [DICT-WIFI] Nanogram: models (about 40 MB) download by themselves on Wi-Fi only, never on mobile data or roaming
         final DownloadController dc = DownloadController.getInstance(account());
-        final int type = ApplicationLoader.getAutodownloadNetworkType();
-        final DownloadController.Preset p = type == org.telegram.messenger.StatsController.TYPE_WIFI ? dc.getCurrentWiFiPreset()
-            : type == org.telegram.messenger.StatsController.TYPE_ROAMING ? dc.getCurrentRoamingPreset() : dc.getCurrentMobilePreset();
-        return p != null && p.enabled;
+        final DownloadController.Preset p = dc.getCurrentWiFiPreset();
+        return ApplicationLoader.isConnectedToWiFi() && p != null && p.enabled;
     }
 
     /** A newer Document for a file that's there replaces it in the background: on Wi-Fi, with auto-download on. */

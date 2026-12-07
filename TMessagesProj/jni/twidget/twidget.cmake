@@ -26,7 +26,8 @@ function(twidget_target_sources target)
     set(litehtml "${TWIDGET_SOURCE_DIR}/litehtml")
     set(gumbo "${litehtml}/src/gumbo")
     foreach(required "${sandbox}/src/widget_host.cpp"
-                     "${core}/renderer.cpp" "${core}/text_widths.cpp" "${litehtml}/src/document.cpp")
+                     "${core}/renderer.cpp" "${core}/text_widths.cpp" "${litehtml}/src/document.cpp"
+                     "${gumbo}/parser.c")
         if(NOT EXISTS "${required}")
             message(FATAL_ERROR "Missing ${required} in jni/twidget")
         endif()
@@ -69,7 +70,9 @@ function(twidget_target_sources target)
 
     # The engine: Nova (widget-sandbox's QuickJSBackend::Nova), nova-safe (the submodule jni/twidget/nova), a
     # JavaScript engine in Rust with `unsafe` forbidden in every engine crate, as the prebuilt static library of its C
-    # interface (prebuild/build_nova.sh), on every ABI. Nanogram: it comes from the prebuild cache, not the tree. The core is compiled without QuickJS (TW_NO_QUICKJS), so there
+    # interface (prebuild/build_nova.sh), on every ABI.
+    # Nanogram: it comes from the prebuild cache (ng prebuild runs prebuild/build_nova.sh), not the tree.
+    # The core is compiled without QuickJS (TW_NO_QUICKJS), so there
     # is nothing a session could fall back to, and no library means no build.
     set(nova_library "${NANOGRAM_PREBUILD_DIR}/lib/${ANDROID_ABI}/libnova_embed_ffi.a")
     set(nova_include "${NANOGRAM_PREBUILD_DIR}/include/nova")

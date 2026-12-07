@@ -78,6 +78,9 @@ EngineHost *EngineHost::getInstance() {
 EngineHost::EngineHost() {
     // 0: the engine's own count of reactor threads (main sessions on the first, workers spread over the others).
     mtEngine = mt_engine_create(0, this, onEvent, onLog);
+    if (mtEngine != nullptr) {
+        mt_engine_set_log_filter(mtEngine, onLogFilter);
+    }
 }
 
 uint64_t EngineHost::createSession(int32_t instanceNum, const MTSessionSetup &setup) {
@@ -154,6 +157,10 @@ void EngineHost::onEvent(void *context, MTSessionHandle session, const MTEvent *
     manager.scheduleTask([&manager, session, copy] {
         manager.onEngineEvent(session, *copy);
     });
+}
+
+uint8_t EngineHost::onLogFilter(void *context, int32_t level) {
+    return LOGS_ENABLED ? 1 : 0;
 }
 
 void EngineHost::onLog(void *context, int32_t level, MTString message) {

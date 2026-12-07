@@ -28,17 +28,3 @@ lto = "fat"
 panic = "abort"
 debug = false
 incremental = false
-
-# Wallet Engine was built for size; its crates keep that.
-[profile.release.package.gram-wallet]
-opt-level = "z"
-[profile.release.package.wallet-engine]
-opt-level = "z"
-[profile.release.package.ton]
-opt-level = "z"
-[profile.release.package.ton-connect-core]
-opt-level = "z"
-[profile.release.package.ton-connect-client]
-opt-level = "z"
-[profile.release.package.uniffi_core]
-opt-level = "z"

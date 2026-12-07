@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cinttypes>
 #include <cmath>
+#include <cstdio>
 #include <deque>
 #include <openssl/rand.h>
 #include <openssl/sha.h>
@@ -130,6 +131,12 @@ bool ConnectionsManager::isEngineMode() {
 }
 
 void ConnectionsManager::initEngine() {
+    if (!rustEngineRequested && !currentConfigPath.empty()) {
+        // [ENGINE-KEYS] legacy runs: no temporary keys (secret, bound to old permanent keys) stay on disk
+        std::string path = currentConfigPath + "tgnet_engine.dat";
+        remove(path.c_str());
+        remove((path + ".bak").c_str());
+    }
     if (!rustEngineRequested || engineMode) {
         return;
     }
@@ -326,6 +333,7 @@ EngineSession *ConnectionsManager::getEngineSession(Datacenter *datacenter, uint
                 request->awaitingCaptchaCheck = false;
             }
         }
+        engineDropPendingKey(engine, handle);
         engine->keysByHandle.erase(handle);
         engine->sessions.erase(iter);
         EngineHost::getInstance()->destroySession(handle);
@@ -687,7 +695,8 @@ void ConnectionsManager::engineApplyEnvironment() {
         request.id = EngineHost::getInstance()->nextRequestId();
         request.body = MTBytes{buffer->bytes(), buffer->position()};
         request.flags = MTRequestFlagAutomaticFloodWait | MTRequestFlagRetryServerErrors | (session.main ? 0 : MTRequestFlagWithoutUpdates);
-        mt_session_update_environment(EngineHost::getInstance()->engine(), session.handle, &storage.environment, &request);
+        // [ENGINE-ENV] workers send the new initConnection with their next real request: no reconnect only for a no-op
+        mt_session_update_environment(EngineHost::getInstance()->engine(), session.handle, &storage.environment, session.main ? &request : nullptr);
         buffer->reuse();
     }
 }
@@ -1483,6 +1492,13 @@ void ConnectionsManager::onEngineEvent(uint64_t handle, EngineEvent &event) {
                 if (datacenter != nullptr && datacenter->isCdnDatacenter) {
                     // Maybe a stale CDN key: help.getCdnConfig again (tgnet reloads it on a fingerprint mismatch).
                     engine->cdnKeys.erase((int32_t) session.datacenterId);
+                    // [ENGINE-CDN] the key maker goes too: engineMakeAuthKey asks for the CDN config and builds a new one
+                    uint64_t makerHandle = session.handle;
+                    engine->keysByHandle.erase(makerHandle);
+                    engine->sessions.erase(sessionIter);
+                    EngineHost::getInstance()->destroySession(makerHandle);
+                    if (LOGS_ENABLED) DEBUG_E("account%d: engine key exchange with a CDN failed: %s", instanceNum, event.text.c_str());
+                    break;
                 }
             }
             if (LOGS_ENABLED) DEBUG_E("account%d: engine key exchange with dc%u failed: %s", instanceNum, session.datacenterId, event.text.c_str());

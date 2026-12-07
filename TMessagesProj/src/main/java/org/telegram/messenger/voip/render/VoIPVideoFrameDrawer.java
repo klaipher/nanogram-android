@@ -35,41 +35,32 @@ public class VoIPVideoFrameDrawer {
    * used multiplied together with the transformation matrix of the frame. (M = renderMatrix *
    * transformationMatrix)
    */
-<<<<<<<< HEAD:TMessagesProj/src/main/java/org/telegram/messenger/voip/render/VoIPVideoFrameDrawer.java
   public static void drawTexture(VoIPGlDrawer drawer, VideoFrame.TextureBuffer buffer,
       Matrix renderMatrix, int rotatedWidth, int rotatedHeight, int frameWidth, int frameHeight, int viewportX, int viewportY,
       int viewportWidth, int viewportHeight, boolean blur) {
-========
-  public static void drawTexture(RendererCommon.GlDrawer drawer, VideoFrame.TextureBuffer buffer,
-      Matrix renderMatrix, int frameWidth, int frameHeight, int viewportX, int viewportY,
-      int viewportWidth, int viewportHeight) {
->>>>>>>> ff8d2918347feb0e2f9f72ecb68829adb714eaa0:TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/VideoFrameDrawer.java
     Matrix finalMatrix = new Matrix(buffer.getTransformMatrix());
     finalMatrix.preConcat(renderMatrix);
     float[] finalGlMatrix = RendererCommon.convertMatrixFromAndroidGraphicsMatrix(finalMatrix);
     switch (buffer.getType()) {
       case OES:
-        drawer.drawOes(buffer.getTextureId(), finalGlMatrix, frameWidth, frameHeight, viewportX,
-            viewportY, viewportWidth, viewportHeight);
+        drawer.drawOes(buffer.getTextureId(), buffer.getWidth(), buffer.getHeight(), rotatedWidth, rotatedHeight, finalGlMatrix, frameWidth, frameHeight, viewportX,
+            viewportY, viewportWidth, viewportHeight, blur);
         break;
       case RGB:
-        drawer.drawRgb(buffer.getTextureId(), finalGlMatrix, frameWidth, frameHeight, viewportX,
-            viewportY, viewportWidth, viewportHeight);
+        drawer.drawRgb(buffer.getTextureId(), buffer.getWidth(), buffer.getHeight(), rotatedWidth, rotatedHeight, finalGlMatrix, frameWidth, frameHeight, viewportX,
+            viewportY, viewportWidth, viewportHeight, blur);
         break;
       default:
         throw new RuntimeException("Unknown texture type.");
     }
   }
 
-<<<<<<<< HEAD:TMessagesProj/src/main/java/org/telegram/messenger/voip/render/VoIPVideoFrameDrawer.java
   public void getRenderBufferBitmap(VoIPGlDrawer drawer, int rotation, VoIPGlGenericDrawer.TextureCallback callback) {
     if (drawer instanceof VoIPGlGenericDrawer) {
       ((VoIPGlGenericDrawer) drawer).getRenderBufferBitmap(rotation, callback);
     }
   }
 
-========
->>>>>>>> ff8d2918347feb0e2f9f72ecb68829adb714eaa0:TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/VideoFrameDrawer.java
   /**
    * Helper class for uploading YUV bytebuffer frames to textures that handles stride > width. This
    * class keeps an internal ByteBuffer to avoid unnecessary allocations for intermediate copies.
@@ -180,7 +171,7 @@ public class VoIPVideoFrameDrawer {
 
     // Multiply with the width and height to get the positions in terms of pixels.
     for (int i = 0; i < 3; ++i) {
-      dstPoints[i * 2 + 0] *= frameWidth;
+      dstPoints[i * 2] *= frameWidth;
       dstPoints[i * 2 + 1] *= frameHeight;
     }
 
@@ -194,6 +185,7 @@ public class VoIPVideoFrameDrawer {
   // textures.
   @Nullable private VideoFrame lastI420Frame;
   private final Matrix renderMatrix = new Matrix();
+  private final Matrix renderRotateMatrix = new Matrix();
 
   public void drawFrame(VideoFrame frame, VoIPGlDrawer drawer) {
     drawFrame(frame, drawer, null /* additionalRenderMatrix */);
@@ -202,14 +194,14 @@ public class VoIPVideoFrameDrawer {
   public void drawFrame(
       VideoFrame frame, VoIPGlDrawer drawer, Matrix additionalRenderMatrix) {
     drawFrame(frame, drawer, additionalRenderMatrix, 0 /* viewportX */, 0 /* viewportY */,
-        frame.getRotatedWidth(), frame.getRotatedHeight());
+        frame.getRotatedWidth(), frame.getRotatedHeight(), false, false);
   }
 
   public void drawFrame(VideoFrame frame, VoIPGlDrawer drawer,
       @Nullable Matrix additionalRenderMatrix, int viewportX, int viewportY, int viewportWidth,
-      int viewportHeight) {
-    final int width = frame.getRotatedWidth();
-    final int height = frame.getRotatedHeight();
+      int viewportHeight, boolean rotate, boolean blur) {
+    final int width = rotate ? frame.getRotatedHeight() : frame.getRotatedWidth();
+    final int height = rotate ? frame.getRotatedWidth() : frame.getRotatedHeight();
     calculateTransformedRenderSize(width, height, additionalRenderMatrix);
     if (renderWidth <= 0 || renderHeight <= 0) {
       Logging.w(TAG, "Illegal frame size: " + renderWidth + "x" + renderHeight);
@@ -230,8 +222,8 @@ public class VoIPVideoFrameDrawer {
 
     if (isTextureFrame) {
       lastI420Frame = null;
-      drawTexture(drawer, (VideoFrame.TextureBuffer) frame.getBuffer(), renderMatrix, renderWidth,
-          renderHeight, viewportX, viewportY, viewportWidth, viewportHeight);
+      drawTexture(drawer, (VideoFrame.TextureBuffer) frame.getBuffer(), renderMatrix, frame.getRotatedWidth(), frame.getRotatedHeight(), renderWidth,
+          renderHeight, viewportX, viewportY, viewportWidth, viewportHeight, blur);
     } else {
       // Only upload the I420 data to textures once per frame, if we are called multiple times
       // with the same frame.
@@ -242,9 +234,9 @@ public class VoIPVideoFrameDrawer {
         i420Buffer.release();
       }
 
-      drawer.drawYuv(yuvUploader.getYuvTextures(),
+      drawer.drawYuv(yuvUploader.getYuvTextures(), frame.getBuffer().getWidth(), frame.getBuffer().getHeight(), frame.getRotatedWidth(), frame.getRotatedHeight(),
           RendererCommon.convertMatrixFromAndroidGraphicsMatrix(renderMatrix), renderWidth,
-          renderHeight, viewportX, viewportY, viewportWidth, viewportHeight);
+          renderHeight, viewportX, viewportY, viewportWidth, viewportHeight, blur);
     }
   }
 

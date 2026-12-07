@@ -104,10 +104,10 @@ public class CompassHeading implements SensorEventListener {
                 }
             }
             if (rotationVectorSensor != null) {
-                sensorManager.registerListener(this, rotationVectorSensor, SensorManager.SENSOR_DELAY_GAME);
+                sensorManager.registerListener(this, rotationVectorSensor, SensorManager.SENSOR_DELAY_UI);
             } else if (accelerometerSensor != null && magneticSensor != null) {
-                sensorManager.registerListener(this, accelerometerSensor, SensorManager.SENSOR_DELAY_GAME);
-                sensorManager.registerListener(this, magneticSensor, SensorManager.SENSOR_DELAY_GAME);
+                sensorManager.registerListener(this, accelerometerSensor, SensorManager.SENSOR_DELAY_UI);
+                sensorManager.registerListener(this, magneticSensor, SensorManager.SENSOR_DELAY_UI);
             } else {
                 return;
             }

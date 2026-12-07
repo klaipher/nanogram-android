@@ -2182,6 +2182,11 @@ final class RoundVideoCameraController {
             diagnostics.log("camera dual-active capability: supported=false, reason=Samsung Exynos");
             return;
         }
+        if (wideAngle) {
+            dualDisabled = true;
+            diagnostics.log("camera dual-active capability: supported=false, reason=wide angle");
+            return;
+        }
         CameraSelection initial = captureSelection();
         RoundVideoSession.CameraFacing otherFacing = initial.facing
                 == RoundVideoSession.CameraFacing.FRONT

@@ -1334,6 +1334,7 @@ public class DictationController implements DictationRecognizer.Listener, Dictat
 
     /** [VOICE-LIVE-REVIEW] a style on a free text (the live transcript's review), result on the UI thread (null = failed) */
     public void runStyle(DictationAi.Style style, String src, org.telegram.messenger.Utilities.Callback<String> done) {
+        if (!aiAllowed()) { done.run(null); return; } // [AI-SECRET] never a secret chat's text to the server
         ensureViews();
         final long started = SystemClock.uptimeMillis();
         ai.apply(style, src, (text, error) -> {

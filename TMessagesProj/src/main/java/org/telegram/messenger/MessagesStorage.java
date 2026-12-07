@@ -31,6 +31,7 @@ import android.util.SparseIntArray;
 import androidx.annotation.UiThread;
 import androidx.collection.LongSparseArray;
 
+import org.telegram.messenger.nanogram.NanogramOnDevice;
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.SQLite.SQLiteDatabase;
@@ -6507,7 +6508,7 @@ public class MessagesStorage extends BaseController {
                         final TLRPC.Message message = new TLRPC.TL_message();
                         MessageCustomParamsHelper.readLocalParams(message, data);
                         data.reuse();
-                        if (!message.voiceTranscriptionLocal) continue;
+                        if (!message.voiceTranscriptionLocal && !(NanogramOnDevice.isLocalResult(message.voiceTranscriptionId, message.voiceTranscriptionFinal) && !TextUtils.isEmpty(message.voiceTranscription))) continue;
                         message.voiceTranscription = null;
                         message.voiceTranscriptionWords = null;
                         message.voiceTranscriptionLocal = false;

@@ -3310,6 +3310,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
 
         @Override
         public void show() {
+            if (StorePurchasePolicy.blocks(StorePurchasePolicy.Entry.STARS_TOPUP)) return; // [STORE] no way to buy in the store build
             BaseFragment lastFragment = LaunchActivity.getLastFragment();
             if (lastFragment instanceof ChatActivity) {
                 ChatActivity chatActivity = (ChatActivity) lastFragment;
