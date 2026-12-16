@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **r1215 shared pins** (2026-12-16; nothing built, nothing pushed; Android has no build in this round): the shared native pins move to the r1215 manifest, the same commits as iOS and macOS. tgcalls 42040ea3, voip/webrtc 2bd3e3a5, mtproto-engine 9f73f13f (was abaf05e3; adds network reports), third_party/boringssl 29ccacfd, third_party/libprisma e5f012ea, third_party/sqlite aaaf4006 (SQLCipher 4.22.0 on SQLite 3.55.0, was 4.21.0 / 3.54.1; still built without the codec), tinyasr 99160e98, tinylid 4dd2ba3f, td b04fce43 (TDLib 1.8.71, was 1.8.69), third_party/boost-regex a640597d (1.93.0, was 1.92.0), shared (nanogram-deps) 794c7e9. Source lists checked against the old..new submodule diffs: sqlite stays the single `sqlite3.c`, tgcalls/webrtc only add a header (CallStatsLine.h) and no sources, tinyasr/tinylid/mtproto-engine are built through the Rust bundle (no Cargo.toml changes), boringssl and td are built from their own CMake; no Android file list needed a change, only the sqlite version comment in `jni/CMakeLists.txt`. Not verified: any build or test (arm64 prebuild, ndk compile of the new td/boringssl, Rust bundle).
+
 - **13.4.4 sync: health test follows the removed Camera2 switch** (2026-12-07, test-only). The pre-push unit tests
   failed in `NanogramHealthMathTest.experimentReportIncludesHealthLinesOnlyForSupported`, which still expected a
   `HEALTH camera2` line after `NanogramPerfExperiments.Experiment.CAMERA2` was removed (owner decision 2026-12-07,
