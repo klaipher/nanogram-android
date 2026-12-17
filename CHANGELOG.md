@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- Shared native pins (2026-12-17). tgcalls 80c69b2 corrects the fork record for 7d58e34. Shared manifest adb8ef4.
+
 - **tgcalls 539bdca, shared e47475d** (2026-12-16). Same-day move with iOS and the Mac: tgcalls sets SVT-AV1 4.3's key-frame size limit (`max_intra_bitrate_pct = 1000`); Android does not build AV1 (no TGCALLS_ENABLE_AV1), so no behaviour change here. The manifest now records svt-av1 4.3.1.
 - **r1215 shared pins** (2026-12-16; nothing built, nothing pushed; Android has no build in this round): the shared native pins move to the r1215 manifest, the same commits as iOS and macOS. tgcalls 42040ea3, voip/webrtc 2bd3e3a5, mtproto-engine 9f73f13f (was abaf05e3; adds network reports), third_party/boringssl 29ccacfd, third_party/libprisma e5f012ea, third_party/sqlite aaaf4006 (SQLCipher 4.22.0 on SQLite 3.55.0, was 4.21.0 / 3.54.1; still built without the codec), tinyasr 99160e98, tinylid 4dd2ba3f, td b04fce43 (TDLib 1.8.71, was 1.8.69), third_party/boost-regex a640597d (1.93.0, was 1.92.0), shared (nanogram-deps) 794c7e9. Source lists checked against the old..new submodule diffs: sqlite stays the single `sqlite3.c`, tgcalls/webrtc only add a header (CallStatsLine.h) and no sources, tinyasr/tinylid/mtproto-engine are built through the Rust bundle (no Cargo.toml changes), boringssl and td are built from their own CMake; no Android file list needed a change, only the sqlite version comment in `jni/CMakeLists.txt`. Not verified: any build or test (arm64 prebuild, ndk compile of the new td/boringssl, Rust bundle).
 
