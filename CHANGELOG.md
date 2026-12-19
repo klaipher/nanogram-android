@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- Shared native pins (2026-12-19, 95d4b668, a2c46f80). Align FFmpeg 78563a9 and tlottie 4d929a3 with both Apple clients via manifest 255cefa. The renderer defers allocation until first use and clips dashed paths as it draws.
+
 - Shared native pins (2026-12-17). tgcalls 80c69b2 corrects the fork record for 7d58e34. Shared manifest adb8ef4.
 
 - **tgcalls 539bdca, shared e47475d** (2026-12-16). Same-day move with iOS and the Mac: tgcalls sets SVT-AV1 4.3's key-frame size limit (`max_intra_bitrate_pct = 1000`); Android does not build AV1 (no TGCALLS_ENABLE_AV1), so no behaviour change here. The manifest now records svt-av1 4.3.1.
