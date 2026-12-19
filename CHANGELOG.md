@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- Shared manifest 44cf460 (a82f14b4). Follow tlottie 58e8275 and widget-sandbox 3475987. The changes affect Apple builds and leave Android rendering and the nested QuickJS revision unchanged.
+
 - Shared native pins (2026-12-19, 95d4b668, a2c46f80). Align FFmpeg 78563a9 and tlottie 4d929a3 with both Apple clients via manifest 255cefa. The renderer defers allocation until first use and clips dashed paths as it draws.
 
 - Shared native pins (2026-12-17). tgcalls 80c69b2 corrects the fork record for 7d58e34. Shared manifest adb8ef4.
