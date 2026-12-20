@@ -5,11 +5,12 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
-- Shared native pins (2026-12-20, r1219). Same revisions as iOS and the Mac through manifest a60bb77: tgcalls dc2c441
+- Shared native pins (2026-12-20, r1219). Same revisions as iOS and the Mac through manifest 00fdf54: tgcalls 65a1e42
   (Apple-only changes: ScreenCaptureKit Mac picker, pixel buffer release, AV1 VideoToolbox to dav1d fallback with bounded retries and full-range output; nothing Android
   compiles changes), FFmpeg 37f547c (VideoToolbox restart fix 57f10b1 plus records; VideoToolbox is not built on Android),
   WebRTC 507d7e4 (Apple deployment floor and ScreenCaptureKit sources), twidget e3f0944 (frame clock follows the host display;
-  check the Android renderer host build). Not built on Android in this round.
+  check the Android renderer host build), mtproto-engine df59a8e, widget-sandbox e97cf6e; tgcalls, twidget, mtproto-engine and
+  widget-sandbox also carry manifest-only commits raising their Package.swift floors to 26 (Apple only). Not built on Android in this round.
 
 - Shared manifest 44cf460 (a82f14b4). Follow tlottie 58e8275 and widget-sandbox 3475987. The changes affect Apple builds and leave Android rendering and the nested QuickJS revision unchanged.
 
