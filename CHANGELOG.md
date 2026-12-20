@@ -5,6 +5,12 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- Shared native pins (2026-12-20, r1219). Same revisions as iOS and the Mac through manifest 62efd4d: tgcalls 4838976
+  (Apple-only changes: ScreenCaptureKit Mac picker, pixel buffer release, AV1 VideoToolbox to dav1d fallback; nothing Android
+  compiles changes), FFmpeg 37f547c (VideoToolbox restart fix 57f10b1 plus records; VideoToolbox is not built on Android),
+  WebRTC 507d7e4 (Apple deployment floor and ScreenCaptureKit sources), twidget e3f0944 (frame clock follows the host display;
+  check the Android renderer host build). Not built on Android in this round.
+
 - Shared manifest 44cf460 (a82f14b4). Follow tlottie 58e8275 and widget-sandbox 3475987. The changes affect Apple builds and leave Android rendering and the nested QuickJS revision unchanged.
 
 - Shared native pins (2026-12-19, 95d4b668, a2c46f80). Align FFmpeg 78563a9 and tlottie 4d929a3 with both Apple clients via manifest 255cefa. The renderer defers allocation until first use and clips dashed paths as it draws.
