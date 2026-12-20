@@ -5,7 +5,7 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
-- Shared native pins (2026-12-20, r1219). Same revisions as iOS and the Mac through manifest d131f35: tgcalls 6d2f9bd
+- Shared native pins (2026-12-20, r1219). Same revisions as iOS and the Mac through manifest a60bb77: tgcalls dc2c441
   (Apple-only changes: ScreenCaptureKit Mac picker, pixel buffer release, AV1 VideoToolbox to dav1d fallback with bounded retries and full-range output; nothing Android
   compiles changes), FFmpeg 37f547c (VideoToolbox restart fix 57f10b1 plus records; VideoToolbox is not built on Android),
   WebRTC 507d7e4 (Apple deployment floor and ScreenCaptureKit sources), twidget e3f0944 (frame clock follows the host display;
