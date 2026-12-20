@@ -5,6 +5,7 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- Agent docs cleanup (2026-12-20): `AGENTS.md` is 40 lines (was 58): the layout section moved to the new `docs/nanogram/agent-notes.md`, the stale `nanogram-shared` tgcalls branch name is gone (the branch is `nanogram`), an owner-decisions block and the fresh-worktree rule (`git submodule update --init --recursive --depth 1 --jobs 8` before `ng check`; the main checkout's stores are shallow, so `--reference` fails) were added. The Android repository carries no upstream `.claude/` or `.mcp.json`; `AGENTS.md` is ours, and an upstream sync keeps our version and reviews upstream's new text.
 - nova e9676f12 (2026-12-20, r1219): the HTML widget JavaScript engine moves from nova-safe `js-sandbox` a0d05eaa to the `tdesktop-perf` tip; BigInt shifts and bitwise operations keep their high bits (backport of trynova/nova a18af259). `jni/prebuild/build_nova.sh` builds it from the submodule; same pin as the Mac and the shared manifest.
 - Shared native pins (2026-12-20, r1219). Same revisions as iOS and the Mac through manifest 00fdf54: tgcalls 65a1e42
   (Apple-only changes: ScreenCaptureKit Mac picker, pixel buffer release, AV1 VideoToolbox to dav1d fallback with bounded retries and full-range output; nothing Android
