@@ -5,6 +5,7 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- nova e9676f12 (2026-12-20, r1219): the HTML widget JavaScript engine moves from nova-safe `js-sandbox` a0d05eaa to the `tdesktop-perf` tip; BigInt shifts and bitwise operations keep their high bits (backport of trynova/nova a18af259). `jni/prebuild/build_nova.sh` builds it from the submodule; same pin as the Mac and the shared manifest.
 - Shared native pins (2026-12-20, r1219). Same revisions as iOS and the Mac through manifest 00fdf54: tgcalls 65a1e42
   (Apple-only changes: ScreenCaptureKit Mac picker, pixel buffer release, AV1 VideoToolbox to dav1d fallback with bounded retries and full-range output; nothing Android
   compiles changes), FFmpeg 37f547c (VideoToolbox restart fix 57f10b1 plus records; VideoToolbox is not built on Android),
