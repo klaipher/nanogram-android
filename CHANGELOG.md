@@ -5,6 +5,7 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Shared pins: tgcalls 1879078, nanogram-deps 0cce4f2** (1879078: the iOS tone copy on the audio thread; no Android code)
 - **Shared pins: tgcalls 9cd7fb8, nanogram-deps 1c9afeb** (2026-12-21, r1219). The tgcalls fix is Darwin-only (macOS thumbnailer bitmap info and availability, sample buffer renderer enqueue); Android moves the pin the same day as iOS (27d35f4b6) and the Mac, as the shared-library rule asks. No Android code changes.
 
 - Agent docs cleanup (2026-12-20): `AGENTS.md` is 40 lines (was 58): the layout section moved to the new `docs/nanogram/agent-notes.md`, the stale `nanogram-shared` tgcalls branch name is gone (the branch is `nanogram`), an owner-decisions block and the fresh-worktree rule (`git submodule update --init --recursive --depth 1 --jobs 8` before `ng check`; the main checkout's stores are shallow, so `--reference` fails) were added. The Android repository carries no upstream `.claude/` or `.mcp.json`; `AGENTS.md` is ours, and an upstream sync keeps our version and reviews upstream's new text.
