@@ -5,6 +5,10 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+## 13.4.4 (202612231832) — 2026-12-23 — source 130729cb (since 202611151830 / 9471adb)
+
+- **Release check**: `ng check` passed at 130729cb; the release APK was installed over the published 13.2.2 on the API 36 emulator (16 KB pages) and started, signed out, as far as the phone number screen. Not checked: a signed-in account, calls (GroupCallEngine reference, Java audio device), Camera2 and dictation on a real device.
+
 - **The app crashed at launch: a method name clash with androidx.activity** (2026-12-23, r1223). `androidx.biometric` 1.4.0 and `mediarouter` 1.9.0 (33f02928) pull in an `androidx.activity` whose `ComponentActivity.addOnUserLeaveHintListener(Runnable)` and its remove counterpart are final. `LaunchActivity` declared methods with the same signatures; javac compiled against the older version, and ART refused to load the class (`LinkageError ... overrides final method`). Ours are now `addUserLeaveHintCallback` and `removeUserLeaveHintCallback` (`LaunchActivity`, `PhotoViewer`, `GroupCallActivity`, `RtmpStreamActivity`, `LiveStoryPipContent`). `AndroidXOverrideTest` loads every `org.telegram` class against the runtime libraries, and fails without the rename. No published build had the crash.
 - **Shared pins: nanogram-deps f85a2f3** (2026-12-23, r1223): the module table lists ReportMasking (iOS and Mac only); no Android code. Also tgcalls 114d439 since 04e49dc6 (iOS tone hand-off; no Android code).
 - **Shared pins: tgcalls 1879078, nanogram-deps 0cce4f2** (1879078: the iOS tone copy on the audio thread; no Android code)
