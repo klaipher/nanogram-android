@@ -122,11 +122,11 @@ public class LiveStoryPipContent implements PipContent {
             return;
         }
         if (leaveHintActivity != null) {
-            leaveHintActivity.removeOnUserLeaveHintListener(onUserLeaveHint);
+            leaveHintActivity.removeUserLeaveHintCallback(onUserLeaveHint);
         }
         leaveHintActivity = target;
         if (target != null) {
-            target.addOnUserLeaveHintListener(onUserLeaveHint);
+            target.addUserLeaveHintCallback(onUserLeaveHint);
         }
     }
 

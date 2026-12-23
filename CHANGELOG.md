@@ -5,6 +5,7 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **The app crashed at launch: a method name clash with androidx.activity** (2026-12-23, r1223). `androidx.biometric` 1.4.0 and `mediarouter` 1.9.0 (33f02928) pull in an `androidx.activity` whose `ComponentActivity.addOnUserLeaveHintListener(Runnable)` and its remove counterpart are final. `LaunchActivity` declared methods with the same signatures; javac compiled against the older version, and ART refused to load the class (`LinkageError ... overrides final method`). Ours are now `addUserLeaveHintCallback` and `removeUserLeaveHintCallback` (`LaunchActivity`, `PhotoViewer`, `GroupCallActivity`, `RtmpStreamActivity`, `LiveStoryPipContent`). `AndroidXOverrideTest` loads every `org.telegram` class against the runtime libraries, and fails without the rename. No published build had the crash.
 - **Shared pins: nanogram-deps f85a2f3** (2026-12-23, r1223): the module table lists ReportMasking (iOS and Mac only); no Android code. Also tgcalls 114d439 since 04e49dc6 (iOS tone hand-off; no Android code).
 - **Shared pins: tgcalls 1879078, nanogram-deps 0cce4f2** (1879078: the iOS tone copy on the audio thread; no Android code)
 - **Shared pins: tgcalls 9cd7fb8, nanogram-deps 1c9afeb** (2026-12-21, r1219). The tgcalls fix is Darwin-only (macOS thumbnailer bitmap info and availability, sample buffer renderer enqueue); Android moves the pin the same day as iOS (27d35f4b6) and the Mac, as the shared-library rule asks. No Android code changes.
