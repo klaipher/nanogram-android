@@ -5,6 +5,10 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+## 13.4.6 (202612261422) — 2026-12-26 — source 5ba9714b (since 202612231832 / 130729cb)
+
+- **Release check**: `ng check` passed at 5ba9714b (also in the push hook); the release APK was installed over the published 13.4.4 on the API 36 emulator (16 KB pages) and started twice, signed out, as far as the phone number screen, with an empty crash log. Not checked: a signed-in account, calls, Camera2 and dictation on a real device, the refreshed news, profile and gift screens.
+
 - **Telegram-Android 13.4.6 (7421)** (2026-12-26, r1226; snapshot e6c72a7c, previous base ff8d2918 = 13.4.4). `APP_VERSION_NAME` 13.4.6, `APP_VERSION_CODE` 7421.
   - **Widgets in Rust**: the engine end (sandbox core, validator, renderer) is upstream's Rust port, one static library `libtwidget_rust.a` from `jni/twidget/rust`, built by `prebuild/build_twidget_rust.sh` into the prebuild cache; `build_nova.sh`, the C++ core, litehtml and Nova's C interface are no longer compiled. The client's share (gesture policy, CPU filters) is `twidget_client` in `libtgrust.a`. Submodule path `jni/twidget/nova` is now `jni/twidget/nova-safe` (our pin e9676f12 stays, newer than upstream's a0d05eaa). `ng` hashes the five widget inputs into the prebuild key. Our fix: upstream's script reads Nova's commit from the old folder, so `COMMITS` said `unknown`.
   - **Widget bundles** are klaipher/widget-sandbox 0ea9f2be's `packages/android` ones (the validator decodes escaped CSS names before it checks them); `manifest.txt` is their SHA-256.
