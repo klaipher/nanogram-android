@@ -5,6 +5,15 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Telegram-Android 13.4.6 (7421)** (2026-12-26, r1226; snapshot e6c72a7c, previous base ff8d2918 = 13.4.4). `APP_VERSION_NAME` 13.4.6, `APP_VERSION_CODE` 7421.
+  - **Widgets in Rust**: the engine end (sandbox core, validator, renderer) is upstream's Rust port, one static library `libtwidget_rust.a` from `jni/twidget/rust`, built by `prebuild/build_twidget_rust.sh` into the prebuild cache; `build_nova.sh`, the C++ core, litehtml and Nova's C interface are no longer compiled. The client's share (gesture policy, CPU filters) is `twidget_client` in `libtgrust.a`. Submodule path `jni/twidget/nova` is now `jni/twidget/nova-safe` (our pin e9676f12 stays, newer than upstream's a0d05eaa). `ng` hashes the five widget inputs into the prebuild key. Our fix: upstream's script reads Nova's commit from the old folder, so `COMMITS` said `unknown`.
+  - **Widget bundles** are klaipher/widget-sandbox 0ea9f2be's `packages/android` ones (the validator decodes escaped CSS names before it checks them); `manifest.txt` is their SHA-256.
+  - **Group calls**: every simulcast layer's hardware encoder binds its own EGL surface (klaipher/webrtc 235b8d5; upstream patches its in-tree copy, which we do not have). Before, only the encoder started last sent frames.
+  - **Round videos**: when the active camera of a pair gives no frame for 2 s, it is reopened alone; no 60 fps for two cameras at once (upstream). Our 5 s common start timeout stays.
+  - **A session waiting for its SIM to be confirmed** (`401 SIM_BIND_REQUIRED`) is no longer logged out (tgnet, and mtproto-engine for the Rust engine).
+  - **Transcription** splits text into paragraphs with tinypar (`nativeLoad` takes a third model). News settings, profile and gift screens as upstream. The three experimental screens are always in the debug menu, their switch is gone.
+- **Shared pins, the same day on iOS, Mac and Android** (nanogram-deps b50101a): tgcalls dd10fd43, webrtc 235b8d5, mtproto-engine e81f7cb7, tinyasr fb3b8733 (version 8), twidget 47522013, widget-sandbox 0ea9f2be, FFmpeg 63336f40, opus 8dfd6672 (deep PLC and DRED state resets), OpenH264 77c6eb49, libprisma 975cb63b, dav1d 1.6.0, TDLib 1.8.73 (61f2c63e), media 6114e7d7 (media3 1.11.2; `media3Version` in `TMessagesProj/build.gradle` follows).
+
 ## 13.4.4 (202612231832) — 2026-12-23 — source 130729cb (since 202611151830 / 9471adb)
 
 - **Release check**: `ng check` passed at 130729cb; the release APK was installed over the published 13.2.2 on the API 36 emulator (16 KB pages) and started, signed out, as far as the phone number screen. Not checked: a signed-in account, calls (GroupCallEngine reference, Java audio device), Camera2 and dictation on a real device.

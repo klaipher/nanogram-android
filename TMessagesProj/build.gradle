@@ -7,6 +7,9 @@ apply plugin: 'idea'
 idea {
     module {
         excludeDirs += [
+            file('jni/twidget/twidget'),
+            file('jni/twidget/widget-sandbox'),
+            file('jni/twidget/nova-safe'),
             file('jni/td'),
             file('jni/third_party/boringssl'),
             file('jni/third_party/dav1d'),
@@ -102,7 +105,7 @@ dependencies {
     }
 
     // Built from TMessagesProj_Modules/media (included build, see settings.gradle).
-    def media3Version = '1.11.1'
+    def media3Version = '1.11.2'
     api "androidx.media3:media3-exoplayer:$media3Version"
     api "androidx.media3:media3-exoplayer-dash:$media3Version"
     api "androidx.media3:media3-exoplayer-hls:$media3Version"

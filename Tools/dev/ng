@@ -294,7 +294,11 @@ PREBUILD_INPUTS = [
     "TMessagesProj/jni/rust-bundle",
     "TMessagesProj/jni/wallet-engine",
     "TMessagesProj/jni/gram-wallet",
-    "TMessagesProj/jni/twidget/nova",
+    "TMessagesProj/jni/twidget/client",
+    "TMessagesProj/jni/twidget/rust",
+    "TMessagesProj/jni/twidget/nova-safe",
+    "TMessagesProj/jni/twidget/twidget",
+    "TMessagesProj/jni/twidget/widget-sandbox",
     "TMessagesProj/jni/td",
 ]
 
