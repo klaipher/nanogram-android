@@ -32,7 +32,7 @@ All through `Tools/dev/ng` (`ng --help`): `setup`, `doctor`, `prebuild`, `build`
 ## Owner decisions (full text: [shared/development-pipeline.md](shared/development-pipeline.md#owner-standing-decisions))
 
 - Everything on by default: new paths, optimizations and experiments ship enabled; keep only OS-availability fallbacks.
-- Merge first, test once: integrate all branches and pins of a round, then one full test run. Latest OS only for tests.
+- Merge first, test once: integrate all branches and pins of a round, then one full test run. Latest OS only for tests. As fast as is safe: no step twice, light work during waits, heavy builds of two platforms one after the other, an estimate up front; no check is skipped.
 - Platform floor 26 for the Apple apps, forks and third-party included; Android's floor is minSdk 31.
 - Always take upstream (code and new modules), port our fixes on top; skipping an upstream piece needs the owner's OK. Never downgrade a pin where ours is newer.
 - One branch per repository: `main` here, `nanogram` in forks; work branches are local and deleted with their worktree.
