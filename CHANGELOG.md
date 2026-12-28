@@ -5,6 +5,7 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Shared pins, the same day on iOS, Mac and Android** (2026-12-28, r1228; nanogram-deps 18b9207): tgcalls d00a2d0 (14.0.0 calls also write the quality line and the route; silent concealment is counted separately). Nothing Android-only changes.
 - **Shared pins, the same day on iOS, Mac and Android** (2026-12-27, r1227; nanogram-deps 1716144; nothing built yet): mtproto-engine 606f629 (HTTP connections follow a network change, NAT64 for literal addresses, usage counting in the engine; the C interface only gains the optional `mt_engine_path_changed`, which `EngineHost.cpp` does not call: it resets the connections itself when the network type changes) and tgcalls ca86776 (system microphone mute; iOS sources only).
 
 ## 13.4.6 (202612261422) — 2026-12-26 — source 5ba9714b (since 202612231832 / 130729cb)
