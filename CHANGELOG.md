@@ -14,6 +14,12 @@ Newest first: version, build number, date, commit; what changed and how.
   kept for a reset. The JNI layer bounds what it copies and passes on. Checked: the iOS differential tests and the
   core's tests compiled against these files on a Mac with AddressSanitizer and UndefinedBehaviorSanitizer (core also
   with ThreadSanitizer); NDK syntax for arm64 and armv7. No app build, the device tests were not run.
+- **Native code hardening** (2026-12-30): every CMake target and every prebuild script (`jni/CMakeLists.txt`,
+  `jni/prebuild/common.sh`) now names stack canaries, zeroed automatic variables, `_FORTIFY_SOURCE=2`, libc++'s fast
+  hardening and, on arm64, `-mbranch-protection=standard`; `-Werror=format-security` is on for C++. FFmpeg, libvpx
+  and opus leave arrays over 256 bytes uninitialised (measured on the same sources on a Mac host: at most 0.4% more
+  instructions). `gifvideo.cpp` logs FFmpeg's lines as plain text. The dav1d, libvpx, opus, FFmpeg and openh264
+  scripts ran for arm64-v8a and their archives carry the canary and BTI marks; no app build.
 - **Stricter handling of edge cases in native code** (2026-12-30; syntax check for arm64, no app build): call
   signaling data, datacenter choice, link decoding and two log lines (`org_telegram_messenger_voip_Instance.cpp`,
   `tgnet/ConnectionsManager.cpp`, `gifvideo.cpp`).

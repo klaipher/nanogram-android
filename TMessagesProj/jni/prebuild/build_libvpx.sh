@@ -214,7 +214,7 @@ build_libvpx_for_abi() {
         *) error "Unsupported ABI: $abi"; return 1 ;;
     esac
 
-    extra_cflags="$extra_cflags${LIBVPX_COMMON_CFLAGS:+ $LIBVPX_COMMON_CFLAGS}"
+    extra_cflags="$extra_cflags${LIBVPX_COMMON_CFLAGS:+ $LIBVPX_COMMON_CFLAGS} $(nanogram_hardening_cflags "$abi" codec)"
     check_x86_assembler "$abi"
 
     prefix="$INSTALL_DIR/$abi"

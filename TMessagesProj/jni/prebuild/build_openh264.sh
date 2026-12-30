@@ -61,7 +61,7 @@ for abi in $ABIS; do
         TARGET="android-$API" \
         NDKLEVEL="$API" \
         BUILDTYPE=Release \
-        CFLAGS_OPT="-O3 $REPRODUCIBLE_PATH_FLAGS $PREBUILD_OBJECT_FLAGS" \
+        CFLAGS_OPT="-O3 $REPRODUCIBLE_PATH_FLAGS $PREBUILD_OBJECT_FLAGS $(nanogram_hardening_cflags "$abi")" \
         ENABLEPIC=Yes \
         libopenh264.a
 

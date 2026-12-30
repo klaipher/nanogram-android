@@ -112,7 +112,7 @@ for abi in $ABIS; do
         -G Ninja \
         -DCMAKE_MAKE_PROGRAM="$NINJA_BIN" \
         -DCMAKE_TOOLCHAIN_FILE="$TOOLCHAIN_FILE" \
-        -DCMAKE_C_FLAGS="$CMAKE_REPRO_C_FLAGS" \
+        -DCMAKE_C_FLAGS="$CMAKE_REPRO_C_FLAGS $(nanogram_hardening_cflags "$abi" codec)" \
         -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG -w -fvisibility=hidden -ffunction-sections -fdata-sections $OPUS_OSCE_C_FLAGS" \
         -DANDROID_ABI="$abi" \
         -DANDROID_PLATFORM="android-$API" \

@@ -27,6 +27,19 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ffunction-sections -fdata-sections -fvisibi
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden -fvisibility-inlines-hidden ${NANOGRAM_LTO}")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${NANOGRAM_LTO_LINK} -Wl,--gc-sections -Wl,--icf=safe -Wl,-Bsymbolic")
 
+# Nanogram: memory-safety hardening for every C and C++ file CMake compiles here. The flags are all named here, because
+# the two `set` lines at the top of this file replace the NDK toolchain's CMAKE_C_FLAGS and CMAKE_CXX_FLAGS.
+# Automatic variables start zeroed, libc++ traps on out-of-bounds container access in constant time (the flags iOS and
+# macOS set), and arm64 signs return addresses and marks branch targets (PAC and BTI are no-ops on ARMv8.0). The
+# prebuilt libraries take the same from prebuild/common.sh (Tools/dev/tests/test_native_hardening.py).
+set(NANOGRAM_HARDENING "-fstack-protector-strong -ftrivial-auto-var-init=zero -D_FORTIFY_SOURCE=2 -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST -Wformat -Werror=format-security")
+if (ANDROID_ABI STREQUAL "arm64-v8a")
+    set(NANOGRAM_HARDENING "${NANOGRAM_HARDENING} -mbranch-protection=standard")
+    set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -mbranch-protection=standard")
+endif()
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${NANOGRAM_HARDENING}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${NANOGRAM_HARDENING}")
+
 # Nanogram: compiler cache (Tools/dev/ng passes it) and prebuilt libraries from the content-addressed cache.
 if (NANOGRAM_CCACHE)
     set(CMAKE_C_COMPILER_LAUNCHER ${NANOGRAM_CCACHE})

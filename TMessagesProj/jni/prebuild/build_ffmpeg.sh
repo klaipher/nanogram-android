@@ -268,6 +268,7 @@ build_ffmpeg_for_abi() {
         *) error "Unsupported ABI: $abi"; return 1 ;;
     esac
 
+    extra_cflags="$extra_cflags $(nanogram_hardening_cflags "$abi" codec)"
     check_x86_assembler "$abi"
 
     vpx_archive="$(abi_output_dir "$abi")/libvpx.a"

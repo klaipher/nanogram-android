@@ -148,7 +148,7 @@ write_dav1d_cross_file() {
     [[ -n "$CCACHE_LAUNCHER" ]] && c_binary="'$CCACHE_LAUNCHER', '$cc'"
 
     shared_c_args=""
-    for flag in $COMMON_CFLAGS; do
+    for flag in $COMMON_CFLAGS $(nanogram_hardening_cflags "$abi"); do
         shared_c_args+=", '$flag'"
     done
 

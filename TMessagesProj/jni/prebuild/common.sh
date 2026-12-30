@@ -91,6 +91,22 @@ REPRODUCIBLE_PATH_FLAGS="-ffile-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -f
 # which can invalidate SHT_LLVM_ADDRSIG used by LLD --icf=safe.
 PREBUILD_OBJECT_FLAGS="-g0 -fno-ident"
 
+# Memory-safety hardening of every C and C++ library these scripts build, the same as jni/CMakeLists.txt gives the code
+# Gradle compiles: stack canaries, automatic variables start zeroed, _FORTIFY_SOURCE, libc++ bounds checks, and on arm64
+# signed return addresses and branch target marks (no-ops on ARMv8.0). The configure and Meson builds (FFmpeg, libvpx,
+# dav1d) call the NDK clang directly, so every flag is named here.
+# Branch protection is per ABI (clang rejects it on x86), so this is a function, not part of CFLAGS.
+# A second argument "codec" leaves automatic arrays over 256 bytes uninitialised (the MC, transform and filter scratch
+# blocks of the video and audio codecs): measured on an M4, zeroing them cost FFmpeg's VP9 decoder 3.5% more
+# instructions, with the limit 0.3% (tools: /usr/bin/time -l, stack-protector build as the base). Pointers, lengths and
+# small structures stay zeroed.
+nanogram_hardening_cflags() {
+    local flags="-fstack-protector-strong -ftrivial-auto-var-init=zero -D_FORTIFY_SOURCE=2 -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+    [[ "$1" == "arm64-v8a" ]] && flags+=" -mbranch-protection=standard"
+    [[ "${2:-}" == codec ]] && flags+=" -ftrivial-auto-var-init-max-size=256"
+    printf '%s' "$flags"
+}
+
 # Preserve caller-provided flags while appending the reproducibility flags.
 CFLAGS="${CFLAGS:+$CFLAGS }$REPRODUCIBLE_PATH_FLAGS $PREBUILD_OBJECT_FLAGS"
 CXXFLAGS="${CXXFLAGS:+$CXXFLAGS }$REPRODUCIBLE_PATH_FLAGS $PREBUILD_OBJECT_FLAGS"

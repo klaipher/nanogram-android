@@ -44,8 +44,8 @@ for abi in $ABIS; do
         -DANDROID_ABI="$abi" \
         -DANDROID_PLATFORM="android-$API" \
         -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_C_FLAGS="$CMAKE_REPRO_C_FLAGS" \
-        -DCMAKE_CXX_FLAGS="$CMAKE_REPRO_CXX_FLAGS" \
+        -DCMAKE_C_FLAGS="$CMAKE_REPRO_C_FLAGS $(nanogram_hardening_cflags "$abi")" \
+        -DCMAKE_CXX_FLAGS="$CMAKE_REPRO_CXX_FLAGS $(nanogram_hardening_cflags "$abi")" \
         -DBUILD_SHARED_LIBS=OFF
 
     echo "==> Building BoringSSL for $abi"

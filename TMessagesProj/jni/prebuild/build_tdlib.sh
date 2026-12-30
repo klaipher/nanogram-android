@@ -68,8 +68,8 @@ for abi in $ABIS; do
         -G Ninja \
         -DCMAKE_MAKE_PROGRAM="$NINJA_BIN" \
         -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_C_FLAGS="$CMAKE_REPRO_C_FLAGS" \
-        -DCMAKE_CXX_FLAGS="$CMAKE_REPRO_CXX_FLAGS" \
+        -DCMAKE_C_FLAGS="$CMAKE_REPRO_C_FLAGS $(nanogram_hardening_cflags "$abi")" \
+        -DCMAKE_CXX_FLAGS="$CMAKE_REPRO_CXX_FLAGS $(nanogram_hardening_cflags "$abi")" \
         -DCMAKE_TOOLCHAIN_FILE="$TOOLCHAIN_FILE" \
         -DANDROID_ABI="$abi" \
         -DANDROID_PLATFORM="android-$API" \
