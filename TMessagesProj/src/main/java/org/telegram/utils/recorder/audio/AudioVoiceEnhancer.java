@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 
 import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 /** Owns one native voice enhancement chain (tgcalls fork voice_enhance/, JNI glue jni/voice_enhance_jni.cc): 48 kHz mono 16-bit PCM in, PCM out. */
 public final class AudioVoiceEnhancer {
@@ -85,6 +86,7 @@ public final class AudioVoiceEnhancer {
         try {
             handle = nCreate(profile, initialClass, useRnnoise, dropLatency);
         } catch (UnsatisfiedLinkError error) {
+            NanogramLog.ignored("voice enhancer: native library", error);
             return null;
         }
         return handle == 0L ? null : new AudioVoiceEnhancer(handle, profile);

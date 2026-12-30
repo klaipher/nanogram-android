@@ -7,6 +7,7 @@ import android.os.Trace;
 import org.telegram.messenger.AnimatedFileDrawableStream;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.NanogramPerfStats;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -25,7 +26,9 @@ public class AnimatedFileNative {
     public static AnimatedFileNative createDecoderFrom(String src, int[] params, int account, long streamFileSize, AnimatedFileDrawableStream readCallback, boolean preview) {
         try {
             nSetSmallTileSkipLoopFilter(org.telegram.messenger.NanogramGifDecodeFlags.nativeMaxSide(org.telegram.messenger.NanogramGifDecodeFlags.isEnabled()));
-        } catch (Throwable ignore) {}
+        } catch (Throwable ignore) {
+            NanogramLog.ignored("animated file: set the loop filter size", ignore);
+        }
         long ptr = createDecoder(src, params, account, streamFileSize, readCallback, preview);
         if (ptr == 0) {
             return null;

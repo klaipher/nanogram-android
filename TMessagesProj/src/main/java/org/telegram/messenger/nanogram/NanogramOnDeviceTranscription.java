@@ -75,6 +75,7 @@ public final class NanogramOnDeviceTranscription {
         try {
             return SpeechRecognizer.isOnDeviceRecognitionAvailable(context);
         } catch (Throwable t) {
+            NanogramLog.ignored("transcription: availability probe", t);
             return false;
         }
     }
@@ -193,11 +194,13 @@ public final class NanogramOnDeviceTranscription {
                         recognizer[0].cancel();
                         recognizer[0].destroy();
                     } catch (Throwable ignore) {
+                        NanogramLog.ignored("transcription: destroy the recognizer", ignore);
                     }
                 }
                 try {
                     pipe[0].close();
                 } catch (IOException ignore) {
+                    NanogramLog.ignored("transcription: close the audio pipe", ignore);
                 }
                 done.run(text, failure);
             });
@@ -381,6 +384,7 @@ public final class NanogramOnDeviceTranscription {
                 try {
                     codec.stop();
                 } catch (Throwable ignore) {
+                    NanogramLog.ignored("transcription: stop the decoder", ignore);
                 }
                 codec.release();
             }

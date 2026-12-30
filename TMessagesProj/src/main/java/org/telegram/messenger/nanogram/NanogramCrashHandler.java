@@ -55,6 +55,7 @@ public final class NanogramCrashHandler implements Thread.UncaughtExceptionHandl
                 try {
                     write(thread, exception);
                 } catch (Throwable ignore) {
+                    NanogramLog.ignored("crash handler: write the report", ignore);
                 }
             }
         }
@@ -123,6 +124,7 @@ public final class NanogramCrashHandler implements Thread.UncaughtExceptionHandl
             final String name = crashFile.getName();
             return Long.parseLong(name.substring("crash_".length(), name.length() - ".txt".length()));
         } catch (Exception e) {
+            // ignored: an unexpected file name is ordered by its write time.
             return crashFile.lastModified();
         }
     }

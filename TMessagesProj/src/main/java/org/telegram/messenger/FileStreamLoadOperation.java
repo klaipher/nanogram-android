@@ -24,6 +24,7 @@ import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.TransferListener;
 
+import org.telegram.messenger.nanogram.NanogramLog;
 import org.telegram.tgnet.TLRPC;
 
 import java.io.EOFException;
@@ -214,6 +215,7 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
                                     }
                                 }
                             } catch (Throwable e) {
+                                NanogramLog.ignored("file stream: wait for the loaded range", e);
                                 if (loadOperation.isFinished() && !currentFile.exists()) {
                                     FileLoader.getInstance(currentAccount).cancelLoadFile(loadOperation.getFileName());
                                     FileLoadOperation newLoadOperation = FileLoader.getInstance(currentAccount).loadStreamFile(this, document, null, parentObject, currentOffset, false, getCurrentPriority());

@@ -31,6 +31,7 @@ public class NanogramSafeRunnerTest {
             try {
                 Thread.sleep(5000);
             } catch (InterruptedException e) {
+                // ignored: counting down records the interrupt the test asserts.
                 interrupted.countDown();
             }
             return true;
@@ -77,6 +78,7 @@ public class NanogramSafeRunnerTest {
                         release.await();
                         done = true;
                     } catch (InterruptedException ignore) {
+                        // ignored: the test only needs the thread to end.
                     }
                 }
                 return true;

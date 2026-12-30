@@ -201,6 +201,7 @@ public final class NanogramSearchOperators {
             try {
                 start.getTimeInMillis();
             } catch (IllegalArgumentException e) {
+                // ignored: not a calendar date (30 February), so there is no date filter.
                 return null;
             }
             field = parts.length == 1 ? Calendar.YEAR : parts.length == 2 ? Calendar.MONTH : Calendar.DAY_OF_MONTH;

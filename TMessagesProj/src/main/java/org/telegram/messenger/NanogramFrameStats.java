@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.view.FrameMetrics;
 import android.view.Window;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 /** Frame time and frame interval of the main window, for the refresh-rate experiment. Passive: asks the system for nothing. Off until the tester opens Performance experiments; overlay windows (full-screen photo viewer) are not measured. */
 public final class NanogramFrameStats {
@@ -28,6 +29,7 @@ public final class NanogramFrameStats {
         try {
             return ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE).getBoolean(KEY, false);
         } catch (Throwable e) {
+            NanogramLog.ignored("frame stats: read the switch", e);
             return false;
         }
     }

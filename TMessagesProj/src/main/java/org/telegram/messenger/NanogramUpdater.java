@@ -18,6 +18,7 @@ import android.text.TextUtils;
 import androidx.core.content.ContextCompat;
 
 import org.json.JSONObject;
+import org.telegram.messenger.nanogram.NanogramLog;
 import org.telegram.ui.Components.AlertsCreator;
 
 import java.io.File;
@@ -384,6 +385,7 @@ public class NanogramUpdater {
                     result = apk;
                 }
             } catch (InterruptedException e) {
+                // ignored: the download was cancelled, so there is no failure to show.
                 failure = null;
             } catch (Exception e) {
                 FileLog.e("Nanogram update download failed", e);
@@ -513,6 +515,7 @@ public class NanogramUpdater {
                     try {
                         installer.abandonSession(sessionId);
                     } catch (Exception ignore) {
+                        NanogramLog.ignored("updater: abandon the install session", ignore);
                     }
                 }
             }
@@ -557,6 +560,7 @@ public class NanogramUpdater {
             try {
                 ApplicationLoader.applicationContext.unregisterReceiver(this);
             } catch (Exception ignore) {
+                NanogramLog.ignored("updater: unregister the install receiver", ignore);
             }
             installing = false;
             if (failure != null) {

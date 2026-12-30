@@ -47,6 +47,7 @@ public class NanogramPhotoCrop {
         try {
             bitmap = BitmapFactory.decodeFile(path, opts);
         } catch (OutOfMemoryError e) {
+            NanogramLog.ignored("photo crop: not enough memory to decode", e);
             bitmap = null;
         }
         return cropAndRecycle(bitmap, cropState, orientation);

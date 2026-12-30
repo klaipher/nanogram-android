@@ -2,6 +2,7 @@ package org.telegram.messenger;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 public class NanogramImageCacheSize {
 
@@ -38,7 +39,9 @@ public class NanogramImageCacheSize {
             ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
             am.getMemoryInfo(info);
             total = info.totalMem;
-        } catch (Throwable ignore) {}
+        } catch (Throwable ignore) {
+            NanogramLog.ignored("image cache: read the total memory", ignore);
+        }
         int performanceClass = SharedConfig.getDevicePerformanceClass();
         return megabytes(memoryClass, performanceClass, am.isLowRamDevice(), total) * 1024 * 1024;
     }

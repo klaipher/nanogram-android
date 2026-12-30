@@ -62,6 +62,7 @@ public class NanogramFileCopy {
         try {
             return SystemClock.elapsedRealtime();
         } catch (Throwable e) {
+            // ignored: JVM unit tests have no SystemClock; nanoTime is monotonic too.
             return System.nanoTime() / 1_000_000;
         }
     }

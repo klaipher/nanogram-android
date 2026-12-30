@@ -3,6 +3,7 @@ package org.telegram.messenger;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 public class NanogramImageFlags {
 
@@ -18,7 +19,9 @@ public class NanogramImageFlags {
             try {
                 SharedPreferences prefs = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
                 on = NanogramExperiments.resolve(prefs.contains(KEY_GPU_PREUPLOAD) ? prefs.getBoolean(KEY_GPU_PREUPLOAD, false) : null, NanogramMediaCapabilities.autoGpuPreupload(NanogramMediaCapabilities.performanceClass(), NanogramMediaCapabilities.isLowRam()));
-            } catch (Throwable ignore) {}
+            } catch (Throwable ignore) {
+                NanogramLog.ignored("image flags: read the pre-upload switch", ignore);
+            }
             gpuPreupload = value = on ? 1 : 0;
         }
         return value == 1;
@@ -28,6 +31,7 @@ public class NanogramImageFlags {
         try {
             return ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE).contains(KEY_GPU_PREUPLOAD);
         } catch (Throwable e) {
+            NanogramLog.ignored("image flags: look up the stored choice", e);
             return false;
         }
     }
@@ -36,7 +40,9 @@ public class NanogramImageFlags {
         gpuPreupload = -1;
         try {
             ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE).edit().remove(KEY_GPU_PREUPLOAD).apply();
-        } catch (Throwable ignore) {}
+        } catch (Throwable ignore) {
+            NanogramLog.ignored("image flags: remove the stored choice", ignore);
+        }
     }
 
     public static void setGpuPreuploadEnabled(boolean on) {
@@ -44,7 +50,9 @@ public class NanogramImageFlags {
         try {
             SharedPreferences.Editor editor = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE).edit();
             editor.putBoolean(KEY_GPU_PREUPLOAD, on).apply();
-        } catch (Throwable ignore) {}
+        } catch (Throwable ignore) {
+            NanogramLog.ignored("image flags: save the pre-upload switch", ignore);
+        }
     }
 
     public static boolean shouldPreupload(boolean flagOn, boolean hasReceivers, boolean recycled, boolean hardware, int byteCount) {

@@ -94,6 +94,7 @@ public final class NanogramDiagnostics {
             final long code = info.getLongVersionCode();
             return info.versionName + " (" + code + ")";
         } catch (Throwable e) {
+            NanogramLog.ignored("diagnostics: version name", e);
             return "unknown";
         }
     }
@@ -103,6 +104,7 @@ public final class NanogramDiagnostics {
             final PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
             return String.valueOf(info.getLongVersionCode());
         } catch (Throwable e) {
+            NanogramLog.ignored("diagnostics: version code", e);
             return "0";
         }
     }
@@ -179,6 +181,7 @@ public final class NanogramDiagnostics {
             }
             return first == null ? "(empty)" : first;
         } catch (Throwable e) {
+            NanogramLog.ignored("diagnostics: read a crash summary", e);
             return "(unreadable)";
         }
     }
@@ -402,10 +405,12 @@ public final class NanogramDiagnostics {
                     out.closeEntry();
                     added++;
                 } catch (Throwable e) {
+                    NanogramLog.ignored("diagnostics: export an exit trace", e);
                     // One unreadable trace must not stop the rest; the entry may be half written, so the zip is still valid because closeEntry runs below.
                     try {
                         out.closeEntry();
                     } catch (Throwable ignore) {
+                        NanogramLog.ignored("diagnostics: close an exit trace entry", ignore);
                     }
                 }
             }
@@ -504,7 +509,7 @@ public final class NanogramDiagnostics {
             }
             out.closeEntry();
         } catch (java.io.FileNotFoundException e) {
-            // Rotated or deleted while exporting.
+            // ignored: the file was rotated or deleted while exporting.
         }
     }
 

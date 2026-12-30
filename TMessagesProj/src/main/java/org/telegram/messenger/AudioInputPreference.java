@@ -10,6 +10,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 
+import org.telegram.messenger.nanogram.NanogramLog;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.ui.Components.PermissionRequest;
 
@@ -288,6 +289,7 @@ public final class AudioInputPreference {
                         }
                     }
                 } catch (Throwable ignore) {
+                    NanogramLog.ignored("audio input: routed device of a recording", ignore);
                 }
             }
         }
@@ -560,6 +562,7 @@ public final class AudioInputPreference {
                 Thread.currentThread().interrupt();
                 return false;
             } catch (Throwable e) {
+                NanogramLog.ignored("audio input: wait for the route", e);
                 return false;
             }
         } while (SystemClock.elapsedRealtime() < end);

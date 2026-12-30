@@ -10,6 +10,8 @@ import org.telegram.messenger.FileLog;
 
 import java.io.File;
 import java.util.Arrays;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Policy for the rolling low-verbosity log that release builds keep without the debug toggle:
@@ -33,7 +35,21 @@ public final class NanogramLog {
     private static int eventCount;
     private static final String PREF_VERBOSE_OFF_AT = "logsVerboseOffAt";
 
+    private static final Set<String> IGNORED = ConcurrentHashMap.newKeySet();
+
     private NanogramLog() {
+    }
+
+    // For a failure the caller survives: the first of each kind per launch, by class name only (messages can hold paths).
+    public static void ignored(String what, Throwable error) {
+        if (!IGNORED.add(what)) {
+            return;
+        }
+        try {
+            FileLog.e(what + ": " + error.getClass().getName());
+        } catch (Throwable unavailable) {
+            System.err.println(what + ": " + error.getClass().getName() + " (no log: " + unavailable.getClass().getName() + ")");
+        }
     }
 
     public static boolean shouldLog() {
@@ -98,6 +114,7 @@ public final class NanogramLog {
             final long offAt = ApplicationLoader.applicationContext.getSharedPreferences("systemConfig", Context.MODE_PRIVATE).getLong(PREF_VERBOSE_OFF_AT, 0);
             return offAt != 0 && System.currentTimeMillis() - offAt < MAX_AGE_MS;
         } catch (Throwable e) {
+            NanogramLog.ignored("log: read when verbose logs were turned off", e);
             return false;
         }
     }

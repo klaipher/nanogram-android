@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 final class RoundVideoCameraController {
 
@@ -2371,6 +2372,7 @@ final class RoundVideoCameraController {
         try {
             return String.valueOf(cameraCharacteristics.getPhysicalCameraIds());
         } catch (RuntimeException e) {
+            NanogramLog.ignored("round video: physical camera ids", e);
             return "unknown";
         }
     }

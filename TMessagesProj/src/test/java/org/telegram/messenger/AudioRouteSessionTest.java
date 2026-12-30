@@ -45,6 +45,7 @@ public class AudioRouteSessionTest {
                         try {
                             Thread.sleep(delay);
                         } catch (InterruptedException ignored) {
+                            // ignored: nothing interrupts the test's delayed callback.
                         }
                         fire.run();
                     }).start();

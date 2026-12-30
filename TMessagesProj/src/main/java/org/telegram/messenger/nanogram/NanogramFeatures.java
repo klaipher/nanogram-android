@@ -162,6 +162,7 @@ public final class NanogramFeatures {
                 return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(key, fallback);
             }
         } catch (Throwable ignore) {
+            NanogramLog.ignored("features: read a switch", ignore);
         }
         return fallback;
     }
@@ -171,6 +172,7 @@ public final class NanogramFeatures {
             final SharedPreferences.Editor editor = ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
             editor.putBoolean(key, value).apply();
         } catch (Throwable ignore) {
+            NanogramLog.ignored("features: save a switch", ignore);
         }
     }
 
@@ -181,6 +183,7 @@ public final class NanogramFeatures {
                 return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(key, fallback);
             }
         } catch (Throwable ignore) {
+            NanogramLog.ignored("features: read a number", ignore);
         }
         return fallback;
     }
@@ -190,6 +193,7 @@ public final class NanogramFeatures {
             final SharedPreferences.Editor editor = ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
             editor.putInt(key, value).apply();
         } catch (Throwable ignore) {
+            NanogramLog.ignored("features: save a number", ignore);
         }
     }
 }

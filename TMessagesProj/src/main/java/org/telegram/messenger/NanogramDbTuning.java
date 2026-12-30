@@ -4,6 +4,7 @@ import android.app.Activity;
 
 import org.telegram.SQLite.SQLiteDatabase;
 import org.telegram.SQLite.SQLiteException;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +20,9 @@ public class NanogramDbTuning {
             boolean on = false;
             try {
                 on = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE).getBoolean(KEY, false);
-            } catch (Throwable ignore) {}
+            } catch (Throwable ignore) {
+                NanogramLog.ignored("db tuning: read the switch", ignore);
+            }
             enabled = value = on ? 1 : 0;
         }
         return value == 1;
@@ -29,7 +32,9 @@ public class NanogramDbTuning {
         enabled = on ? 1 : 0;
         try {
             ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE).edit().putBoolean(KEY, on).apply();
-        } catch (Throwable ignore) {}
+        } catch (Throwable ignore) {
+            NanogramLog.ignored("db tuning: save the switch", ignore);
+        }
     }
 
     public static List<String> pragmas(boolean flagOn, int performanceClass, boolean is64Bit) {

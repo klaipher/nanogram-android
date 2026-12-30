@@ -42,7 +42,7 @@ public class AndroidXOverrideTest {
                 Class.forName(name.substring(0, name.length() - 6).replace('/', '.'), false, loader);
                 loaded++;
             } catch (NoClassDefFoundError | ClassNotFoundException ignored) {
-                // Optional platform or vendor classes that are not on the test classpath.
+                // ignored: optional platform or vendor classes are not on the test classpath.
             } catch (LinkageError e) {
                 failures.add(e.toString());
             }

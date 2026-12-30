@@ -1,6 +1,7 @@
 package org.telegram.messenger;
 
 import android.app.Activity;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 public class NanogramGifDecodeFlags {
 
@@ -14,7 +15,9 @@ public class NanogramGifDecodeFlags {
             boolean on = false;
             try {
                 on = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE).getBoolean(KEY, false);
-            } catch (Throwable ignore) {}
+            } catch (Throwable ignore) {
+                NanogramLog.ignored("gif decode: read the switch", ignore);
+            }
             enabled = value = on ? 1 : 0;
         }
         return value == 1;
@@ -24,7 +27,9 @@ public class NanogramGifDecodeFlags {
         enabled = on ? 1 : 0;
         try {
             ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE).edit().putBoolean(KEY, on).apply();
-        } catch (Throwable ignore) {}
+        } catch (Throwable ignore) {
+            NanogramLog.ignored("gif decode: save the switch", ignore);
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ import android.os.Build;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 /** One place that asks the phone what its media hardware can do; every answer is false/0 when unknown, which keeps today's behaviour. */
 public final class NanogramMediaCapabilities {
@@ -74,6 +75,7 @@ public final class NanogramMediaCapabilities {
             Context context = ApplicationLoader.applicationContext;
             return context == null || ((ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice();
         } catch (Throwable e) {
+            NanogramLog.ignored("media: low memory probe", e);
             return true;
         }
     }
@@ -137,6 +139,7 @@ public final class NanogramMediaCapabilities {
             try {
                 codec.release();
             } catch (Throwable ignore) {
+                NanogramLog.ignored("media: release a probe codec", ignore);
             }
             MediaCodec fallback = MediaCodec.createEncoderByType(mime);
             fallback.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
@@ -191,6 +194,7 @@ public final class NanogramMediaCapabilities {
             }
             return caps.isSizeSupported(width, height);
         } catch (Throwable e) {
+            NanogramLog.ignored("media: codec size and rate probe", e);
             return false;
         }
     }

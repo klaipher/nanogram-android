@@ -41,6 +41,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.nanogram.NanogramFeatures;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -537,6 +538,7 @@ public class Camera2Session {
                 }
             }
         } catch (Exception ignore) {
+            NanogramLog.ignored("camera: still capture latency", ignore);
         }
         return "";
     }

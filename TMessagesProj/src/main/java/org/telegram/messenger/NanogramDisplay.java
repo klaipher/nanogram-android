@@ -3,6 +3,7 @@ package org.telegram.messenger;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.view.View;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 /** Adaptive refresh rate hints (Android 15 ARR). Everything here is a no-op unless the experiment is on. */
 public final class NanogramDisplay {
@@ -26,6 +27,7 @@ public final class NanogramDisplay {
             android.view.Display display = dm.getDisplay(android.view.Display.DEFAULT_DISPLAY);
             return display != null && display.hasArrSupport();
         } catch (Throwable e) {
+            NanogramLog.ignored("display: variable refresh rate probe", e);
             return false;
         }
     }

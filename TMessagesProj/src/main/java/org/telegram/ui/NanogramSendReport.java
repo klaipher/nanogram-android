@@ -71,6 +71,7 @@ public final class NanogramSendReport {
             try {
                 progress.dismiss();
             } catch (Exception ignore) {
+                NanogramLog.ignored("send report: dismiss the progress", ignore);
             }
             if (zip == null || fragment.getParentActivity() == null) {
                 if (error != null && fragment.getParentActivity() != null) {

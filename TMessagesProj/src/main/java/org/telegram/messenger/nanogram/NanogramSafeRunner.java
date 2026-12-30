@@ -48,6 +48,7 @@ public final class NanogramSafeRunner {
             final Boolean result = future.get(timeoutMs, TimeUnit.MILLISECONDS);
             return result != null && result;
         } catch (TimeoutException e) {
+            // ignored: a timeout is an expected outcome: the task is cancelled and false returned.
             future.cancel(true);
         } catch (InterruptedException e) {
             if (future != null) {
@@ -55,6 +56,7 @@ public final class NanogramSafeRunner {
             }
             Thread.currentThread().interrupt();
         } catch (Exception ignore) {
+            NanogramLog.ignored("safe runner: the task failed", ignore);
         }
         return false;
     }

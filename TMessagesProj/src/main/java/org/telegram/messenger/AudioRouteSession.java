@@ -3,6 +3,7 @@ package org.telegram.messenger;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.Looper;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 /**
  * One recorder's hold on the Bluetooth communication device. The recorder acquires it on its own worker thread
@@ -215,6 +216,7 @@ public final class AudioRouteSession {
                         }
                     }
                 } catch (SecurityException ignored) {
+                    NanogramLog.ignored("audio route: no permission for the communication device", ignored);
                 } catch (Throwable e) {
                     FileLog.e(e);
                 }
@@ -227,6 +229,7 @@ public final class AudioRouteSession {
                     final AudioDeviceInfo device = am.getCommunicationDevice();
                     return device == null ? NO_ROUTE : device.getType();
                 } catch (Throwable e) {
+                    NanogramLog.ignored("audio route: read the communication device", e);
                     return NO_ROUTE;
                 }
             }
@@ -256,6 +259,7 @@ public final class AudioRouteSession {
                 try {
                     am.removeOnCommunicationDeviceChangedListener((AudioManager.OnCommunicationDeviceChangedListener) handle);
                 } catch (Throwable ignored) {
+                    NanogramLog.ignored("audio route: remove the device listener", ignored);
                 }
             }
         };

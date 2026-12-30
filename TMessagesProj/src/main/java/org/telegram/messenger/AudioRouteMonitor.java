@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 
 import java.util.function.Consumer;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 /**
  * Checks, after an AudioRecord started, that the capture really routes to the chosen input (setPreferredDevice only
@@ -103,6 +104,7 @@ public final class AudioRouteMonitor implements AudioRecord.OnRoutingChangedList
             final AudioDeviceInfo routed = record.getRoutedDevice();
             return routed == null ? AudioRouteSession.NO_ROUTE : routed.getType();
         } catch (Throwable e) {
+            NanogramLog.ignored("audio route: routed device type", e);
             return AudioRouteSession.NO_ROUTE;
         }
     }
@@ -112,6 +114,7 @@ public final class AudioRouteMonitor implements AudioRecord.OnRoutingChangedList
             final AudioDeviceInfo routed = record.getRoutedDevice();
             return routed == null ? new int[0] : routed.getSampleRates();
         } catch (Throwable e) {
+            NanogramLog.ignored("audio route: routed sample rates", e);
             return new int[0];
         }
     }
@@ -144,6 +147,7 @@ public final class AudioRouteMonitor implements AudioRecord.OnRoutingChangedList
         try {
             record.removeOnRoutingChangedListener(this);
         } catch (Throwable ignored) {
+            NanogramLog.ignored("audio route: remove the routing listener", ignored);
         }
         final String line = "route summary " + AudioRouteInfo.format(recorder, requestedChoice(), String.valueOf(session.outcome()) + overrideSuffix(), lastRoutedType, lastRates, captureRate, session.acquireMs());
         FileLog.i("AudioRoute " + line);

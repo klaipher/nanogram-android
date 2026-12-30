@@ -28,6 +28,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 /**
  * CPU, wakelock, network and energy numbers of Nanogram's own uid (SystemHealthManager) and, on Android 15 with
@@ -98,6 +99,7 @@ public final class NanogramHealth {
         try {
             return future.get(5, TimeUnit.SECONDS);
         } catch (Throwable e) {
+            NanogramLog.ignored("health: wait for the reading", e);
             return latest;
         }
     }

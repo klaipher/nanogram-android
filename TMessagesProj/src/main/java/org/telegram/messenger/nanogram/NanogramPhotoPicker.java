@@ -50,6 +50,7 @@ public final class NanogramPhotoPicker {
         try {
             return isVideoType(context.getContentResolver().getType(uri));
         } catch (Throwable e) {
+            NanogramLog.ignored("photo picker: read the media type", e);
             return false;
         }
     }

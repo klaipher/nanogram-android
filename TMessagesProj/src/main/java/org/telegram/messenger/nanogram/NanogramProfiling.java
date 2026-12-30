@@ -188,6 +188,7 @@ public final class NanogramProfiling {
         try {
             return Class.forName("android.os.ProfilingTrigger").getField(field).getInt(null);
         } catch (Throwable e) {
+            // ignored: this Android version does not have that trigger.
             return null;
         }
     }

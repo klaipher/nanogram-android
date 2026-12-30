@@ -34,6 +34,7 @@ public final class NanogramSystemFlags {
                 value = prefs.getBoolean(key, false);
             }
         } catch (Throwable ignore) {
+            NanogramLog.ignored("system flags: read a switch", ignore);
         }
         cache.put(key, value);
         return value;
@@ -44,6 +45,7 @@ public final class NanogramSystemFlags {
         try {
             ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(key, value).apply();
         } catch (Throwable ignore) {
+            NanogramLog.ignored("system flags: save a switch", ignore);
         }
     }
 }

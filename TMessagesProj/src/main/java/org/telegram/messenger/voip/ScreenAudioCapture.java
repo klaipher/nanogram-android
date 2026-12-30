@@ -12,6 +12,7 @@ import android.os.Build;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 /**
  * Nanogram: the device audio of a group screen share (the sound apps play), captured with AudioPlaybackCapture on the
@@ -60,6 +61,7 @@ public final class ScreenAudioCapture {
             try {
                 r.stop();
             } catch (Throwable ignore) {
+                NanogramLog.ignored("screen audio: stop the record", ignore);
             }
             r.release();
         }
@@ -117,6 +119,7 @@ public final class ScreenAudioCapture {
                 }
             }
         } catch (InterruptedException ignore) {
+            // ignored: stop() interrupts this thread to end it.
         } catch (Throwable e) {
             FileLog.e(e);
         }

@@ -185,6 +185,7 @@ public final class NanogramLinkHygiene {
         try {
             return URLDecoder.decode(name.replace("+", "%2B"), "UTF-8");
         } catch (Throwable e) {
+            // ignored: a malformed escape keeps the parameter name as written.
             return name;
         }
     }

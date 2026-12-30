@@ -24,6 +24,7 @@ import org.telegram.messenger.AudioInputPreference;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.nanogram.NanogramFeatures;
+import org.telegram.messenger.nanogram.NanogramLog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Stories.recorder.FlashViews;
 
@@ -62,6 +63,7 @@ public final class RecorderMicSwitcher {
         try {
             return AudioInputPreference.switchAvailable();
         } catch (Throwable e) {
+            NanogramLog.ignored("mic switcher: availability", e);
             return false;
         }
     }
@@ -146,6 +148,7 @@ public final class RecorderMicSwitcher {
                 BulletinFactory.of(bulletinContainer, resourcesProvider).createSimpleBulletin(icon, text).show();
             }
         } catch (Throwable ignore) {
+            NanogramLog.ignored("mic switcher: show the bulletin", ignore);
         }
     }
 

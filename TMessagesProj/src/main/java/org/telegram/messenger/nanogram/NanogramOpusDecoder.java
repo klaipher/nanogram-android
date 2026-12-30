@@ -49,6 +49,7 @@ public final class NanogramOpusDecoder
                 nativeRelease(0);
                 value = true;
             } catch (Throwable t) {
+                NanogramLog.ignored("opus decoder: native library", t);
                 value = false;
             }
             available = value;

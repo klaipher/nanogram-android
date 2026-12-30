@@ -45,6 +45,7 @@ public final class NanogramExitInfo {
         try {
             return Api30.load(context, max);
         } catch (Throwable e) {
+            NanogramLog.ignored("exit info: read the history", e);
             return new ArrayList<>();
         }
     }

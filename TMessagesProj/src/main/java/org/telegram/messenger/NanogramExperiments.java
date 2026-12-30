@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.os.Build;
 
 import java.util.concurrent.ConcurrentHashMap;
+import org.telegram.messenger.nanogram.NanogramLog;
 
 /** Device-dependent or behaviour-changing experiments. A flag with a solid device signal is automatic until a tester sets it either way; the rest are off until switched on in Debug settings. */
 public final class NanogramExperiments {
@@ -51,6 +52,7 @@ public final class NanogramExperiments {
         try {
             return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains(key);
         } catch (Throwable e) {
+            NanogramLog.ignored("experiments: look up a stored choice", e);
             return false;
         }
     }

@@ -10,6 +10,7 @@ package org.telegram.messenger;
 
 import android.os.SystemClock;
 
+import org.telegram.messenger.nanogram.NanogramLog;
 import org.telegram.messenger.utils.ImmutableByteArrayOutputStream;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.NativeByteBuffer;
@@ -658,6 +659,7 @@ public class FileLoadOperation {
                             try {
                                 dataChannel.force(false);
                             } catch (ClosedChannelException closed) {
+                                // ignored: a closed channel means the data is not on disk yet, which durable records.
                                 durable = false;
                             }
                         }
@@ -1659,6 +1661,7 @@ public class FileLoadOperation {
                         try (RandomAccessFile synced = new RandomAccessFile(cacheFileTempLocal, "rw")) {
                             synced.getFD().sync();
                         } catch (Exception ignore) {
+                            NanogramLog.ignored("file load: sync the finished file", ignore);
                         }
                     }
                     if (ungzip) {

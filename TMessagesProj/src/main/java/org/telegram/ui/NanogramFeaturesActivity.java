@@ -18,6 +18,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.camera.NanogramCameraExtensions;
 import org.telegram.messenger.nanogram.NanogramFeatures;
+import org.telegram.messenger.nanogram.NanogramLog;
 import org.telegram.messenger.nanogram.NanogramOnDevice;
 import org.telegram.messenger.nanogram.NanogramOnDeviceTranscription;
 import org.telegram.messenger.nanogram.NanogramOnDeviceTranslation;
@@ -86,10 +87,12 @@ public class NanogramFeaturesActivity extends UniversalFragment {
             try {
                 wide = probeWideAngle();
             } catch (Throwable ignore) {
+                NanogramLog.ignored("features screen: wide angle probe", ignore);
             }
             try {
                 modes = probeEnhancedPhotoModes();
             } catch (Throwable ignore) {
+                NanogramLog.ignored("features screen: photo mode probe", ignore);
             }
             wideAngleSupported = wide;
             enhancedPhotoModes = modes;

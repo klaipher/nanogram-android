@@ -5,6 +5,7 @@ import org.telegram.messenger.AudioRouteMonitor;
 import org.telegram.messenger.AudioRouteSession;
 import org.telegram.messenger.AudioRouteReport;
 import org.telegram.messenger.nanogram.NanogramFeatures;
+import org.telegram.messenger.nanogram.NanogramLog;
 import android.media.AudioDeviceInfo;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
@@ -249,6 +250,7 @@ final class AudioCapture {
                 try {
                     record.removeOnRoutingChangedListener(routeListener);
                 } catch (Throwable ignored) {
+                    NanogramLog.ignored("audio capture: remove the routing listener", ignored);
                 }
                 routeListener = null;
             }
@@ -500,6 +502,7 @@ final class AudioCapture {
                 rates = routed.getSampleRates();
             }
         } catch (Throwable ignored) {
+            NanogramLog.ignored("audio capture: read the routed device", ignored);
         }
         final int routedType = type;
         final int[] routedRates = rates;

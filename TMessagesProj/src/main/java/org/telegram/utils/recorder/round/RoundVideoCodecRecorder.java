@@ -6,6 +6,7 @@ import org.telegram.messenger.AudioRouteSession;
 import org.telegram.messenger.AudioRouteReport;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.nanogram.NanogramFeatures;
+import org.telegram.messenger.nanogram.NanogramLog;
 import org.telegram.utils.recorder.audio.AudioVoiceEnhancer;
 import org.telegram.messenger.video.RoundAudioTimeline;
 import android.media.AudioDeviceInfo;
@@ -411,6 +412,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
             try {
                 record.stop();
             } catch (IllegalStateException ignored) {
+                // ignored: stop() of a record that did not start; it is released next.
             }
             AudioInputPreference.unregister(record);
             record.release();
@@ -632,6 +634,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
             try {
                 if (old.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) old.stop();
             } catch (IllegalStateException ignored) {
+                // ignored: stop() of a record that did not start; it is released next.
             }
             AudioInputPreference.unregister(old);
             old.release();
@@ -676,6 +679,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
             try {
                 next.stop();
             } catch (IllegalStateException ignored) {
+                // ignored: stop() of a record that did not start; it is released next.
             }
         }
         long lastReadNs = lastAudioReadNs;
@@ -731,6 +735,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
             AudioDeviceInfo routed = audioRecord.getRoutedDevice();
             return routed == null ? -1 : routed.getType();
         } catch (Throwable ignored) {
+            NanogramLog.ignored("round video: routed device type", ignored);
             return -1;
         }
     }
