@@ -187,8 +187,11 @@ public final class NanogramProfiling {
     static Integer triggerType(String field) {
         try {
             return Class.forName("android.os.ProfilingTrigger").getField(field).getInt(null);
-        } catch (Throwable e) {
+        } catch (ClassNotFoundException | NoSuchFieldException e) {
             // ignored: this Android version does not have that trigger.
+            return null;
+        } catch (Throwable e) {
+            NanogramLog.ignored("profiling: read a trigger type", e);
             return null;
         }
     }

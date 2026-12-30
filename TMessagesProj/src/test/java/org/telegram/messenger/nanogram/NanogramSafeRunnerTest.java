@@ -78,7 +78,7 @@ public class NanogramSafeRunnerTest {
                         release.await();
                         done = true;
                     } catch (InterruptedException ignore) {
-                        // ignored: the test only needs the thread to end.
+                        // ignored: the worker under test keeps waiting through its cancellation.
                     }
                 }
                 return true;

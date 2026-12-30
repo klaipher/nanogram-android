@@ -215,7 +215,7 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
                                     }
                                 }
                             } catch (Throwable e) {
-                                NanogramLog.ignored("file stream: wait for the loaded range", e);
+                                NanogramLog.ignored("file stream: open the moved file", e);
                                 if (loadOperation.isFinished() && !currentFile.exists()) {
                                     FileLoader.getInstance(currentAccount).cancelLoadFile(loadOperation.getFileName());
                                     FileLoadOperation newLoadOperation = FileLoader.getInstance(currentAccount).loadStreamFile(this, document, null, parentObject, currentOffset, false, getCurrentPriority());

@@ -5,7 +5,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_CXX_FLAGS "-DANDROID -g")
-set(CMAKE_C_FLAGS "-w -std=c11 -DANDROID -D_LARGEFILE_SOURCE=1 -g -Wno-error=implicit-function-declaration")
+set(CMAKE_C_FLAGS "-std=c11 -DANDROID -D_LARGEFILE_SOURCE=1 -g")
+# Nanogram: upstream's two switches for C, moved here from the flags above so that the main library can leave them out
+# for our files.
+# ignored: upstream and vendored C only; the C files with lines of ours print their warnings (end of this file).
+set(NANOGRAM_UPSTREAM_C_OPTIONS -w -Wno-error=implicit-function-declaration)
+add_compile_options("$<$<COMPILE_LANGUAGE:C>:${NANOGRAM_UPSTREAM_C_OPTIONS}>")
 set(CMAKE_ASM_FLAGS "${CFLAGS} -x assembler-with-cpp")
 # Nanogram: release uses ThinLTO for all C and C++ code (parallel, cached between builds, close to full LTO in
 # speed and size); debug skips LTO so native rebuilds and links stay fast.
@@ -267,6 +272,8 @@ add_library(${NATIVE_LIB} SHARED
         tde2e/bridge.cpp
         tests.cpp
 )
+# Only NANOGRAM_UPSTREAM_C_OPTIONS so far; the C sources that keep them get them one by one at the end.
+set_target_properties(${NATIVE_LIB} PROPERTIES COMPILE_OPTIONS "")
 
 # HTML widgets are libtwidget.so, apart from the client library: the isolated engine process loads only it
 # (WidgetEngineService), the client never does. What the client needs of the same code (the gesture policy, the CPU
@@ -355,6 +362,11 @@ target_link_options(${NATIVE_LIB} PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_
 # wins; source-level options come after those, which makes -O2 effective for the main library.
 get_target_property(NATIVE_LIB_SOURCES ${NATIVE_LIB} SOURCES)
 set_property(SOURCE ${NATIVE_LIB_SOURCES} APPEND PROPERTY COMPILE_OPTIONS -O2)
+set(NATIVE_LIB_UPSTREAM_C ${NATIVE_LIB_SOURCES})
+list(FILTER NATIVE_LIB_UPSTREAM_C INCLUDE REGEX "\\.c$")
+list(REMOVE_ITEM NATIVE_LIB_UPSTREAM_C audio.c tinyasr_jni.c)
+# Every C source without a line of ours.
+set_property(SOURCE ${NATIVE_LIB_UPSTREAM_C} APPEND PROPERTY COMPILE_OPTIONS ${NANOGRAM_UPSTREAM_C_OPTIONS})
 target_link_libraries(${NATIVE_LIB}
         -Wl,--whole-archive rnnoise openh264 voipandroid -Wl,--no-whole-archive
         webrtc_absl

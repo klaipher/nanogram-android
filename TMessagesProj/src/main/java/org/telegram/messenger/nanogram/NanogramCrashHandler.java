@@ -49,18 +49,22 @@ public final class NanogramCrashHandler implements Thread.UncaughtExceptionHandl
 
     @Override
     public void uncaughtException(Thread thread, Throwable exception) {
-        synchronized (this) {
-            if (!recording) {
-                recording = true;
-                try {
-                    write(thread, exception);
-                } catch (Throwable ignore) {
-                    NanogramLog.ignored("crash handler: write the report", ignore);
+        try {
+            synchronized (this) {
+                if (!recording) {
+                    recording = true;
+                    try {
+                        write(thread, exception);
+                    } catch (Throwable ignore) {
+                        NanogramLog.ignored("crash handler: write the report", ignore);
+                    }
                 }
             }
-        }
-        if (previous != null) {
-            previous.uncaughtException(thread, exception);
+        } finally {
+            // Also when logging itself fails (out of memory): the previous handler ends the process.
+            if (previous != null) {
+                previous.uncaughtException(thread, exception);
+            }
         }
     }
 

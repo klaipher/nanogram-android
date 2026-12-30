@@ -9426,8 +9426,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 photoCropView.cropView.applyToCropState(scaleCrop);
             }
             if (scaleCrop != null) {
-                bitmapWidth *= scaleCrop.cropPw;
-                bitmapHeight *= scaleCrop.cropPh;
+                bitmapWidth = (int) (bitmapWidth * scaleCrop.cropPw);
+                bitmapHeight = (int) (bitmapHeight * scaleCrop.cropPh);
             }
             float oldScale = Math.min(getContainerViewWidth(EDIT_MODE_CROP) / (float) bitmapWidth, getContainerViewHeight(EDIT_MODE_CROP) / (float) bitmapHeight);
             float newScale = oldScale;

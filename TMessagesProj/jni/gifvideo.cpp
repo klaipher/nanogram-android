@@ -158,7 +158,7 @@ static enum AVPixelFormat get_format(AVCodecContext *ctx,
     return pix_fmts[0];
 }
 
-static // Max side (px) up to which H.264 deblocking is skipped; 0 = off. Value comes from NanogramGifDecodeFlags (Java).
+// Max side (px) up to which H.264 deblocking is skipped; 0 = off. Value comes from NanogramGifDecodeFlags (Java).
 static std::atomic<int> g_skipLoopFilterMaxSide{0};
 
 int open_codec_context(int *stream_idx, AVCodecContext **dec_ctx, AVFormatContext *fmt_ctx, enum AVMediaType type) {

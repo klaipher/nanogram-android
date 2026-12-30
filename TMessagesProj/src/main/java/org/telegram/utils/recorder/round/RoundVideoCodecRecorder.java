@@ -412,7 +412,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
             try {
                 record.stop();
             } catch (IllegalStateException ignored) {
-                // ignored: stop() of a record that did not start; it is released next.
+                NanogramLog.ignored("round video: stop the record", ignored);
             }
             AudioInputPreference.unregister(record);
             record.release();
@@ -634,7 +634,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
             try {
                 if (old.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) old.stop();
             } catch (IllegalStateException ignored) {
-                // ignored: stop() of a record that did not start; it is released next.
+                NanogramLog.ignored("round video: stop the record", ignored);
             }
             AudioInputPreference.unregister(old);
             old.release();
@@ -679,7 +679,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
             try {
                 next.stop();
             } catch (IllegalStateException ignored) {
-                // ignored: stop() of a record that did not start; it is released next.
+                NanogramLog.ignored("round video: stop the record", ignored);
             }
         }
         long lastReadNs = lastAudioReadNs;

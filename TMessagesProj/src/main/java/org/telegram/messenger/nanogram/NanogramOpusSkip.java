@@ -83,15 +83,20 @@ public final class NanogramOpusSkip {
         if (skipSamples <= 0) {
             return new Trim(0, 0, false);
         }
-        int skipBytes = skipSamples * bytesPerFrame;
+        long skipBytes = (long) skipSamples * bytesPerFrame;
         if (pcmBytes <= skipBytes) {
             return new Trim(skipSamples - pcmBytes / bytesPerFrame, pcmBytes, true);
         }
-        return new Trim(0, skipBytes, false);
+        return new Trim(0, (int) skipBytes, false);
     }
 
+    /** The value comes from the file: a negative one skips nothing, one past the int range skips everything. */
     static int nanosToSamples(long nanos) {
-        return (int) (nanos * SAMPLE_RATE / 1_000_000_000L);
+        if (nanos <= 0) {
+            return 0;
+        }
+        final long samples = nanos / 1_000_000_000L * SAMPLE_RATE + nanos % 1_000_000_000L * SAMPLE_RATE / 1_000_000_000L;
+        return (int) Math.min(Integer.MAX_VALUE, samples);
     }
 
     private static long readNativeLong(byte[] bytes) {

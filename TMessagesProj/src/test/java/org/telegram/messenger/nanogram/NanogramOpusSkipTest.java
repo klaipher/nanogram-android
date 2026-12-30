@@ -77,6 +77,9 @@ public class NanogramOpusSkipTest {
         assertEquals(312, NanogramOpusSkip.nanosToSamples(6_500_000L));
         assertEquals(3840, NanogramOpusSkip.nanosToSamples(80_000_000L));
         assertEquals(0, NanogramOpusSkip.nanosToSamples(0));
+        assertEquals(48_000, NanogramOpusSkip.nanosToSamples(1_000_000_000L));
+        assertEquals(0, NanogramOpusSkip.nanosToSamples(-6_500_000L));
+        assertEquals(Integer.MAX_VALUE, NanogramOpusSkip.nanosToSamples(Long.MAX_VALUE));
     }
 
     @Test
@@ -133,6 +136,14 @@ public class NanogramOpusSkipTest {
         }
         assertEquals(0, skip);
         assertEquals(2 * 960, played); // 4 packets (80 ms) dropped, 2 played
+    }
+
+    @Test
+    public void aSkipPastTheIntRangeOfBytesDropsThePacketWhole() {
+        NanogramOpusSkip.Trim trim = NanogramOpusSkip.trim(Integer.MAX_VALUE, 960 * 4, 4);
+        assertTrue(trim.skipBuffer);
+        assertEquals(960 * 4, trim.dropBytes);
+        assertEquals(Integer.MAX_VALUE - 960, trim.remainingSkipSamples);
     }
 
     @Test
