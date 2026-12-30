@@ -4,23 +4,26 @@
 #include "BroadcastSpscQueue.h"
 
 #include "api/audio/audio_frame.h"
-#include "audio/utility/audio_frame_operations.h"
-#include "api/array_view.h"
 #include "api/audio/audio_view.h"
+#include "audio/utility/audio_frame_operations.h"
 #include "common_audio/resampler/include/push_resampler.h"
 #include "modules/audio_mixer/frame_combiner.h"
 #include "rtc_base/logging.h"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
+#include <span>
 
 namespace broadcast_audio {
 
 namespace {
 
 constexpr size_t kCommandCapacity = 256;
+// The last command slot is kept for a reset, so no other command can make a reset fail to queue.
+constexpr size_t kResetSlots = 1;
 // Every segment in flight can come back at once (a reset), with room to spare.
 constexpr size_t kRetiredCapacity = 128;
 constexpr size_t kPlayCapacity = 16;
@@ -38,11 +41,11 @@ constexpr int64_t kResyncToleranceSamples = Core::kResyncToleranceUs * kSamplesP
 struct Segment {
     int64_t timestampMs = 0;
     size_t channelCount = 0;
-    uint32_t ssrcs[Core::kMaxChannelsPerSegment] = {};
+    std::array<uint32_t, Core::kMaxChannelsPerSegment> ssrcs{};
     // Stamped from the control thread's volumes when enqueued, rewritten by later volume changes.
-    float gains[Core::kMaxChannelsPerSegment] = {};
-    size_t starts[Core::kMaxChannelsPerSegment] = {};
-    std::vector<int16_t> samples[Core::kMaxChannelsPerSegment];
+    std::array<float, Core::kMaxChannelsPerSegment> gains{};
+    std::array<size_t, Core::kMaxChannelsPerSegment> starts{};
+    std::array<std::vector<int16_t>, Core::kMaxChannelsPerSegment> samples;
 };
 
 int64_t floorDiv(int64_t value, int64_t divisor) {
@@ -86,7 +89,7 @@ struct Play {
 struct BlockSsrc {
     uint32_t ssrc = 0;
     float gain = 1.0f;
-    int16_t samples[Core::kBlockSamples] = {};
+    std::array<int16_t, Core::kBlockSamples> samples{};
 };
 
 } // namespace
@@ -123,10 +126,12 @@ public:
     std::atomic<uint32_t> _captionGeneration{0};
 
     bool render(int16_t *samples, size_t frames, size_t channels, uint32_t sampleRate) {
+        // Read before the drain: an activation seen here comes with every command queued before it (a reset).
+        const bool active = _active.load(std::memory_order_acquire);
         // Taken even while inactive, so the control thread's commands (the app sets volumes on every participant
         // update) never fill the queue while the call's own playout is heard.
         drainCommands();
-        if (!_active.load(std::memory_order_acquire)) {
+        if (!active) {
             return false;
         }
         if (channels == 0 || channels > kMaxDeviceChannels || sampleRate == 0 || sampleRate % 100 != 0 || frames != sampleRate / 100) {
@@ -168,7 +173,7 @@ private:
                 break;
             case Command::Type::play:
                 if (_playCount == kPlayCapacity) {
-                    std::memmove(&_plays[0], &_plays[1], sizeof(Play) * (kPlayCapacity - 1));
+                    std::copy(_plays.begin() + 1, _plays.end(), _plays.begin());
                     _playCount--;
                 }
                 _plays[_playCount++] = Play{command.timestampMs, command.startUs, command.offsetMs, hostSamples(command.startUs)};
@@ -263,7 +268,7 @@ private:
         BlockSsrc &entry = _blockSsrcs[_blockSsrcCount++];
         entry.ssrc = ssrc;
         entry.gain = gain;
-        std::memset(entry.samples, 0, sizeof(entry.samples));
+        entry.samples.fill(0);
         return &entry;
     }
 
@@ -287,7 +292,10 @@ private:
             if (!entry) {
                 continue;
             }
-            std::memcpy(entry->samples + (from - blockStart) + (begin - source), data.data() + (begin - entryStart), (size_t)(end - begin) * sizeof(int16_t));
+            // Both runs are spans, so the hardened library checks each end of the copy.
+            const auto count = (size_t)(end - begin);
+            const auto run = std::span<const int16_t>(data).subspan((size_t)(begin - entryStart), count);
+            std::ranges::copy(run, std::span<int16_t>(entry->samples).subspan((size_t)((from - blockStart) + (begin - source)), count).begin());
         }
     }
 
@@ -296,7 +304,7 @@ private:
     // play it belongs to, at offset + (position - start), so a block straddles plays and segments played back to
     // back are heard without a gap.
     void renderMono(int64_t now) {
-        std::memset(_mono, 0, sizeof(_mono));
+        _mono.fill(0);
         const int64_t hostNow = hostSamples(now);
         if (!_hasCursor || std::llabs(_cursor - hostNow) > kResyncToleranceSamples) {
             _cursor = hostNow;
@@ -326,7 +334,7 @@ private:
         for (size_t i = 0; i < _blockSsrcCount; i++) {
             BlockSsrc const &entry = _blockSsrcs[i];
             // Levels on the block as decoded, before gain; a full queue drops the record.
-            const auto value = _levels.update(entry.ssrc, entry.samples);
+            const auto value = _levels.update(entry.ssrc, entry.samples.data());
             Level record;
             record.ssrc = entry.ssrc;
             record.level = value.first;
@@ -336,23 +344,23 @@ private:
                 Core::CaptionAudioBlock block;
                 block.generation = captionGeneration;
                 block.ssrc = entry.ssrc;
-                std::memcpy(block.samples, entry.samples, sizeof(block.samples));
+                std::memcpy(block.samples, entry.samples.data(), sizeof(block.samples));
                 _captionAudio.push(block);
             }
 
             webrtc::AudioFrame &frame = _frames[i];
-            frame.UpdateFrame(0, entry.samples, Core::kBlockSamples, (int)Core::kSampleRate, webrtc::AudioFrame::SpeechType::kNormalSpeech, webrtc::AudioFrame::VADActivity::kVadActive);
+            frame.UpdateFrame(0, entry.samples.data(), Core::kBlockSamples, (int)Core::kSampleRate, webrtc::AudioFrame::SpeechType::kNormalSpeech, webrtc::AudioFrame::VADActivity::kVadActive);
             if (entry.gain < 0.99f || entry.gain > 1.01f) {
                 webrtc::AudioFrameOperations::ScaleWithSat(entry.gain, &frame);
             }
             _mixList.push_back(&frame);
         }
-        _combiner.Combine(webrtc::ArrayView<webrtc::AudioFrame *const>(_mixList.data(), _mixList.size()), 1, (int)Core::kSampleRate, _mixList.size(), &_mixed);
-        std::memcpy(_mono, _mixed.data(), sizeof(_mono));
+        _combiner.Combine(std::span<webrtc::AudioFrame *const>(_mixList.data(), _mixList.size()), 1, (int)Core::kSampleRate, _mixList.size(), &_mixed);
+        std::memcpy(_mono.data(), _mixed.data(), sizeof(_mono));
     }
 
     void writeOutput(int16_t *samples, size_t frames, size_t channels, uint32_t sampleRate) {
-        int16_t *interleaved = sampleRate == Core::kSampleRate ? samples : _interleaved;
+        int16_t *interleaved = sampleRate == Core::kSampleRate ? samples : _interleaved.data();
         for (size_t i = 0; i < Core::kBlockSamples; i++) {
             for (size_t channel = 0; channel < channels; channel++) {
                 interleaved[i * channels + channel] = _mono[i];
@@ -361,38 +369,38 @@ private:
         if (sampleRate == Core::kSampleRate) {
             return;
         }
-        // the resampler takes 10 ms blocks on both sides and (re)initializes itself for their sizes
-        if ((size_t)sampleRate != frames * 100 || channels == 0) {
+        // The resampler takes exactly 10 ms on each side.
+        if (frames * 100 != sampleRate) {
             std::memset(samples, 0, frames * channels * sizeof(int16_t));
             return;
         }
-        _resampler.Resample(webrtc::InterleavedView<const int16_t>(_interleaved, Core::kBlockSamples, channels), webrtc::InterleavedView<int16_t>(samples, frames, channels));
+        _resampler.Resample(webrtc::InterleavedView<const int16_t>(_interleaved.data(), Core::kBlockSamples, channels), webrtc::InterleavedView<int16_t>(samples, frames, channels));
     }
 
     Clock const &_clock;
 
-    Segment *_segments[Core::kSegmentCapacity] = {};
+    std::array<Segment *, Core::kSegmentCapacity> _segments{};
     size_t _segmentCount = 0;
-    Play _plays[kPlayCapacity];
+    std::array<Play, kPlayCapacity> _plays{};
     size_t _playCount = 0;
     bool _hasCursor = false;
     int64_t _cursor = 0;
 
-    Segment *_pendingRetire[kRetiredCapacity] = {};
+    std::array<Segment *, kRetiredCapacity> _pendingRetire{};
     size_t _pendingRetireCount = 0;
     size_t _pendingRetireDone = 0;
 
-    BlockSsrc _blockSsrcs[kMaxBlockSsrcs];
+    std::array<BlockSsrc, kMaxBlockSsrcs> _blockSsrcs{};
     size_t _blockSsrcCount = 0;
 
     Levels _levels;
-    webrtc::AudioFrame _frames[kMaxBlockSsrcs];
+    std::array<webrtc::AudioFrame, kMaxBlockSsrcs> _frames;
     webrtc::AudioFrame _mixed;
     std::vector<webrtc::AudioFrame *> _mixList;
     webrtc::FrameCombiner _combiner;
     webrtc::PushResampler<int16_t> _resampler;
-    int16_t _mono[Core::kBlockSamples] = {};
-    int16_t _interleaved[Core::kBlockSamples * kMaxDeviceChannels] = {};
+    std::array<int16_t, Core::kBlockSamples> _mono{};
+    std::array<int16_t, Core::kBlockSamples * kMaxDeviceChannels> _interleaved{};
 };
 
 Core::Core(Clock clock) :
@@ -437,7 +445,7 @@ bool Core::enqueueSegment(int64_t timestampMs, const ChannelSamples *channels, s
     Command command;
     command.type = Command::Type::segment;
     command.segment = segment;
-    if (!_device->_commands.push(command)) {
+    if (!_device->_commands.push(command, kResetSlots)) {
         delete segment;
         return false;
     }
@@ -452,7 +460,7 @@ bool Core::play(int64_t timestampMs, int64_t startUs, int32_t offsetMs) {
     command.timestampMs = timestampMs;
     command.startUs = startUs;
     command.offsetMs = offsetMs;
-    return _device->_commands.push(command);
+    return _device->_commands.push(command, kResetSlots);
 }
 
 void Core::setActive(bool active) {
@@ -469,32 +477,34 @@ float Core::volume(uint32_t ssrc) const {
 }
 
 // The control thread keeps every ssrc's volume (the engine's map was unbounded too) and stamps it into each segment;
-// a change also rewrites the segments already queued. The app sets every participant's volume on every update, so an
-// unchanged one queues nothing.
+// a change also rewrites the segments already queued, and with none queued it queues nothing, so a new core's first
+// plays find room. The app sets every participant's volume on every update, so an unchanged one queues nothing.
 void Core::setVolume(uint32_t ssrc, float gain) {
     collect();
     if (volume(ssrc) == gain) {
+        return;
+    }
+    _volumes[ssrc] = gain;
+    if (_segmentsInFlight == 0) {
         return;
     }
     Command command;
     command.type = Command::Type::volume;
     command.ssrc = ssrc;
     command.gain = gain;
-    if (!_device->_commands.push(command)) {
-        // Not recorded either, so the app's next update tries again.
-        RTC_LOG(LS_WARNING) << "broadcast audio: command queue full, volume for " << ssrc << " dropped";
-        return;
+    if (!_device->_commands.push(command, kResetSlots)) {
+        // Later segments are stamped with it still; only the ones already queued keep their old volume.
+        RTC_LOG(LS_WARNING) << "broadcast audio: command queue full, volume for " << ssrc << " not applied to queued segments";
     }
-    _volumes[ssrc] = gain;
 }
 
-void Core::reset() {
+bool Core::reset() {
     collect();
     Command command;
     command.type = Command::Type::reset;
-    if (!_device->_commands.push(command)) {
-        RTC_LOG(LS_WARNING) << "broadcast audio: command queue full, reset dropped";
-    }
+    // Refused only by a full queue, which already ends in a reset.
+    _device->_commands.push(command);
+    return true;
 }
 
 // The RTP path's rule for a report window: the maximum level, voice if any update had it; reported × 2, as the engine

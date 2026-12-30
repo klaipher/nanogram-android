@@ -13,6 +13,7 @@ typedef struct __CVBuffer *CVPixelBufferRef;
 #include <deque>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -78,7 +79,7 @@ struct VideoPartState;
 class VideoPart {
 public:
     // nullptr when the header is unreadable, its container unknown, or the slice has no video stream.
-    static std::unique_ptr<VideoPart> open(std::shared_ptr<VideoDecoder> decoder, const uint8_t *data, size_t size);
+    static std::unique_ptr<VideoPart> open(std::shared_ptr<VideoDecoder> decoder, std::span<const uint8_t> data);
     ~VideoPart();
 
     VideoPart(VideoPart const &) = delete;

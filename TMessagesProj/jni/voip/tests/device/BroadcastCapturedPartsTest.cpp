@@ -71,10 +71,10 @@ TEST(capturedListenerAudioPartsDecode) {
         }
         parts++;
         const auto data = readFixture(part.name);
-        const auto info = readListenerAudioInfo(data.data(), data.size());
+        const auto info = readListenerAudioInfo(data);
         EXPECT_TRUE(info.has_value());
         const auto start = std::chrono::steady_clock::now();
-        const auto decoded = decodeListenerAudio(data.data(), data.size());
+        const auto decoded = decodeListenerAudio(data);
         slowest = std::max(slowest, millisecondsSince(start));
         EXPECT_TRUE(decoded.has_value());
         if (!info || !decoded) {
@@ -102,7 +102,7 @@ TEST(capturedVideoPartsPlayInOrder) {
     for (auto const &part : capturedParts()) {
         if (part.videoChannel == 0) {
             const auto data = readFixture(part.name);
-            if (const auto info = readListenerAudioInfo(data.data(), data.size())) {
+            if (const auto info = readListenerAudioInfo(data)) {
                 for (auto const &entry : info->videoChannels) {
                     endpointsAt[part.timestampMs].insert(entry.first);
                 }
@@ -123,10 +123,10 @@ TEST(capturedVideoPartsPlayInOrder) {
             decoder = std::make_shared<VideoDecoder>(false);
         }
         const auto data = readFixture(part.name);
-        const auto header = parsePartHeader(data.data(), data.size());
+        const auto header = parsePartHeader(data);
         EXPECT_TRUE(header.has_value());
         const auto start = std::chrono::steady_clock::now();
-        auto video = VideoPart::open(decoder, data.data(), data.size());
+        auto video = VideoPart::open(decoder, data);
         EXPECT_TRUE(video != nullptr);
         if (!header || !video) {
             std::printf("    %s: unreadable\n", part.name.c_str());

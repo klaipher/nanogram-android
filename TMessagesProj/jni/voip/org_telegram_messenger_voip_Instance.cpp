@@ -1003,7 +1003,8 @@ JNIEXPORT jlong JNICALL Java_org_telegram_messenger_voip_NativeInstance_makeNati
     jbyteArray valueByteArray = encryptionKeyObject.getByteArrayField("value");
     auto *valueBytes = (uint8_t *) env->GetByteArrayElements(valueByteArray, nullptr);
     auto encryptionKeyValue = std::make_shared<std::array<uint8_t, 256>>();
-    memcpy(encryptionKeyValue->data(), valueBytes, 256);
+    // At most the array's own length.
+    memcpy(encryptionKeyValue->data(), valueBytes, std::min<size_t>(env->GetArrayLength(valueByteArray), encryptionKeyValue->size()));
     env->ReleaseByteArrayElements(valueByteArray, (jbyte *) valueBytes, JNI_ABORT);
 
     std::shared_ptr<VideoCaptureInterface> videoCapture;
@@ -1125,9 +1126,9 @@ JNIEXPORT jlong JNICALL Java_org_telegram_messenger_voip_NativeInstance_makeNati
             endpoint.type = parseEndpointType(env, endpointObject.getIntField("type"));
             jbyteArray peerTag = endpointObject.getByteArrayField("peerTag");
             if (peerTag && env->GetArrayLength(peerTag)) {
-                jbyte *peerTagBytes = env->GetByteArrayElements(peerTag, nullptr);
-                memcpy(endpoint.peerTag, peerTagBytes, 16);
-                env->ReleaseByteArrayElements(peerTag, peerTagBytes, JNI_ABORT);
+                // At most 16 bytes, the rest stays zero.
+                const jsize peerTagSize = std::min<jsize>(env->GetArrayLength(peerTag), sizeof(endpoint.peerTag));
+                env->GetByteArrayRegion(peerTag, 0, peerTagSize, (jbyte *) endpoint.peerTag);
             }
            descriptor.endpoints.push_back(std::move(endpoint));
         }
@@ -1310,13 +1311,17 @@ JNIEXPORT void JNICALL Java_org_telegram_messenger_voip_NativeInstance_stopGroup
 extern "C"
 JNIEXPORT jstring JNICALL Java_org_telegram_messenger_voip_NativeInstance_probeListenerAudio(JNIEnv *env, jclass clazz, jbyteArray data, jint length) {
     jbyte *bytes = env->GetByteArrayElements(data, nullptr);
-    const auto info = broadcast_media::readListenerAudioInfo((const uint8_t *) bytes, (size_t) length);
+    const auto info = broadcast_media::readListenerAudioInfo({(const uint8_t *) bytes, (size_t) length});
     env->ReleaseByteArrayElements(data, bytes, JNI_ABORT);
     if (!info) {
         return nullptr;
     }
     std::string result = std::to_string(info->durationMs);
     for (const auto &it : info->videoChannels) {
+        // Only printable ASCII ids are passed on; lines separate the entries.
+        if (!std::all_of(it.first.begin(), it.first.end(), [](char c) { return c >= 0x20 && c < 0x7f; })) {
+            continue;
+        }
         result += "\n" + it.first + "=" + std::to_string(it.second);
     }
     return env->NewStringUTF(result.c_str());
@@ -1545,8 +1550,8 @@ JNIEXPORT void JNICALL Java_org_telegram_messenger_voip_NativeInstance_onSignali
 
     auto *valueBytes = (uint8_t *) env->GetByteArrayElements(value, nullptr);
     const size_t size = env->GetArrayLength(value);
-    auto array = std::vector<uint8_t>(size);
-    memcpy(&array[0], valueBytes, size);
+    // Built from the range, whatever its length.
+    auto array = std::vector<uint8_t>(valueBytes, valueBytes + size);
     instance->nativeInstance->receiveSignalingData(array);
     env->ReleaseByteArrayElements(value, (jbyte *) valueBytes, JNI_ABORT);
 }
@@ -1561,7 +1566,7 @@ Java_org_telegram_messenger_voip_NativeInstance_setConferenceCallId(JNIEnv *env,
         DEBUG_D("setConferenceCallId failed, instance doesn't contain groupNativeInstance");
         return;
     }
-    DEBUG_D("setConferenceCallId %d", call_id);
+    DEBUG_D("setConferenceCallId %lld", (long long) call_id);
     *instance->conferenceCallId = (long) call_id;
 }
 

@@ -13,17 +13,18 @@ extern "C" {
 
 #include <algorithm>
 #include <bitset>
+#include <climits>
 #include <cstring>
 #include <cstdint>
 #include <cmath>
-#include <set>
+#include <iterator>
 #include <sstream>
 
 // A port of the engine's AudioStreamingPart, AudioStreamingPartInternal and AudioStreamingPartPersistentDecoder
 // (their test-only copy: Tests/EngineReference/), keeping their decisions so the output matches the engine's sample for sample. Differences:
 // a channel id the stream does not have reads as unmapped (the engine read past its buffer), the float format reads
 // data[0] (the engine read &data[0]; libopus gives s16, so neither path runs today), and an unknown sample format ends
-// the part (the engine aborted).
+// the part (the engine aborted). Stricter limits apply to a part's size, length and speakers.
 
 namespace broadcast_media {
 
@@ -31,6 +32,10 @@ namespace {
 
 constexpr int kFrameSamples = 480;
 constexpr int kMaxChannels = 8;
+// A listener downloads at most this much of a part (upload.getFile's limit); a larger one is refused.
+constexpr size_t kMaxPartSize = 128 * 1024;
+// A part is one second, and the core keeps no more of a segment: nothing past it is decoded.
+constexpr int kMaxFrames = (int)broadcast_audio::Core::kSampleRate / kFrameSamples;
 
 struct ChannelUpdate {
     int32_t frameIndex = 0;
@@ -57,10 +62,11 @@ std::vector<ChannelUpdate> parseChannelUpdates(std::string const &data) {
         return {};
     }
     const auto count = readUInt32(data, offset);
-    if (!count) {
+    if (!count || *count > (data.size() - offset) / 12) {
         return {};
     }
     std::vector<ChannelUpdate> result;
+    result.reserve(*count);
     for (uint32_t i = 0; i < count.value(); i++) {
         const auto frameIndex = readUInt32(data, offset);
         const auto channelId = readUInt32(data, offset);
@@ -94,14 +100,23 @@ int16_t sampleFloatToInt16(float sample) {
     return av_clip_int16(static_cast<int32_t>(lrint(sample * 32767)));
 }
 
+// The stream's duration in milliseconds, rounded down; 0 when it is unknown (AV_NOPTS_VALUE) or does not fit an int.
+int streamDurationMs(AVStream const *stream) {
+    if (stream->duration <= 0 || stream->time_base.den <= 0) {
+        return 0;
+    }
+    const int64_t durationMs = av_rescale_rnd(stream->duration, (int64_t)stream->time_base.num * 1000, stream->time_base.den, AV_ROUND_DOWN);
+    return (durationMs >= 0 && durationMs <= INT_MAX) ? (int)durationMs : 0;
+}
+
 // The part opened for reading: its Ogg demuxer over a copy of the bytes, the first audio stream and its metadata.
 class OpenedPart {
 public:
-    static std::unique_ptr<OpenedPart> open(const uint8_t *data, size_t size) {
-        if (!data || size == 0) {
+    static std::unique_ptr<OpenedPart> open(std::span<const uint8_t> data) {
+        if (data.empty() || data.size() > kMaxPartSize) {
             return nullptr;
         }
-        auto part = std::unique_ptr<OpenedPart>(new OpenedPart(data, size));
+        auto part = std::unique_ptr<OpenedPart>(new OpenedPart(data));
         if (!part->_format || part->streamIndex < 0) {
             return nullptr;
         }
@@ -133,8 +148,8 @@ public:
     std::map<std::string, int32_t> endpointBits;
 
 private:
-    OpenedPart(const uint8_t *data, size_t size) :
-    _io(data, size) {
+    explicit OpenedPart(std::span<const uint8_t> data) :
+    _io(data) {
         const AVInputFormat *inputFormat = av_find_input_format("ogg");
         if (!inputFormat || !_io.context()) {
             return;
@@ -162,7 +177,7 @@ private:
             codecParameters = avcodec_parameters_alloc();
             avcodec_parameters_copy(codecParameters, stream->codecpar);
             streamIndex = (int)i;
-            durationMs = (int)(stream->duration * av_q2d(stream->time_base) * 1000);
+            durationMs = streamDurationMs(stream);
             readMetadata(stream->metadata);
             break;
         }
@@ -436,22 +451,16 @@ void updateMapping(std::vector<Mapping> &mapping, uint32_t ssrc, int32_t channel
             mapping.erase(mapping.begin() + i);
         }
     }
-    mapping.push_back(Mapping{ssrc, channel});
-}
-
-std::optional<int32_t> mappedChannel(std::vector<Mapping> const &mapping, uint32_t ssrc) {
-    for (auto const &entry : mapping) {
-        if (entry.ssrc == ssrc) {
-            return entry.channel;
-        }
+    // A channel no decoder here has reads as unmapped, so it is not kept: the list stays within kMaxChannels.
+    if (channel >= 0 && channel < kMaxChannels) {
+        mapping.push_back(Mapping{ssrc, channel});
     }
-    return std::nullopt;
 }
 
 } // namespace
 
-std::optional<ListenerAudioInfo> readListenerAudioInfo(const uint8_t *data, size_t size) {
-    const auto part = OpenedPart::open(data, size);
+std::optional<ListenerAudioInfo> readListenerAudioInfo(std::span<const uint8_t> data) {
+    const auto part = OpenedPart::open(data);
     if (!part) {
         return std::nullopt;
     }
@@ -464,8 +473,8 @@ std::optional<ListenerAudioInfo> readListenerAudioInfo(const uint8_t *data, size
     return info;
 }
 
-std::optional<DecodedListenerAudio> decodeListenerAudio(const uint8_t *data, size_t size) {
-    const auto part = OpenedPart::open(data, size);
+std::optional<DecodedListenerAudio> decodeListenerAudio(std::span<const uint8_t> data) {
+    const auto part = OpenedPart::open(data);
     if (!part) {
         return std::nullopt;
     }
@@ -476,27 +485,16 @@ std::optional<DecodedListenerAudio> decodeListenerAudio(const uint8_t *data, siz
     }
     result.durationMs = part->durationMs;
 
-    std::set<uint32_t> ssrcs;
-    for (auto const &update : part->updates) {
-        ssrcs.insert(update.ssrc);
-    }
-    struct Accumulated {
-        std::vector<int16_t> samples;
-        size_t first = SIZE_MAX;
-        size_t end = 0;
-    };
-    std::map<uint32_t, Accumulated> accumulated;
-    for (uint32_t ssrc : ssrcs) {
-        accumulated[ssrc];
-    }
-
     ListenerAudioCodec codec;
     PcmReader reader(*part, codec);
+    // One entry per ssrc that had a mapped channel, growing from its first mapped sample; the lowest 32 ssrcs, as
+    // many as the core takes from a segment (it drops the rest, in this order).
+    std::map<uint32_t, SsrcAudio> accumulated;
     std::vector<Mapping> mapping;
     std::vector<int16_t> pcm;
     int frameIndex = 0;
     size_t position = 0;
-    while (true) {
+    while (frameIndex < kMaxFrames) {
         for (auto const &update : part->updates) {
             if (update.frameIndex == frameIndex) {
                 updateMapping(mapping, update.ssrc, update.channelId);
@@ -506,33 +504,34 @@ std::optional<DecodedListenerAudio> decodeListenerAudio(const uint8_t *data, siz
         if (read.samples <= 0) {
             break;
         }
-        for (auto &it : accumulated) {
-            Accumulated &entry = it.second;
-            entry.samples.resize(position + (size_t)read.samples, 0);
-            const auto channel = mappedChannel(mapping, it.first);
-            if (!channel || channel.value() < 0 || channel.value() >= read.channels) {
+        for (auto const &entry : mapping) {
+            if (entry.channel >= read.channels) {
                 continue;
             }
-            for (int j = 0; j < read.samples; j++) {
-                entry.samples[position + (size_t)j] = pcm[(size_t)(channel.value() + j * read.channels)];
+            auto it = accumulated.find(entry.ssrc);
+            if (it == accumulated.end()) {
+                if (accumulated.size() == broadcast_audio::Core::kMaxChannelsPerSegment) {
+                    const auto last = std::prev(accumulated.end());
+                    if (entry.ssrc > last->first) {
+                        continue;
+                    }
+                    accumulated.erase(last);
+                }
+                it = accumulated.emplace(entry.ssrc, SsrcAudio{entry.ssrc, position, {}}).first;
             }
-            entry.first = std::min(entry.first, position);
-            entry.end = position + (size_t)read.samples;
+            SsrcAudio &audio = it->second;
+            const size_t offset = position - audio.startSample;
+            audio.samples.resize(offset + (size_t)read.samples, 0);
+            for (int j = 0; j < read.samples; j++) {
+                audio.samples[offset + (size_t)j] = pcm[(size_t)(entry.channel + j * read.channels)];
+            }
         }
         position += (size_t)read.samples;
         frameIndex++;
     }
 
     for (auto &it : accumulated) {
-        Accumulated &entry = it.second;
-        if (entry.first == SIZE_MAX) {
-            continue;
-        }
-        SsrcAudio audio;
-        audio.ssrc = it.first;
-        audio.startSample = entry.first;
-        audio.samples.assign(entry.samples.begin() + (long)entry.first, entry.samples.begin() + (long)entry.end);
-        result.ssrcs.push_back(std::move(audio));
+        result.ssrcs.push_back(std::move(it.second));
     }
     return result;
 }

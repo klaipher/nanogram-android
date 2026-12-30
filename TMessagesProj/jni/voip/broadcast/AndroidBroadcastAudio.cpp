@@ -15,12 +15,12 @@ void AndroidBroadcastAudio::render(int16_t *samples, size_t frames, size_t chann
 }
 
 int AndroidBroadcastAudio::probe(const uint8_t *data, size_t size) {
-    const auto info = broadcast_media::readListenerAudioInfo(data, size);
+    const auto info = broadcast_media::readListenerAudioInfo({data, size});
     return info ? info->durationMs : -1;
 }
 
 bool AndroidBroadcastAudio::deliver(int64_t timestampMs, const uint8_t *data, size_t size) {
-    const auto decoded = broadcast_media::decodeListenerAudio(data, size);
+    const auto decoded = broadcast_media::decodeListenerAudio({data, size});
     if (!decoded) {
         return false;
     }

@@ -75,7 +75,7 @@ std::shared_ptr<webrtc::VideoSinkInterface<webrtc::VideoFrame>> AndroidBroadcast
 
 void AndroidBroadcastVideo::deliver(int64_t timestampMs, std::vector<uint8_t> &&data) {
     post([timestampMs, data = std::move(data)](AndroidBroadcastVideo &self) {
-        const auto header = broadcast_media::parsePartHeader(data.data(), data.size());
+        const auto header = broadcast_media::parsePartHeader(data);
         if (!header) {
             RTC_LOG(LS_WARNING) << "AndroidBroadcastVideo: unreadable part " << timestampMs;
             return;
@@ -84,7 +84,7 @@ void AndroidBroadcastVideo::deliver(int64_t timestampMs, std::vector<uint8_t> &&
         if (!endpoint.decoder) {
             endpoint.decoder = std::make_shared<broadcast_media::VideoDecoder>(false);
         }
-        auto part = broadcast_media::VideoPart::open(endpoint.decoder, data.data(), data.size());
+        auto part = broadcast_media::VideoPart::open(endpoint.decoder, data);
         if (!part) {
             // a codec that cannot be set up yields no frames and leaves the playing part alone
             RTC_LOG(LS_WARNING) << "AndroidBroadcastVideo: no video in part " << timestampMs << " for " << header->endpointId;

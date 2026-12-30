@@ -26,6 +26,8 @@
 #include <libyuv.h>
 #include <libyuv/scale.h>
 
+#include "ffmpeg_limits.h"
+
 extern "C" {
 #ifdef __cplusplus
 #define __STDC_CONSTANT_MACROS
@@ -809,6 +811,7 @@ JniContext* createVideoContext(JNIEnv* env,
     codecContext->skip_frame = AVDISCARD_DEFAULT;
     codecContext->thread_count = threads;
     codecContext->thread_type = FF_THREAD_FRAME;
+    codecContext->max_pixels = maxDecodePixels(codec->id);
     codecContext->err_recognition = AV_EF_IGNORE_ERR;
 
     AVDictionary* opts = NULL;

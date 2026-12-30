@@ -2331,7 +2331,7 @@ void ConnectionsManager::failNotRunningRequest(int32_t token) {
                 if (LOGS_ENABLED) DEBUG_D("cancelled queued rpc request %p - %s", request->rawRequest, typeid(*request->rawRequest).name());
                 requestsQueue.erase(iter);
                 removeRequestFromGuid(token);
-                return true;
+                return;
             }
         }
     });
@@ -2946,14 +2946,16 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t 
                     }
                     allDc.push_back(datacenter.first);
                 }
-                uint8_t index;
-                RAND_bytes(&index, 1);
-                datacenterId = allDc[index % allDc.size()];
-                if (dynamic_cast<TL_help_getConfig *>(request->rawRequest)) {
-                    updatingDcStartTime = currentTime;
-                    request->datacenterId = datacenterId;
-                } else {
-                    currentDatacenterId = datacenterId;
+                if (!allDc.empty()) {
+                    uint8_t index;
+                    RAND_bytes(&index, 1);
+                    datacenterId = allDc[index % allDc.size()];
+                    if (dynamic_cast<TL_help_getConfig *>(request->rawRequest)) {
+                        updatingDcStartTime = currentTime;
+                        request->datacenterId = datacenterId;
+                    } else {
+                        currentDatacenterId = datacenterId;
+                    }
                 }
             }
         }
@@ -3472,7 +3474,7 @@ std::string base64UrlDecode(std::string base64) {
         size_t left = std::min(base64.size() - i, static_cast<size_t>(4));
         int c = 0;
         for (size_t t = 0; t < left; t++) {
-            auto value = url_char_to_value[base64.c_str()[i++]];
+            auto value = url_char_to_value[static_cast<unsigned char>(base64[i++])];
             if (value == 64) {
                 return "";
             }

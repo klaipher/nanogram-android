@@ -62,7 +62,7 @@ void expectCloseToReference(SsrcAudio const &entry, std::vector<int16_t> const &
 
 TEST(listenerInfoReadsDurationAndVideoChannels) {
     const auto data = readFixture("listener.ogg");
-    const auto info = readListenerAudioInfo(data.data(), data.size());
+    const auto info = readListenerAudioInfo(data);
     EXPECT_TRUE(info.has_value());
     if (!info) {
         return;
@@ -76,9 +76,9 @@ TEST(listenerInfoReadsDurationAndVideoChannels) {
 
 TEST(listenerPartWithoutChannelMapHasNoDurationAndNoAudio) {
     const auto data = readFixture("listener_nomap.ogg");
-    const auto info = readListenerAudioInfo(data.data(), data.size());
+    const auto info = readListenerAudioInfo(data);
     EXPECT_TRUE(info.has_value() && info->durationMs == 0);
-    const auto decoded = decodeListenerAudio(data.data(), data.size());
+    const auto decoded = decodeListenerAudio(data);
     EXPECT_TRUE(decoded.has_value() && decoded->ssrcs.empty() && decoded->durationMs == 0);
 }
 
@@ -87,7 +87,7 @@ TEST(listenerDecodeFollowsTheChannelMapAndMatchesFfmpeg) {
     const auto reference = readFixtureSamples("listener.ref.s16");
     const size_t frames = reference.size() / kReferenceChannels;
     EXPECT_EQ(size_t(48000), frames);
-    const auto decoded = decodeListenerAudio(data.data(), data.size());
+    const auto decoded = decodeListenerAudio(data);
     EXPECT_TRUE(decoded.has_value());
     if (!decoded || frames == 0) {
         return;
@@ -119,8 +119,8 @@ TEST(listenerDecodeFollowsTheChannelMapAndMatchesFfmpeg) {
 
 TEST(listenerDecodeIsRepeatable) {
     const auto data = readFixture("listener.ogg");
-    const auto a = decodeListenerAudio(data.data(), data.size());
-    const auto b = decodeListenerAudio(data.data(), data.size());
+    const auto a = decodeListenerAudio(data);
+    const auto b = decodeListenerAudio(data);
     EXPECT_TRUE(a && b);
     if (!a || !b) {
         return;
@@ -136,7 +136,7 @@ TEST(listenerDecodeIsRepeatable) {
 TEST(listenerPartWithMoreThanEightChannelsHasNoAudio) {
     const auto data = readFixture("listener_9ch.ogg");
     EXPECT_FALSE(data.empty());
-    const auto decoded = decodeListenerAudio(data.data(), data.size());
+    const auto decoded = decodeListenerAudio(data);
     EXPECT_TRUE(decoded.has_value() && decoded->ssrcs.empty());
 }
 
@@ -145,12 +145,17 @@ TEST(listenerGarbageIsRejected) {
     for (size_t i = 0; i < garbage.size(); i++) {
         garbage[i] = (uint8_t)(i * 7919 + 13);
     }
-    EXPECT_FALSE(decodeListenerAudio(garbage.data(), garbage.size()).has_value());
-    EXPECT_FALSE(readListenerAudioInfo(garbage.data(), garbage.size()).has_value());
-    EXPECT_FALSE(decodeListenerAudio(nullptr, 0).has_value());
+    EXPECT_FALSE(decodeListenerAudio(garbage).has_value());
+    EXPECT_FALSE(readListenerAudioInfo(garbage).has_value());
+    EXPECT_FALSE(decodeListenerAudio({}).has_value());
     // a truncated part decodes what it has, or nothing, without reading past the end
     const auto data = readFixture("listener.ogg");
-    const auto truncated = decodeListenerAudio(data.data(), data.size() / 2);
+    // more than a listener downloads (128 KiB) is refused, however good its start is
+    auto padded = data;
+    padded.resize(128 * 1024 + 1);
+    EXPECT_FALSE(decodeListenerAudio(padded).has_value());
+    EXPECT_FALSE(readListenerAudioInfo(padded).has_value());
+    const auto truncated = decodeListenerAudio({data.data(), data.size() / 2});
     if (truncated) {
         for (auto const &entry : truncated->ssrcs) {
             EXPECT_TRUE(entry.startSample + entry.samples.size() <= 48000);
@@ -160,7 +165,7 @@ TEST(listenerGarbageIsRejected) {
 
 TEST(partHeaderParses) {
     const auto data = readFixture("video_red.part");
-    const auto header = parsePartHeader(data.data(), data.size());
+    const auto header = parsePartHeader(data);
     EXPECT_TRUE(header.has_value());
     if (!header) {
         return;
@@ -175,16 +180,16 @@ TEST(partHeaderParses) {
 
 TEST(partHeaderRejectsBadInput) {
     auto data = readFixture("video_red.part");
-    EXPECT_FALSE(parsePartHeader(data.data(), 20).has_value());
-    EXPECT_FALSE(parsePartHeader(data.data(), 36).has_value());
+    EXPECT_FALSE(parsePartHeader({data.data(), 20}).has_value());
+    EXPECT_FALSE(parsePartHeader({data.data(), 36}).has_value());
     data[0] ^= 1;
-    EXPECT_FALSE(parsePartHeader(data.data(), data.size()).has_value());
+    EXPECT_FALSE(parsePartHeader(data).has_value());
 }
 
 TEST(videoPartFramesFollowPlayTime) {
     const auto data = readFixture("video_red.part");
     auto decoder = std::make_shared<VideoDecoder>(false);
-    auto part = VideoPart::open(decoder, data.data(), data.size());
+    auto part = VideoPart::open(decoder, data);
     EXPECT_TRUE(part != nullptr);
     if (!part) {
         return;
@@ -218,10 +223,10 @@ TEST(videoDecoderKeepsItsCodecAcrossParts) {
     const auto blue = readFixture("video_blue.part");
     auto decoder = std::make_shared<VideoDecoder>(false);
     {
-        auto part = VideoPart::open(decoder, red.data(), red.size());
+        auto part = VideoPart::open(decoder, red);
         EXPECT_TRUE(part && part->frameAt(0.9));
     }
-    auto part = VideoPart::open(decoder, blue.data(), blue.size());
+    auto part = VideoPart::open(decoder, blue);
     const auto frame = part ? part->frameAt(0.2) : nullptr;
     EXPECT_TRUE(frame != nullptr);
     if (frame) {
@@ -236,7 +241,7 @@ TEST(videoDecoderKeepsItsCodecAcrossParts) {
 TEST(videoPartWithoutVideoIsRejected) {
     auto data = readFixture("video_red.part");
     // the header with the slice cut short of its moov
-    EXPECT_TRUE(VideoPart::open(std::make_shared<VideoDecoder>(false), data.data(), 60) == nullptr);
+    EXPECT_TRUE(VideoPart::open(std::make_shared<VideoDecoder>(false), {data.data(), 60}) == nullptr);
     auto audio = readFixture("listener.ogg");
-    EXPECT_TRUE(VideoPart::open(std::make_shared<VideoDecoder>(false), audio.data(), audio.size()) == nullptr);
+    EXPECT_TRUE(VideoPart::open(std::make_shared<VideoDecoder>(false), audio) == nullptr);
 }

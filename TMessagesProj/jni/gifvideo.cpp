@@ -14,6 +14,7 @@
 #include "voip/webrtc/common_video/h264/sps_parser.h"
 #include "voip/webrtc/common_video/h264/h264_common.h"
 #include "c_utils.h"
+#include "ffmpeg_limits.h"
 #include "gifvideo/sws_context_holder.h"
 #include "gifvideo/video_frame_reader.h"
 #include <cmath>
@@ -141,7 +142,8 @@ void custom_log(void *ptr, int level, const char* fmt, va_list vl){
     av_log_format_line(ptr, level, fmt, vl2, line, sizeof(line), &print_prefix);
     va_end(vl2);
 
-    LOGE(line);
+    // Logged as plain text.
+    LOGE("%s", line);
 }
 
 static enum AVPixelFormat get_format(AVCodecContext *ctx,
@@ -150,7 +152,7 @@ static enum AVPixelFormat get_format(AVCodecContext *ctx,
     const enum AVPixelFormat *p;
 
     for (p = pix_fmts; *p != -1; p++) {
-        LOGE("available format %d", p);
+        LOGE("available format %d", *p);
     }
 
     return pix_fmts[0];
@@ -200,6 +202,9 @@ int open_codec_context(int *stream_idx, AVCodecContext **dec_ctx, AVFormatContex
             }
         }
         (*dec_ctx)->thread_count = 1;
+        if (type == AVMEDIA_TYPE_VIDEO) {
+            (*dec_ctx)->max_pixels = maxDecodePixels(st->codecpar->codec_id);
+        }
         ret = avcodec_open2(*dec_ctx, dec, &opts);
         av_dict_free(&opts);   // frees leftover (unconsumed) options on all paths
         if (ret < 0) {
@@ -443,7 +448,7 @@ extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileNa
         }
     }
 
-    if ((ret = avformat_find_stream_info(info->fmt_ctx, NULL)) < 0) {
+    if ((ret = findStreamInfoLimited(info->fmt_ctx)) < 0) {
         LOGE("can't find stream information %s, %s", info->src, av_err2str(ret));
         delete info;
         return;
@@ -595,7 +600,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_org_telegram_ui_Components_AnimatedFileN
         }
     }
 
-    if ((ret = avformat_find_stream_info(info->fmt_ctx, NULL)) < 0) {
+    if ((ret = findStreamInfoLimited(info->fmt_ctx)) < 0) {
         LOGE("can't find stream information %s, %s", info->src, av_err2str(ret));
         delete info;
         return 0;

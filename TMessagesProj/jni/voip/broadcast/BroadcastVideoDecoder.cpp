@@ -11,6 +11,7 @@ extern "C" {
 }
 
 #include <cstring>
+#include <vector>
 
 // A port of the engine's VideoStreamingPart (its test-only copy: Tests/EngineReference/VideoStreamingPart.cpp): the
 // same container opening,
@@ -101,6 +102,22 @@ enum AVPixelFormat chooseFormat(AVCodecContext *context, const enum AVPixelForma
     return AV_PIX_FMT_NONE;
 }
 
+// The largest picture a decoder here accepts.
+constexpr int64_t kMaxPixels = 4096 * 4096;
+
+// The same limit for the decoders avformat_find_stream_info opens itself.
+int findStreamInfo(AVFormatContext *format) {
+    std::vector<AVDictionary *> options(format->nb_streams, nullptr);
+    for (auto &entry : options) {
+        av_dict_set_int(&entry, "max_pixels", kMaxPixels, 0);
+    }
+    const int result = avformat_find_stream_info(format, options.empty() ? nullptr : options.data());
+    for (auto &entry : options) {
+        av_dict_free(&entry);
+    }
+    return result;
+}
+
 } // namespace
 
 struct VideoDecoderState {
@@ -143,6 +160,7 @@ struct VideoDecoderState {
             return false;
         }
         context->pkt_timebase = newTimeBase;
+        context->max_pixels = kMaxPixels;
         if (allowHardware) {
             AVBufferRef *device = nullptr;
             if (av_hwdevice_ctx_create(&device, AV_HWDEVICE_TYPE_VIDEOTOOLBOX, nullptr, nullptr, 0) >= 0) {
@@ -218,11 +236,11 @@ VideoPart::~VideoPart() {
     }
 }
 
-std::unique_ptr<VideoPart> VideoPart::open(std::shared_ptr<VideoDecoder> decoder, const uint8_t *data, size_t size) {
+std::unique_ptr<VideoPart> VideoPart::open(std::shared_ptr<VideoDecoder> decoder, std::span<const uint8_t> data) {
     if (!decoder) {
         return nullptr;
     }
-    const auto header = parsePartHeader(data, size);
+    const auto header = parsePartHeader(data);
     if (!header) {
         return nullptr;
     }
@@ -235,7 +253,7 @@ std::unique_ptr<VideoPart> VideoPart::open(std::shared_ptr<VideoDecoder> decoder
     state.decoder = std::move(decoder);
     state.endpointId = header->endpointId;
     state.rotation = header->rotation;
-    state.io = std::make_unique<MemoryIO>(data + header->sliceOffset, header->sliceSize);
+    state.io = std::make_unique<MemoryIO>(data.subspan(header->sliceOffset, header->sliceSize));
     state.packet = av_packet_alloc();
     state.frame = av_frame_alloc();
     if (!state.io->context() || !state.packet || !state.frame) {
@@ -250,7 +268,7 @@ std::unique_ptr<VideoPart> VideoPart::open(std::shared_ptr<VideoDecoder> decoder
         state.format = nullptr;
         return nullptr;
     }
-    if (avformat_find_stream_info(state.format, nullptr) < 0) {
+    if (findStreamInfo(state.format) < 0) {
         return nullptr;
     }
     for (unsigned int i = 0; i < state.format->nb_streams; i++) {

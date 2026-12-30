@@ -5,6 +5,22 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Stricter checks of sticker files** (2026-12-30, `jni/lottie.cpp`): a received animated sticker is checked against
+  the engine's own size limit while it is read. No sticker that opened before is refused. NDK syntax for arm64; no app
+  build.
+- **Stricter checks of livestream parts** (2026-12-30, `jni/voip/broadcast`): the parsers are brought in line with iOS
+  and the Mac and take `std::span`. `BroadcastAudioCore`, `BroadcastAudioLevels` and `BroadcastSpscQueue` are the
+  Mac's current files again: an activation is read before the command queue is drained, and the queue's last slot is
+  kept for a reset. The JNI layer bounds what it copies and passes on. Checked: the iOS differential tests and the
+  core's tests compiled against these files on a Mac with AddressSanitizer and UndefinedBehaviorSanitizer (core also
+  with ThreadSanitizer); NDK syntax for arm64 and armv7. No app build, the device tests were not run.
+- **Stricter handling of edge cases in native code** (2026-12-30; syntax check for arm64, no app build): call
+  signaling data, datacenter choice, link decoding and two log lines (`org_telegram_messenger_voip_Instance.cpp`,
+  `tgnet/ConnectionsManager.cpp`, `gifvideo.cpp`).
+- **Stricter checks of video files and livestream video** (2026-12-30): new `jni/ffmpeg_limits.h`, used by
+  `gifvideo.cpp` and `ffmpeg_jni.cc`, and the same in `voip/broadcast/BroadcastVideoDecoder.cpp`: the software video
+  decoders limit the picture size they accept. Thumbnails and seek previews of 8K phone recordings keep working.
+  Compiled for arm64, armv7 and x86-64 (syntax only), not run.
 - **Shared pins, the same day on iOS, Mac and Android** (2026-12-29, r1230; nothing built here yet): mtproto-engine 9ee72b1 (C interface 6: `mt_session_renew_temporary_key`, for hosts that sleep between syncs; `EngineHost.cpp` expects 6 and does not call it), tgcalls d1f05de (one noise suppressor in both group engines, spatial voices and call traffic priority: off, no Android switch; the rest is iOS and Mac sources), webrtc 05c888b (Opus `dred_on_demand`, a socket service type; both off unless asked for), opus ef253f5 (DRED on demand, off by default; dot product at run time on Apple only), ffmpeg 2aeca4e (VideoToolbox only), sqlite 4e34e0f (records only), tinyasr 9bd9c68 (still version 9: version 10's speedups without its interface or packs, cheaper live dictation, a 5 x 16 f32 kernel and an int4 kernel for chips without the dot product; the matrix unit is Apple only), widget-sandbox 72b4118 (one iOS build mark), tinylid 90b7530 (`tinylid_log_mel` refuses a model without 80 mel bins; weights stay 4-bit in memory: 34 to 5 MB; integer kernels picked at run time, about a third of the CPU cycles on chips with the dot product, measured on an M4 forced to them; a probability can move by up to 0.043, the top language stayed the same on 200 of 200 checks). 32-bit ARM was compiled but not run. The C headers of these three say buffer lengths, nullability and lifetimes (nothing changes for a compiler without the attributes).
 - **Shared pins, the same day on iOS, Mac and Android** (2026-12-28, r1228; nanogram-deps 18b9207): tgcalls d00a2d0 (14.0.0 calls also write the quality line and the route; silent concealment is counted separately). Nothing Android-only changes.
 - **Shared pins, the same day on iOS, Mac and Android** (2026-12-27, r1227; nanogram-deps 1716144; nothing built yet): mtproto-engine 606f629 (HTTP connections follow a network change, NAT64 for literal addresses, usage counting in the engine; the C interface only gains the optional `mt_engine_path_changed`, which `EngineHost.cpp` does not call: it resets the connections itself when the network type changes) and tgcalls ca86776 (system microphone mute; iOS sources only).

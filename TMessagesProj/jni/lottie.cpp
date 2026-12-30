@@ -100,6 +100,12 @@ static bool readFile(const char *path, std::string &out) {
     char buffer[16 * 1024];
     int read;
     while ((read = gzread(file, buffer, sizeof(buffer))) > 0) {
+        // Stricter check of sticker files: the engine's own input limit (its max_input_bytes).
+        constexpr size_t maxJsonBytes = 16 * 1024 * 1024;
+        if (out.size() + static_cast<size_t>(read) > maxJsonBytes) {
+            gzclose(file);
+            return false;
+        }
         out.append(buffer, static_cast<size_t>(read));
     }
     const bool ok = read == 0;
