@@ -8,7 +8,8 @@
 #
 #   ./build_twidget_rust.sh        (ABIS="arm64-v8a" for one ABI)
 #
-# All four ABIs. The 32-bit ones (armeabi-v7a, x86) are built with integer overflow checks: there a size computed
+# All four ABIs. The twidget crates check integer overflow on each of them (the crate's Cargo.toml). The 32-bit ones
+# (armeabi-v7a, x86) are built with the checks in every crate, Nova included: there a size computed
 # from a widget's number can pass 2^32, and a wrapped size must stop the engine or the renderer (a panic their C
 # interfaces catch), not go on as a small one.
 #

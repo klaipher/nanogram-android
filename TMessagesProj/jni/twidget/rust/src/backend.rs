@@ -134,11 +134,10 @@ pub struct TwsPlatform {
     pub random: unsafe extern "C" fn(out: *mut u8, size: usize),
 }
 
-/// The session's table with its context as an address. Copied freely; valid until the last [`HostCell`] of the
+/// The session's table with its context. Copied freely; valid until the last [`HostCell`] of the
 /// session is dropped, which tells the bridge it may free the context.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Host {
-    ctx: usize,
     table: TwsHost,
 }
 
@@ -150,11 +149,11 @@ unsafe impl Sync for Host {}
 
 impl Host {
     pub(crate) fn new(table: TwsHost) -> Host {
-        Host { ctx: table.ctx as usize, table }
+        Host { table }
     }
 
     fn ctx(&self) -> *mut c_void {
-        self.ctx as *mut c_void
+        self.table.ctx
     }
 
     pub(crate) fn signal(&self, kind: i32, text: &[u8]) {
@@ -204,9 +203,11 @@ impl Host {
             if bytes.is_null() || size == 0 {
                 return;
             }
-            // SAFETY: `ctx` is the Vec this call lent below, alive and not otherwise borrowed during the bridge's call;
-            // the bridge passes `size` readable bytes.
-            unsafe { (*ctx.cast::<Vec<u8>>()).extend_from_slice(std::slice::from_raw_parts(bytes, size)) }
+            // SAFETY: `ctx` is the Vec this call lent below, alive and not otherwise borrowed during the bridge's call.
+            let answer = unsafe { &mut *ctx.cast::<Vec<u8>>() };
+            // SAFETY: the bridge passes `size` readable bytes, none of them `answer`'s.
+            let bytes = unsafe { std::slice::from_raw_parts(bytes, size) };
+            answer.extend_from_slice(bytes);
         }
         let mut answer = Vec::new();
         let sink = TwsSink { ctx: (&raw mut answer).cast(), put: Some(put) };
@@ -217,7 +218,7 @@ impl Host {
     }
 
     pub(crate) fn backend(&self) -> CBackend {
-        CBackend { ctx: self.ctx, table: self.table.renderer }
+        CBackend(*self)
     }
 
     fn release(&self) {
@@ -258,21 +259,7 @@ impl Drop for HostCell {
 /// The renderer's backend: the session's renderer table with its context. The renderer and its document's
 /// container share it (font handles count across both), as the C++'s did.
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct CBackend {
-    ctx: usize,
-    table: TwrBackend,
-}
-
-// SAFETY: as for Host: function pointers and an address the bridge's callbacks take back from any thread.
-unsafe impl Send for CBackend {}
-// SAFETY: as for Host.
-unsafe impl Sync for CBackend {}
-
-impl CBackend {
-    fn ctx(&self) -> *mut c_void {
-        self.ctx as *mut c_void
-    }
-}
+pub(crate) struct CBackend(Host);
 
 impl Backend for CBackend {
     fn create_font(&mut self, families: &[u8], size_px: f32, weight: i32, italic: bool, features: &[u8], out: &mut FontMetrics) -> i32 {
@@ -280,8 +267,8 @@ impl Backend for CBackend {
         // SAFETY: the bridge's callback with its context; the strings live for the call and `m` has the seven floats
         // it writes.
         let font = unsafe {
-            (self.table.create_font)(
-                self.ctx(),
+            (self.0.table.renderer.create_font)(
+                self.0.ctx(),
                 families.as_ptr(),
                 families.len(),
                 size_px,
@@ -298,21 +285,21 @@ impl Backend for CBackend {
     }
     fn delete_font(&mut self, font: i32) {
         // SAFETY: a plain call of the bridge's callback with its context.
-        unsafe { (self.table.delete_font)(self.ctx(), font) }
+        unsafe { (self.0.table.renderer.delete_font)(self.0.ctx(), font) }
     }
     fn text_width(&mut self, font: i32, text: &[u8]) -> f32 {
         // SAFETY: the bridge's callback with its context; the text lives for the call.
-        unsafe { (self.table.text_width)(self.ctx(), font, text.as_ptr(), text.len()) }
+        unsafe { (self.0.table.renderer.text_width)(self.0.ctx(), font, text.as_ptr(), text.len()) }
     }
     fn load_image(&mut self, id: i32, url: &[u8], w: &mut f32, h: &mut f32) -> bool {
         // SAFETY: the bridge's callback with its context; the URL lives for the call, `w` and `h` are valid for
         // writes.
-        unsafe { (self.table.load_image)(self.ctx(), id, url.as_ptr(), url.len(), w, h) != 0 }
+        unsafe { (self.0.table.renderer.load_image)(self.0.ctx(), id, url.as_ptr(), url.len(), w, h) != 0 }
     }
     fn canvas_run(&mut self, id: i32, w: i32, h: i32, ops: &[CanvasOp]) {
         let words = encode::canvas_batch(ops);
         // SAFETY: the bridge's callback with its context; the words live for the call.
-        unsafe { (self.table.canvas_run)(self.ctx(), id, w, h, words.as_ptr(), words.len()) }
+        unsafe { (self.0.table.renderer.canvas_run)(self.0.ctx(), id, w, h, words.as_ptr(), words.len()) }
     }
     fn canvas_read(&mut self, id: i32, x: i32, y: i32, w: i32, h: i32, rgba: &mut Vec<u8>) -> bool {
         if w <= 0 || h <= 0 {
@@ -327,7 +314,7 @@ impl Backend for CBackend {
         }
         buffer.resize(size, 0u8);
         // SAFETY: the bridge's callback with its context; `buffer` holds the w × h × 4 bytes it writes.
-        let ok = unsafe { (self.table.canvas_read)(self.ctx(), id, x, y, w, h, buffer.as_mut_ptr()) != 0 };
+        let ok = unsafe { (self.0.table.renderer.canvas_read)(self.0.ctx(), id, x, y, w, h, buffer.as_mut_ptr()) != 0 };
         if ok {
             *rgba = buffer;
         }
@@ -335,7 +322,7 @@ impl Backend for CBackend {
     }
     fn canvas_release(&mut self, id: i32) {
         // SAFETY: a plain call of the bridge's callback with its context.
-        unsafe { (self.table.canvas_release)(self.ctx(), id) }
+        unsafe { (self.0.table.renderer.canvas_release)(self.0.ctx(), id) }
     }
 }
 

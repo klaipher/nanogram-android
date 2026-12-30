@@ -6,7 +6,9 @@
 //! Arbiters are numbered: the caller holds ids, never a Rust pointer, so a stale or doubled id finds nothing. The
 //! only `unsafe` is reading the caller's buffers in [`twc_filter_pixels`] and the exported symbols.
 
-#![deny(unsafe_op_in_unsafe_fn)]
+#![deny(unsafe_op_in_unsafe_fn, clippy::undocumented_unsafe_blocks, clippy::multiple_unsafe_ops_per_block)]
+// This runs in the app's own process, where a panic ends the app.
+#![cfg_attr(not(test), deny(clippy::indexing_slicing, clippy::unwrap_used, clippy::panic))]
 
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -98,13 +100,13 @@ fn filter(pixels: &mut [u8], w: i32, h: i32, stride: usize, steps: (&[i32], &[f3
     if filters.try_reserve_exact(kinds.len()).is_err() {
         return false;
     }
-    for k in 0..kinds.len() {
-        let Some(kind) = u8::try_from(kinds[k]).ok().and_then(FilterKind::from_u8) else {
+    for ((((&kind, &amount), &x), &y), &argb) in kinds.iter().zip(amounts).zip(xs).zip(ys).zip(colors) {
+        let Some(kind) = u8::try_from(kind).ok().and_then(FilterKind::from_u8) else {
             continue;
         };
-        let argb = colors[k] as u32;
+        let argb = argb as u32;
         let color = Color { r: (argb >> 16) as u8, g: (argb >> 8) as u8, b: argb as u8, a: (argb >> 24) as u8 };
-        filters.push(Filter { kind, amount: amounts[k], x: xs[k], y: ys[k], color });
+        filters.push(Filter { kind, amount, x, y, color });
     }
     filters.is_empty() || try_filter_pixels(pixels, w, h, stride, false, &filters, scale)
 }
@@ -114,8 +116,9 @@ fn filter(pixels: &mut [u8], w: i32, h: i32, stride: usize, steps: (&[i32], &[f3
 /// memory for the pass was not there (the pixels as they were), else 1.
 ///
 /// # Safety
-/// `pixels` is `stride * height` writable bytes, and each array `count` readable entries (any may be null when
-/// `count` is 0), none of them changed by anything else during the call.
+/// `pixels` is `stride * height` writable bytes, and each array `count` readable entries, aligned for its type (any
+/// may be null when `count` is 0); no array overlaps `pixels`, and nothing else changes any of them during the call.
+/// Any thread may call it, at the same time as others on other buffers.
 #[unsafe(no_mangle)]
 #[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn twc_filter_pixels(
@@ -137,23 +140,25 @@ pub unsafe extern "C" fn twc_filter_pixels(
     if kinds.is_null() || amounts.is_null() || xs.is_null() || ys.is_null() || colors.is_null() {
         return 1;
     }
-    let Some(size) = stride.checked_mul(height as usize) else {
+    // No allocation is longer than `isize::MAX` bytes (on a 32-bit ABI a `usize` size can be).
+    let Some(size) = stride.checked_mul(height as usize).filter(|&size| size <= isize::MAX as usize) else {
         return 1;
     };
-    // SAFETY: the caller's contract: `size` bytes at `pixels` and `count` entries in each array, alive and not
-    // otherwise used for the call.
-    let (pixels, steps) = unsafe {
-        (
-            std::slice::from_raw_parts_mut(pixels, size),
-            (
-                std::slice::from_raw_parts(kinds, count),
-                std::slice::from_raw_parts(amounts, count),
-                std::slice::from_raw_parts(xs, count),
-                std::slice::from_raw_parts(ys, count),
-                std::slice::from_raw_parts(colors, count),
-            ),
-        )
-    };
+    // SAFETY: the caller's contract: `size` writable bytes at `pixels`, alive, not otherwise used for the call and
+    // no part of any of the arrays.
+    let pixels = unsafe { std::slice::from_raw_parts_mut(pixels, size) };
+    // SAFETY: the caller's contract: `count` entries at `kinds`, aligned, alive and unchanged for the call; so for
+    // the four arrays below.
+    let kinds = unsafe { std::slice::from_raw_parts(kinds, count) };
+    // SAFETY: as for `kinds`.
+    let amounts = unsafe { std::slice::from_raw_parts(amounts, count) };
+    // SAFETY: as for `kinds`.
+    let xs = unsafe { std::slice::from_raw_parts(xs, count) };
+    // SAFETY: as for `kinds`.
+    let ys = unsafe { std::slice::from_raw_parts(ys, count) };
+    // SAFETY: as for `kinds`.
+    let colors = unsafe { std::slice::from_raw_parts(colors, count) };
+    let steps = (kinds, amounts, xs, ys, colors);
     i32::from(filter(pixels, width, height, stride, steps, scale))
 }
 
@@ -203,6 +208,7 @@ mod tests {
         // One opaque red pixel, inverted: cyan; an unknown kind is skipped.
         let mut pixels = [255u8, 0, 0, 255];
         let (kinds, amounts, zeros, colors) = ([5, 99, -1], [1.0f32; 3], [0.0f32; 3], [0i32; 3]);
+        // SAFETY: the pixel and the three-entry arrays outlive the call.
         let done = unsafe {
             twc_filter_pixels(
                 pixels.as_mut_ptr(),
@@ -223,6 +229,7 @@ mod tests {
 
         // Only unknown kinds: nothing to do.
         let mut same = [10u8, 20, 30, 255];
+        // SAFETY: the pixel and the one-entry arrays outlive the call.
         let done = unsafe {
             twc_filter_pixels(
                 same.as_mut_ptr(),
@@ -243,6 +250,7 @@ mod tests {
         // A drop shadow's colour is ARGB: an opaque blue shadow under a transparent pixel.
         let mut clear = [0u8; 4];
         let blue = 0xff0000ffu32 as i32;
+        // SAFETY: as above.
         unsafe {
             twc_filter_pixels(
                 clear.as_mut_ptr(),
@@ -262,6 +270,7 @@ mod tests {
 
         // Null buffers and empty sizes leave everything alone.
         assert_eq!(
+            // SAFETY: a null buffer is accepted.
             unsafe {
                 twc_filter_pixels(
                     std::ptr::null_mut(),
@@ -280,6 +289,7 @@ mod tests {
             1
         );
         assert_eq!(
+            // SAFETY: a null array is accepted.
             unsafe {
                 twc_filter_pixels(
                     pixels.as_mut_ptr(),

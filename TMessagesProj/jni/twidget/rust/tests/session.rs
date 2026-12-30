@@ -172,21 +172,28 @@ TelegramWidget.copyText; console.log('booted');</script>"#;
     assert!(!records.is_empty(), "no frame recorded; {text}");
     assert_eq!(records[0].0, 640, "the frame is the widget's width in device px");
 
-    // The interval's text changes reach the renderer: more frames once it painted them.
+    // The interval's text changes reach the renderer: more frames once it painted them, and the probe answers from
+    // inside the widget. The time they take is the machine's (a loaded one runs the timers late).
     let before = records.len();
-    for _ in 0..30 {
-        tws_tick(id, ms, 1, 1, 1);
-        ms += 16.0;
-        std::thread::sleep(Duration::from_millis(16));
+    let probe = || {
+        let mut answer = Vec::<u8>::new();
+        let code = b"document.getElementById('a').textContent";
+        // SAFETY: the code and `answer` live in this frame; `put` appends to the Vec it is given.
+        unsafe { tws_probe(id, bytes(code), TwsSink { ctx: (&raw mut answer).cast(), put: Some(put) }) };
+        String::from_utf8_lossy(&answer).into_owned()
+    };
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let mut text = String::new();
+    while (text != "tick 3" || RECORDS.lock().unwrap().len() <= before) && Instant::now() < deadline {
+        for _ in 0..10 {
+            tws_tick(id, ms, 1, 1, 1);
+            ms += 16.0;
+            std::thread::sleep(Duration::from_millis(16));
+        }
+        text = probe();
     }
+    assert_eq!(text, "tick 3");
     assert!(RECORDS.lock().unwrap().len() > before, "the widget's later changes were not painted");
-
-    // The probe answers from inside the widget.
-    let mut answer = Vec::<u8>::new();
-    let code = b"document.getElementById('a').textContent";
-    // SAFETY: the code and `answer` live in this frame; `put` appends to the Vec it is given.
-    unsafe { tws_probe(id, bytes(code), TwsSink { ctx: (&raw mut answer).cast(), put: Some(put) }) };
-    assert_eq!(String::from_utf8_lossy(&answer), "tick 3");
 
     tws_destroy(id);
     assert_eq!(tws_live_sessions(), 0);
@@ -196,4 +203,28 @@ TelegramWidget.copyText; console.log('booted');</script>"#;
         std::thread::sleep(Duration::from_millis(10));
     }
     assert_eq!(*RELEASED.lock().unwrap(), 1);
+}
+
+static RELEASED_WITHOUT_SESSION: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+unsafe extern "C" fn count_release(_: *mut c_void) {
+    RELEASED_WITHOUT_SESSION.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+}
+
+#[test]
+fn a_create_without_parameters_still_releases_the_host() {
+    let host = TwsHost {
+        ctx: std::ptr::null_mut(),
+        renderer: TwrBackend { create_font, delete_font, text_width, load_image, canvas_run, canvas_read, canvas_release },
+        signal,
+        state,
+        layer,
+        selectable_text,
+        record,
+        intl,
+        release: count_release,
+    };
+    // SAFETY: null parameters are accepted; `host` lives in this frame; a null sink is nothing to call.
+    let id = unsafe { tws_create(std::ptr::null(), &host, TwsSink { ctx: std::ptr::null_mut(), put: None }) };
+    assert_eq!((id, RELEASED_WITHOUT_SESSION.load(std::sync::atomic::Ordering::SeqCst)), (0, 1));
 }

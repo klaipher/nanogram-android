@@ -23,12 +23,16 @@ Newest first: version, build number, date, commit; what changed and how.
 - **Stricter handling of edge cases in native code** (2026-12-30; syntax check for arm64, no app build): call
   signaling data, datacenter choice, link decoding and two log lines (`org_telegram_messenger_voip_Instance.cpp`,
   `tgnet/ConnectionsManager.cpp`, `gifvideo.cpp`).
+- **Widget engine wrappers: overflow checks and tighter unsafe code** (2026-12-30): `jni/twidget/rust/Cargo.toml` turns integer overflow checks on for the engine's twidget crates on 64-bit too (the 32-bit ABIs already had them), so a wrapped size stops that widget instead of going on. Measured on the renderer's benchmark (M4): 0.3 to 0.8 % more instructions, +20 KB; Nova and its parser are unchanged. Both wrappers (`rust`, `client`) now deny undocumented or multiple-operation unsafe blocks; a `tws_create` without parameters releases the host, as the header says. The engine wrapper keeps the bridge's context as a pointer instead of an address, which removes two of its four `unsafe impl`s. Its session test waits for the widget instead of a fixed half second. Host tests pass (also with AddressSanitizer and ThreadSanitizer), the wrappers type-check for all four ABIs, nothing built for Android.
 - **Large conference calls: less work for every join and leave** (2026-12-30): `jni/tde2e/bridge.cpp` sets the tde2e
   library to log errors only. `ConferenceCall.java` builds its `call_describe*` and state log lines only when logs are
   on (they were computed and thrown away), and `reset()` releases the call's key together with the call. Host build of
   the pinned library on an M4, 400 broadcasts of 200 participants: the library's own log took 370 M of 534 M
   instructions. The bridge passes a syntax check for arm64, armv7 and x86-64; the Java file was not compiled here, no
   call made.
+- **Wallet: integer overflow checks** (2026-12-30): `jni/rust-bundle/Cargo.toml` turns them on for gram-wallet, wallet-engine, ton, ton_core and ton-connect-core, so an amount or length from a contract or link that would wrap ends in a stop. Measured on an M4 while parsing cells and links: 0.6 to 1.0 % more instructions. The wallet's tests and 1 million fuzz runs with the checks on reach none. Not built for Android.
+- **Rust network engine: integer overflow checks** (2026-12-30): `jni/rust-bundle/Cargo.toml` turns them on for
+  mtproto-core, mtproto-engine and mtproto-ffi. Measured on an M4: at most 0.7% more instructions. Not built here.
 - **Stricter checks of video files and livestream video** (2026-12-30): new `jni/ffmpeg_limits.h`, used by
   `gifvideo.cpp` and `ffmpeg_jni.cc`, and the same in `voip/broadcast/BroadcastVideoDecoder.cpp`: the software video
   decoders limit the picture size they accept. Thumbnails and seek previews of 8K phone recordings keep working.

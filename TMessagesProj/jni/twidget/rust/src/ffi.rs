@@ -8,7 +8,7 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use crate::backend::{self, Host, TwsBytes, TwsHost, TwsPlatform, TwsSink};
+use crate::backend::{self, Host, HostCell, TwsBytes, TwsHost, TwsPlatform, TwsSink};
 use crate::render::Control;
 use crate::session::{self, Create};
 use crate::{flags, install_panic_log, log_error};
@@ -47,8 +47,9 @@ pub unsafe extern "C" fn tws_init(platform: *const TwsPlatform) {
 /// The buffers are valid for the call (see the module's note).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn tws_register_resources(key: TwsBytes, sandbox: TwsBytes, validator: TwsBytes, renderer: TwsBytes) {
-    // SAFETY: the caller's contract.
-    guarded((), || unsafe { session::register_resources(key.to_vec(), sandbox.to_vec(), validator.to_vec(), renderer.to_vec()) });
+    // SAFETY: the caller's contract for each of the four buffers.
+    let [key, sandbox, validator, renderer] = [key, sandbox, validator, renderer].map(|b| unsafe { b.to_vec() });
+    guarded((), || session::register_resources(key, sandbox, validator, renderer));
 }
 
 /// What WidgetSandboxNative#create passes, as bytes.
@@ -87,29 +88,36 @@ pub unsafe extern "C" fn tws_prepare(key: TwsBytes) {
 /// `host`'s callbacks stay callable from any thread until `release`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn tws_create(params: *const TwsCreate, host: *const TwsHost, error: TwsSink) -> i64 {
-    // SAFETY: the caller's contract; both structs are copied.
-    let (Some(p), Some(host)) = (unsafe { params.as_ref() }.copied(), unsafe { host.as_ref() }.copied()) else {
+    // SAFETY: the caller's contract; the struct is copied.
+    let params = unsafe { params.as_ref() }.copied();
+    // SAFETY: the caller's contract; the struct is copied.
+    let host = unsafe { host.as_ref() }.copied().map(Host::new);
+    let (Some(p), Some(host)) = (params, host) else {
+        // The bridge frees a session's context in `release`, also when there is no session.
+        if let Some(host) = host {
+            guarded((), || drop(HostCell::new(host)));
+        }
         // SAFETY: the caller's contract.
         unsafe { error.put(b"no parameters") };
         return 0;
     };
-    // SAFETY: the caller's contract for the buffers of `params`.
-    let c = unsafe {
-        Create {
-            key: p.key.to_vec(),
-            html: p.html.to_vec(),
-            theme: p.theme.to_vec(),
-            width: p.width,
-            dpr: p.dpr,
-            cpu_multiplier: p.cpu_multiplier,
-            locale: p.locale.to_vec(),
-            storage: p.storage.to_vec(),
-            sdk: p.sdk.to_vec(),
-            stopped_label: p.stopped_label.to_vec(),
-            visible: p.visible != 0,
-        }
+    let buffers = [p.key, p.html, p.theme, p.locale, p.storage, p.sdk, p.stopped_label];
+    // SAFETY: the caller's contract for each buffer of `params`.
+    let [key, html, theme, locale, storage, sdk, stopped_label] = buffers.map(|b| unsafe { b.to_vec() });
+    let c = Create {
+        key,
+        html,
+        theme,
+        width: p.width,
+        dpr: p.dpr,
+        cpu_multiplier: p.cpu_multiplier,
+        locale,
+        storage,
+        sdk,
+        stopped_label,
+        visible: p.visible != 0,
     };
-    let made = catch_unwind(AssertUnwindSafe(|| session::create(c, Host::new(host))));
+    let made = catch_unwind(AssertUnwindSafe(|| session::create(c, host)));
     match made {
         Ok(Ok(id)) => id,
         Ok(Err(why)) => {

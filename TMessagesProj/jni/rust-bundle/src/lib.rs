@@ -2,6 +2,8 @@
 //! their `#[no_mangle]` C APIs (tlottie_*, tinyasr_*, tinylid_*, mt_*, twc_*, and Wallet Engine's UniFFI scaffolding)
 //! into the archive, with a single copy of the standard library under all of them.
 
+#![forbid(unsafe_code)]
+
 extern crate gram_wallet;
 extern crate mtproto_engine_ffi;
 extern crate tinyasr;

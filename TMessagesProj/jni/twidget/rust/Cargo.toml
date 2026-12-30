@@ -55,3 +55,66 @@ codegen-units = 1
 # Nova catches a panic and ends only the script; this crate's entries catch theirs and stop only the renderer or the
 # session. Both need unwinding.
 panic = "unwind"
+
+# A widget is a stranger's program and page: integer overflow in the engine's own crates panics (the entry or the
+# session's thread catches it and only that widget stops) instead of wrapping, on every ABI (build_twidget_rust.sh
+# turns it on for the whole library on the 32-bit ones). Measured on the renderer's benchmark (seven scenes, M4,
+# fat LTO): 0.3-0.8 % more instructions, +20 KB. Nova and its parser keep the build's setting.
+[profile.release.package.twidget_animations]
+overflow-checks = true
+[profile.release.package.twidget_base64]
+overflow-checks = true
+[profile.release.package.twidget_bundle_stamp]
+overflow-checks = true
+[profile.release.package.twidget_canvas]
+overflow-checks = true
+[profile.release.package.twidget_compositor]
+overflow-checks = true
+[profile.release.package.twidget_computed_style]
+overflow-checks = true
+[profile.release.package.twidget_cpu_budget]
+overflow-checks = true
+[profile.release.package.twidget_css]
+overflow-checks = true
+[profile.release.package.twidget_cstd]
+overflow-checks = true
+[profile.release.package.twidget_document]
+overflow-checks = true
+[profile.release.package.twidget_encode]
+overflow-checks = true
+[profile.release.package.twidget_ends]
+overflow-checks = true
+[profile.release.package.twidget_engine]
+overflow-checks = true
+[profile.release.package.twidget_events]
+overflow-checks = true
+[profile.release.package.twidget_gesture]
+overflow-checks = true
+[profile.release.package.twidget_host]
+overflow-checks = true
+[profile.release.package.twidget_intl]
+overflow-checks = true
+[profile.release.package.twidget_js]
+overflow-checks = true
+[profile.release.package.twidget_json]
+overflow-checks = true
+[profile.release.package.twidget_litehtml]
+overflow-checks = true
+[profile.release.package.twidget_paint]
+overflow-checks = true
+[profile.release.package.twidget_remote]
+overflow-checks = true
+[profile.release.package.twidget_renderer]
+overflow-checks = true
+[profile.release.package.twidget_rust]
+overflow-checks = true
+[profile.release.package.twidget_sdk_policy]
+overflow-checks = true
+[profile.release.package.twidget_server]
+overflow-checks = true
+[profile.release.package.twidget_shadow]
+overflow-checks = true
+[profile.release.package.twidget_stream]
+overflow-checks = true
+[profile.release.package.twidget_wire]
+overflow-checks = true

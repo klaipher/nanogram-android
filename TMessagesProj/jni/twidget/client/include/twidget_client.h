@@ -26,8 +26,8 @@ double twc_arbiter_hold_deadline(int64_t id);
 
 // twidget's CPU filter pass: a FilterPush's filters (display_list.h's Filter: kind, amount, x, y, ARGB, as `count`
 // entries of parallel arrays) over `height` rows of `width` premultiplied R, G, B, A pixels `stride` bytes apart, in
-// place; `scale` px per CSS px. `pixels` holds `stride * height` bytes. Returns 0 when the memory for the pass was
-// not there (the pixels as they were), else 1.
+// place; `scale` px per CSS px. `pixels` holds `stride * height` bytes, which no array overlaps; nothing else changes
+// any of them during the call. Returns 0 when the memory for the pass was not there (the pixels as they were), else 1.
 int32_t twc_filter_pixels(uint8_t *pixels, int32_t width, int32_t height, size_t stride, const int32_t *kinds,
                           const float *amounts, const float *xs, const float *ys, const int32_t *colors, size_t count,
                           float scale);

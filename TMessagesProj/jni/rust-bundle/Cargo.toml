@@ -29,3 +29,25 @@ lto = "fat"
 panic = "abort"
 debug = false
 incremental = false
+
+# The MTProto engine reads bytes of strangers: integer overflow in its crates stops the app instead of wrapping,
+# as in the engine's own workspace and its Bazel BUILD.
+[profile.release.package.mtproto-core]
+overflow-checks = true
+[profile.release.package.mtproto-engine]
+overflow-checks = true
+[profile.release.package.mtproto-ffi]
+overflow-checks = true
+
+# The wallet reads contracts, links and dApp requests of strangers and adds up amounts: its crates stop on an overflow
+# too. Measured on cell and link parsing (M4): 0.6-1.0 % more instructions, no larger.
+[profile.release.package.gram-wallet]
+overflow-checks = true
+[profile.release.package.wallet-engine]
+overflow-checks = true
+[profile.release.package.ton]
+overflow-checks = true
+[profile.release.package.ton_core]
+overflow-checks = true
+[profile.release.package.ton-connect-core]
+overflow-checks = true

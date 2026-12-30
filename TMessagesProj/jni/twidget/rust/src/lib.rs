@@ -10,7 +10,7 @@
 //! Every entry catches a panic: a session that panicked keeps running as far as it can and the entry answers its
 //! failure; a panic never unwinds into C++.
 
-#![deny(unsafe_op_in_unsafe_fn)]
+#![deny(unsafe_op_in_unsafe_fn, clippy::undocumented_unsafe_blocks, clippy::multiple_unsafe_ops_per_block)]
 
 mod backend;
 #[doc(hidden)]
