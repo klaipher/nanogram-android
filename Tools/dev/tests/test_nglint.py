@@ -96,6 +96,13 @@ class Repository(unittest.TestCase):
             (root / "A.java").write_text(silent + "int x = 0;\n")
             self.assertEqual(nglint.remembered_warnings(store, root), [])
 
+    def test_c_files_with_lines_of_ours_print_their_warnings(self):
+        jni = "TMessagesProj/jni/"
+        cmake = (nglint.ROOT / jni / "CMakeLists.txt").read_text()
+        shown = cmake.split("list(REMOVE_ITEM NATIVE_LIB_UPSTREAM_C", 1)[1].split(")", 1)[0].split()
+        ours = [path for path in nglint.our_lines(nglint.upstream_base(), [f"{jni}*.c"]) if not path.startswith(nglint.SKIPPED)]
+        self.assertEqual(sorted(ours), sorted(jni + name for name in shown))
+
     def test_a_personal_git_configuration_does_not_hide_our_lines(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()
