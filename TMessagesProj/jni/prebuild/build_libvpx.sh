@@ -373,7 +373,8 @@ EOF
         fi
     done
 
-    local destination="$(abi_output_dir "$abi")/libvpx.a"
+    local destination
+    destination="$(abi_output_dir "$abi")/libvpx.a"
     copy_archive "$prefix/lib/libvpx.a" "$destination"
     echo "==> $destination"
 }

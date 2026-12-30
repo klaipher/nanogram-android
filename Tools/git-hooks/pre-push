@@ -1,7 +1,9 @@
 #!/bin/sh
 # Nanogram for Android pre-push gate. Installed by `Tools/dev/ng setup` (core.hooksPath).
 # Every push first checks the shared-library pins against shared/shared-libraries.json (klaipher/nanogram-deps).
-# Product code changes then run `ng check` (arm64 debug build + unit tests); docs/tools-only pushes skip it.
+# Every changed file is judged by `ng lint`. Product code changes then run `ng check` (arm64 debug build + unit tests);
+# docs/tools-only pushes skip it. A product push without CHANGELOG.md / NANOGRAM-CHANGES.md needs a commit that carries
+# a `No-changelog: <reason>` trailer.
 root="$(git rev-parse --show-toplevel)" || exit 1
 if [ "${NG_PRE_PUSH_SHARED:-1}" != 0 ]; then
   if [ ! -f "$root/shared/check_shared.py" ]; then
@@ -16,15 +18,36 @@ fi
 zero=0000000000000000000000000000000000000000
 need_check=0
 records_touched=0
-while read -r local_ref local_sha remote_ref remote_sha; do
+records_excused=0
+changed=""
+while read -r _ local_sha _ remote_sha; do
   [ "$local_sha" = "$zero" ] && continue
   if [ "$remote_sha" = "$zero" ]; then range="$local_sha --not --remotes"; else range="$remote_sha..$local_sha"; fi
+  # shellcheck disable=SC2086 # ignored: range is several rev-list arguments.
   files=$(git rev-list $range | while read -r c; do git diff-tree --no-commit-id --name-only -r "$c"; done | sort -u)
+  changed=$(printf '%s\n%s' "$changed" "$files")
+  # shellcheck disable=SC2086 # ignored: range is several rev-list arguments.
+  reasons=$(git log --format='%(trailers:key=No-changelog,valueonly)' $range)
+  [ -n "$reasons" ] && records_excused=1
+  # The lint reads the working tree, so what is pushed has to be what is checked out.
+  # shellcheck disable=SC2086 # ignored: one path per line, and no path of this repository has spaces.
+  git diff --quiet --ignore-submodules "$local_sha" -- $files || {
+    echo "pre-push: the checked-out files differ from the pushed commit; push stopped" >&2
+    exit 1
+  }
   echo "$files" | grep -q -v -E '^(docs/|Tools/|README|CHANGELOG\.md|NANOGRAM-CHANGES\.md|AGENTS\.md|CLAUDE\.md|\.gitignore$)' && need_check=1
   echo "$files" | grep -q -E '^(CHANGELOG\.md|NANOGRAM-CHANGES\.md)$' && records_touched=1
 done
+if [ "$need_check" = 1 ] && [ "$records_touched" = 0 ] && [ "$records_excused" = 0 ]; then
+  echo "pre-push: product code changed but CHANGELOG.md / NANOGRAM-CHANGES.md did not; update them or add a 'No-changelog: <reason>' trailer; push stopped" >&2
+  exit 1
+fi
+present=$(printf '%s\n' "$changed" | sort -u | while read -r f; do [ -n "$f" ] && [ -f "$root/$f" ] && printf '%s\n' "$root/$f"; done)
+if [ -n "$present" ]; then
+  # shellcheck disable=SC2086 # ignored: one path per line, and no path of this repository has spaces.
+  (cd "$root" && env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE "$root/Tools/dev/ng" lint $present) || exit 1
+fi
 if [ "$need_check" = 1 ]; then
-  [ "$records_touched" = 1 ] || echo "pre-push: warning: product code changed but CHANGELOG.md / NANOGRAM-CHANGES.md were not updated" >&2
   # Git exports GIT_DIR (and friends) to hooks in linked worktrees; `ng` runs `git -C <submodule>` and would read the
   # superproject's repository instead of the submodule's.
   for var in $(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$var"; done

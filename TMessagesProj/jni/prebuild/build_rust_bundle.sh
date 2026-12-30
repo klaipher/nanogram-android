@@ -15,8 +15,8 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
-bundle_dir=$(CDPATH= cd -- "$SCRIPT_DIR/../rust-bundle" && pwd)
-jni_dir=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
+bundle_dir=$(CDPATH='' cd -- "$SCRIPT_DIR/../rust-bundle" && pwd)
+jni_dir=$(CDPATH='' cd -- "$SCRIPT_DIR/.." && pwd)
 profile=release
 
 for source in tlottie tinyasr tinylid wallet-engine gram-wallet mtproto-engine/crates/mtproto-ffi twidget/client \
@@ -52,7 +52,7 @@ missing_targets=
 installed_targets=$(rustup target list --toolchain "$toolchain" --installed)
 for abi in $ABIS; do
   target=$(rust_target_of "$abi")
-  if ! printf '%s\n' "$installed_targets" | grep -qx "$target"; then
+  if ! grep -qx "$target" <<<"$installed_targets"; then
     missing_targets="$missing_targets $target"
   fi
 done
@@ -64,7 +64,7 @@ fi
 
 target_dir=${CARGO_TARGET_DIR:-"$bundle_dir/target"}
 mkdir -p "$target_dir"
-target_dir=$(CDPATH= cd -- "$target_dir" && pwd)
+target_dir=$(CDPATH='' cd -- "$target_dir" && pwd)
 export CARGO_TARGET_DIR="$target_dir"
 
 objcopy="$NDK_TOOLCHAIN/bin/llvm-objcopy"
@@ -105,7 +105,7 @@ for abi in $ABIS; do
   # aes_armv8: the aes crate's ARMv8 Crypto Extensions (every arm64 Android device has them, and the crate checks
   # at run time); without it AES runs in software, about 15 times slower.
   unset RUSTFLAGS
-  CARGO_ENCODED_RUSTFLAGS=
+  CARGO_ENCODED_RUSTFLAGS=''
   append_rustflag() {
     if [ -n "$CARGO_ENCODED_RUSTFLAGS" ]; then
       CARGO_ENCODED_RUSTFLAGS="$CARGO_ENCODED_RUSTFLAGS$(printf '\037')"

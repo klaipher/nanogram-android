@@ -116,11 +116,14 @@ export CFLAGS CXXFLAGS
 # FFMPEG_CONFIGURATION and vpx_config stay byte-identical; only make/meson compile steps go through the launcher.
 # ng exports NANOGRAM_CCACHE together with CCACHE_DIR/CCACHE_NOHASHDIR/CCACHE_SLOPPINESS and no CCACHE_BASEDIR (a
 # basedir rewrites absolute paths and would change __FILE__ in the objects).
+# shellcheck disable=SC2034 # ignored: read by the scripts that source this file.
 CCACHE_LAUNCHER="${NANOGRAM_CCACHE:-}"
 
 # Pass these explicitly to CMake projects. Some projects/cache setups do not
 # reliably preserve environment CFLAGS/CXXFLAGS across configure steps.
+# shellcheck disable=SC2034 # ignored: read by the scripts that source this file.
 CMAKE_REPRO_C_FLAGS="$CFLAGS"
+# shellcheck disable=SC2034 # ignored: read by the scripts that source this file.
 CMAKE_REPRO_CXX_FLAGS="$CXXFLAGS"
 
 # Normalize environment data that can otherwise leak into generated files or

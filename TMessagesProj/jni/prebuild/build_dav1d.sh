@@ -255,7 +255,8 @@ build_dav1d_for_abi() {
 
     # Make SDK-provided Ninja visible to Meson on macOS without changing the
     # selected backend or any compilation parameter.
-    local meson_path="$(dirname "$NINJA_BIN"):$PATH"
+    local meson_path
+    meson_path="$(dirname "$NINJA_BIN"):$PATH"
     if ! env PATH="$meson_path" meson setup "$build_dir" "$DAV1D_SOURCE_DIR" \
         --cross-file "$cross_file" \
         --prefix "$prefix" \

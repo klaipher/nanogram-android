@@ -42,6 +42,7 @@ android {
 
     lint {
         disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
+        // ignored: upstream's setting, release builds skip lintVital; nothing here runs Android lint.
         checkReleaseBuilds = false
     }
 

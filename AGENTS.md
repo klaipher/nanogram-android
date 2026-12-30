@@ -12,7 +12,7 @@ Nanogram for Android: a fork of Telegram for Android (klaipher/nanogram-android)
 - Work in your own worktree and branch under `~/Projects/wt/`. A fresh worktree needs `git submodule update --init --recursive --depth 1 --jobs 8` before the pre-push hook (`ng check`) can build.
 - Commit with explicit paths; never `git add -A` or `commit -a`, which can stage a submodule pin by accident.
 - Every behaviour change updates `CHANGELOG.md` (`## Unreleased`: what and how, with commit) and, when it changes how we differ from upstream, `NANOGRAM-CHANGES.md`. Public notes are short: which part got better, never how.
-- **Nothing is ignored:** whoever sees a warning, lint finding, swallowed exception, failing test or stale baseline entry fixes it in the same round, however old it is and whoever wrote it (upstream and vendored code too). An exception is one place with a written reason.
+- **Nothing is ignored:** whoever sees a warning, lint finding, swallowed exception, failing test or stale baseline entry fixes it in the same round, however old it is and whoever wrote it (upstream and vendored code too). An exception is one place with a written reason (`ignored: <why>`; `Tools/dev/ng lint` judges every line of ours in a changed file, the pre-push hook runs it).
 - Builds need at least 25 GB free; `ng prune` first.
 
 ## Development pipeline (full text: [shared/development-pipeline.md](shared/development-pipeline.md))
@@ -22,7 +22,7 @@ at the end; fix what it shows; push through the hooks (`Tools/git-hooks/pre-push
 
 ## Commands
 
-All through `Tools/dev/ng` (`ng --help`): `setup`, `doctor`, `prebuild`, `build`, `install`, `release`, `signing init`, `check`, `profile`, `prune`, `metrics`.
+All through `Tools/dev/ng` (`ng --help`): `setup`, `doctor`, `prebuild`, `build`, `install`, `release`, `signing init`, `lint`, `check`, `profile`, `prune`, `metrics`.
 `shared/tools/branch_audit.py` lists unmerged branches and worktrees.
 
 ## Code style

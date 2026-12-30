@@ -102,10 +102,11 @@ for abi in $ABIS; do
     echo
     echo "==> Building Opus $OPUS_VERSION (float, OSCE + BWE, deep PLC, DRED; weights compiled in) for $abi (API=$API)"
 
+    # ignored: -w is for the vendor sources only, this build compiles no code of ours.
     # Appended to CMAKE_C_FLAGS_RELEASE (the shared file says so), not to CMAKE_C_FLAGS. -w: the vendor code's warnings
     # are not ours. -ffast-math is not used: the float build is the one iOS and macOS ship and the one the models were
     # verified against.
-    # shellcheck disable=SC2086
+    # shellcheck disable=SC2086 # ignored: the option lists are split into words on purpose.
     "$CMAKE_BIN" \
         -S "$OPUS_BUILD_SRC" \
         -B "$ABI_BUILD" \

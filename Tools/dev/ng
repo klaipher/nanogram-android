@@ -9,7 +9,9 @@
   ng release --notes FILE [--private-notes FILE] [--build-number N] [--skip-build] [--dry-run]
                                  signed release APK -> update.json -> GitHub releases (see docs/nanogram/releases.md)
   ng signing init                create the release keystore in ~/.config/nanogram-android/signing
-  ng check                       pre-push gate: unit tests + arm64 debug build
+  ng lint [FILES] [--all]        fail on every finding in our code (Tools/dev/nglint.py); default: files changed
+                                 against origin/main
+  ng check                       pre-push gate: lint, unit tests + arm64 debug build, warnings in our lines
   ng profile [--serial S]        regenerate the ART baseline + startup profile on the running emulator
   ng prune [--max-gb N] [--dry-run]
   ng metrics                     show recorded build timings and sizes
@@ -31,6 +33,9 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+# ignored: E402, the sibling modules need the path set above.
+import nglint  # noqa: E402
+# ignored: E402, the sibling modules need the path set above.
 import ngrelease  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -88,6 +93,7 @@ def java_home() -> Path | None:
         if out.returncode == 0 and out.stdout.strip():
             return Path(out.stdout.strip())
     except FileNotFoundError:
+        # ignored: only macOS has java_home; None makes the caller say which JDK to install.
         pass
     return None
 
@@ -221,12 +227,12 @@ def cmd_doctor(_: argparse.Namespace) -> None:
             print(f"rust targets MISSING: rustup target add --toolchain {TC['rust']} {' '.join(miss)}")
         else:
             print("rust targets ok")
-    for tool in ("ccache", "ninja", "cmake", "adb"):
+    for tool in ("ccache", "ninja", "cmake", "adb", "ruff", "shellcheck"):
         print(f"{tool:<12} {shutil.which(tool) or 'not on PATH'}")
     if shutil.which("ccache"):
         env = base_env()
         out = subprocess.run(["ccache", "-s"], env=env, capture_output=True, text=True).stdout
-        print("ccache       " + " | ".join(l.strip() for l in out.splitlines() if "Hits" in l or "Cache size" in l))
+        print("ccache       " + " | ".join(row.strip() for row in out.splitlines() if "Hits" in row or "Cache size" in row))
     print(f"api creds    {'own (from iOS config)' if IOS_CREDS.exists() else 'MISSING (upstream defaults)'}")
     print(f"signing      {'ok' if (CONFIG / 'signing' / 'signing.properties').exists() else 'MISSING (ng signing init)'}")
     print(f"FCM config   {'ok (release builds only; debug .beta has no Firebase app)' if (CONFIG / 'google-services.json').exists() else 'MISSING (push off: owner creates Firebase project)'}")
@@ -642,7 +648,28 @@ def cmd_signing(a: argparse.Namespace) -> None:
 
 # ---------------------------------------------------------------- check / prune / metrics
 
+def report(findings: list[tuple[str, str, int, str]]) -> None:
+    for path, rule, line, text in findings:
+        print(f"{path}:{line}: {rule}: {text}", file=sys.stderr)
+    if findings:
+        die(f"lint: {len(findings)} finding(s); fix each, or write `ignored: <reason>` at that place")
+
+
+def cmd_lint(a: argparse.Namespace) -> None:
+    paths = [str(Path(p).resolve().relative_to(ROOT)) for p in a.files]
+    if not paths and not a.all:
+        changed = git_out("diff", "--name-only", "--ignore-submodules", "origin/main...HEAD").split("\n")
+        changed += git_out("diff", "--name-only", "--ignore-submodules", "HEAD").split("\n")
+        paths = sorted({p for p in changed if p and (ROOT / p).is_file()})
+        if not paths:
+            info("lint: nothing changed against origin/main")
+            return
+    report(nglint.lint(None if a.all else paths))
+    info("lint ok")
+
+
 def cmd_check(_: argparse.Namespace) -> None:
+    report(nglint.lint())
     disk_guard()
     env = base_env()
     secret_env(env, release=False)
@@ -654,6 +681,10 @@ def cmd_check(_: argparse.Namespace) -> None:
     record("check" if rc == 0 else "check-FAILED", time.time() - t0, {})
     if rc != 0:
         die(f"check failed; log {LOGS / 'check.log'}")
+    warnings = nglint.build_warnings((LOGS / "check.log").read_text(errors="replace"))
+    if warnings:
+        print("\n".join(warnings), file=sys.stderr)
+        die(f"check: {len(warnings)} compiler warning(s) in our lines; log {LOGS / 'check.log'}")
     info("check ok")
 
 
@@ -718,6 +749,7 @@ def dir_size(p: Path) -> int:
             try:
                 total += os.lstat(os.path.join(root, f)).st_size
             except OSError:
+                # ignored: a file removed while the cache is measured has no size.
                 pass
     return total
 
@@ -806,6 +838,10 @@ def main() -> None:
     p = sub.add_parser("signing")
     p.add_argument("action", choices=["init"])
     p.set_defaults(fn=cmd_signing)
+    p = sub.add_parser("lint")
+    p.add_argument("files", nargs="*")
+    p.add_argument("--all", action="store_true", help="every file that differs from upstream")
+    p.set_defaults(fn=cmd_lint)
     sub.add_parser("check").set_defaults(fn=cmd_check)
     p = sub.add_parser("profile")
     p.add_argument("--serial", help="adb serial when several devices are connected")

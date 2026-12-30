@@ -27,7 +27,8 @@ INCLUDE_DIR="$(cd "$INCLUDE_DIR" && pwd)"
 
 # The app adapter links the engine and reexports its UniFFI scaffolding: the bindings are generated from it.
 cd "$ADAPTER_DIR"
-export RUSTC="$(rustup which rustc)"
+RUSTC="$(rustup which rustc)"
+export RUSTC
 export CARGO_BUILD_JOBS="$JOBS"
 export CARGO_INCREMENTAL=0
 

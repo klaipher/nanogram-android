@@ -23,7 +23,7 @@ class OpusBuildScript(unittest.TestCase):
         self.assertIn("$OPUS_OSCE_C_FLAGS", BUILD_OPUS)
 
     def test_floating_point_and_no_fast_math(self):
-        code = "\n".join(l for l in BUILD_OPUS.splitlines() if not l.lstrip().startswith("#"))
+        code = "\n".join(line for line in BUILD_OPUS.splitlines() if not line.lstrip().startswith("#"))
         self.assertNotIn("FIXED_POINT", code)
         self.assertNotIn("-ffast-math", code)
 

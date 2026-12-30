@@ -73,6 +73,7 @@ def prebuild_dir(build_dir):
                     if value:
                         return value
     except OSError:
+        # ignored: without a CMake cache the message below says what to set.
         pass
     sys.exit("set NANOGRAM_PREBUILD_DIR to ng prebuild's directory")
 

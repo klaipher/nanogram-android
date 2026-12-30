@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# ignored: E402, the tool lives one directory up and needs the path set first.
 import ngrelease as r  # noqa: E402
 
 BADGING = """package: name='org.klaipher.nanogram' versionCode='33000009' versionName='13.2.2' compileSdkVersion='37'

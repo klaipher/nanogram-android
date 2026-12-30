@@ -19,6 +19,7 @@ REGISTRIES = {
 }
 
 
+# ignored: a checkout without submodules has no FFmpeg sources; ng check builds need them anyway.
 @unittest.skipUnless((FFMPEG / "ffbuild" / "version.sh").is_file(), "the FFmpeg submodule is not checked out")
 class FfmpegVersionFile(unittest.TestCase):
     """The patched copy has no .git, so the version comes from the release file that ffbuild/version.sh reads."""
@@ -43,6 +44,7 @@ class FfmpegVersionFile(unittest.TestCase):
         self.assertTrue('version+="-tg$patch_count"' in BUILD_FFMPEG)
 
 
+# ignored: a checkout without submodules has no FFmpeg sources; ng check builds need them anyway.
 @unittest.skipUnless((FFMPEG / "configure").is_file(), "the FFmpeg submodule is not checked out")
 class FfmpegComponents(unittest.TestCase):
     def test_every_selected_component_exists_in_the_pinned_ffmpeg(self):

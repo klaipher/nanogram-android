@@ -454,6 +454,7 @@ public class FileLog {
                     getInstance().streamWriter.write(getInstance().dateFormat.format(System.currentTimeMillis()) + " I/tmessages: " + message + "\n");
                     getInstance().streamWriter.flush();
                 } catch (Exception e) {
+                    // ignored: the log writer itself failed, so the system log is the only place left.
                     e.printStackTrace();
                 }
             });

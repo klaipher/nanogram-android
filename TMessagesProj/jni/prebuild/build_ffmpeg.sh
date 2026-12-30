@@ -437,14 +437,14 @@ build_ffmpeg_for_abi() {
         required_components+=(CONFIG_LIBVPX_VP8_DECODER CONFIG_LIBVPX_VP8_ENCODER)
     fi
     for component in "${required_components[@]}"; do
-        if ! grep -Eq "^#define[[:space:]]+$component[[:space:]]+1$" "$components_header"; then
+        if ! grep -Eq "^#define[[:space:]]+${component}[[:space:]]+1$" "$components_header"; then
             error "FFmpeg component is disabled for $abi: $component"
             popd >/dev/null
             return 1
         fi
     done
     for component in CONFIG_VP8_DECODER CONFIG_VP9_DECODER CONFIG_AV1_DECODER; do
-        if ! grep -Eq "^#define[[:space:]]+$component[[:space:]]+0$" "$components_header"; then
+        if ! grep -Eq "^#define[[:space:]]+${component}[[:space:]]+0$" "$components_header"; then
             error "Built-in FFmpeg decoder is unexpectedly enabled for $abi: $component"
             popd >/dev/null
             return 1

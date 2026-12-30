@@ -530,6 +530,7 @@ public class NanogramUpdater {
         private boolean finished;
 
         @Override
+        // ignored: the untyped Intent extra is what PackageInstaller sends.
         @SuppressWarnings("deprecation")
         public void onReceive(Context context, Intent intent) {
             final int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);

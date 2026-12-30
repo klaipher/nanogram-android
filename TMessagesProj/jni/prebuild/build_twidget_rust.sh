@@ -19,7 +19,7 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
-twidget_dir=$(CDPATH= cd -- "$SCRIPT_DIR/../twidget" && pwd)
+twidget_dir=$(CDPATH='' cd -- "$SCRIPT_DIR/../twidget" && pwd)
 crate_dir="$twidget_dir/rust"
 for required in "$crate_dir/Cargo.toml" "$twidget_dir/twidget/rust/crates/renderer/Cargo.toml" \
                 "$twidget_dir/widget-sandbox/packages/rust/crates/host/Cargo.toml" "$twidget_dir/nova-safe/nova_meter/Cargo.toml"; do
@@ -54,7 +54,7 @@ missing_targets=
 installed_targets=$(rustup target list --installed)
 for abi in $ABIS; do
   target=$(rust_target_of "$abi")
-  if ! printf '%s\n' "$installed_targets" | grep -qx "$target"; then
+  if ! grep -qx "$target" <<<"$installed_targets"; then
     missing_targets="$missing_targets $target"
   fi
 done
@@ -66,14 +66,14 @@ fi
 
 target_dir=${CARGO_TARGET_DIR:-"$crate_dir/target/android"}
 mkdir -p "$target_dir"
-target_dir=$(CDPATH= cd -- "$target_dir" && pwd)
+target_dir=$(CDPATH='' cd -- "$target_dir" && pwd)
 export CARGO_TARGET_DIR="$target_dir"
 
 # rustc records source, dependency and sysroot paths in object files. Give every machine the same virtual paths
 # so the archives do not depend on the checkout location or the user account (as build_rust_bundle.sh does).
 rust_sysroot=$("$RUSTC" --print sysroot)
 unset RUSTFLAGS
-CARGO_ENCODED_RUSTFLAGS=
+CARGO_ENCODED_RUSTFLAGS=''
 append_rustflag() {
   if [ -n "$CARGO_ENCODED_RUSTFLAGS" ]; then
     CARGO_ENCODED_RUSTFLAGS="$CARGO_ENCODED_RUSTFLAGS$(printf '\037')"
