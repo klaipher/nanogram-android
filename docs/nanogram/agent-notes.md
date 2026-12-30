@@ -17,6 +17,10 @@ A worktree needs `git submodule update --init --recursive --depth 1 --jobs 8` be
 
 `shared/` is klaipher/nanogram-deps (the same commit as iOS and macOS). `shared/shared-libraries.json` lists each shared library's single source and commit; a fix lands there first, then all three pins move the same day. The pre-push hook runs `python3 shared/check_shared.py --side android`. `shared/tools/branch_audit.py` lists unmerged branches and worktrees.
 
+## Lint and the pre-push hook
+
+`ng lint` (`Tools/dev/nglint.py`) judges every line of ours in a changed file, `ng lint --all` every file that differs from the last `Import upstream release` commit; an exception is an `ignored: <why>` comment at the place. The hook lints the pushed files, needs `CHANGELOG.md` or `NANOGRAM-CHANGES.md` in a product push (a `No-changelog: <why>` commit trailer excepts it) and needs the pushed files checked out unchanged. `ng check` also fails on javac, kotlinc and clang warnings in our lines. They are kept by file content in `~/.cache/nanogram-android/compiler-warnings.json`, because Gradle prints them only when it compiles. C files get upstream's `-w` except the ones named in `jni/CMakeLists.txt` (`NATIVE_LIB_UPSTREAM_C`): add a C file there when it gets a line of ours.
+
 ## Upstream's agent files
 
 `AGENTS.md` is ours, edited since 2026-12-20; the Android repository has no upstream `.claude/` or `.mcp.json`. If an upstream sync brings agent files, keep ours and review the new text.

@@ -17,35 +17,43 @@ if [ "${NG_PRE_PUSH_SHARED:-1}" != 0 ]; then
 fi
 zero=0000000000000000000000000000000000000000
 need_check=0
+product_changed=0
 records_touched=0
 records_excused=0
 changed=""
 while read -r _ local_sha _ remote_sha; do
   [ "$local_sha" = "$zero" ] && continue
-  if [ "$remote_sha" = "$zero" ]; then range="$local_sha --not --remotes"; else range="$remote_sha..$local_sha"; fi
-  # shellcheck disable=SC2086 # ignored: range is several rev-list arguments.
-  files=$(git rev-list $range | while read -r c; do git diff-tree --no-commit-id --name-only -r "$c"; done | sort -u)
+  if [ "$remote_sha" = "$zero" ]; then set -- "$local_sha" --not --remotes; else set -- "$remote_sha..$local_sha"; fi
+  commits=$(git rev-list "$@") || {
+    echo "pre-push: cannot list the pushed commits (git fetch first); push stopped" >&2
+    exit 1
+  }
+  if [ -z "$commits" ]; then
+    # A tag or a branch name for commits the remote already has: nothing new to judge, the build check still runs.
+    need_check=1
+    continue
+  fi
+  # -c: a merge counts with the files it changed against all its parents.
+  files=$(echo "$commits" | while read -r c; do git -c core.quotePath=false diff-tree -c --no-commit-id --name-only -r "$c"; done | sort -u)
+  [ -n "$files" ] || continue
   changed=$(printf '%s\n%s' "$changed" "$files")
-  # shellcheck disable=SC2086 # ignored: range is several rev-list arguments.
-  reasons=$(git log --format='%(trailers:key=No-changelog,valueonly)' $range)
-  [ -n "$reasons" ] && records_excused=1
+  [ -n "$(git log --format='%(trailers:key=No-changelog,valueonly)' "$@")" ] && records_excused=1
   # The lint reads the working tree, so what is pushed has to be what is checked out.
-  # shellcheck disable=SC2086 # ignored: one path per line, and no path of this repository has spaces.
-  git diff --quiet --ignore-submodules "$local_sha" -- $files || {
+  echo "$files" | tr '\n' '\0' | xargs -0 git diff --quiet --ignore-submodules "$local_sha" -- || {
     echo "pre-push: the checked-out files differ from the pushed commit; push stopped" >&2
     exit 1
   }
-  echo "$files" | grep -q -v -E '^(docs/|Tools/|README|CHANGELOG\.md|NANOGRAM-CHANGES\.md|AGENTS\.md|CLAUDE\.md|\.gitignore$)' && need_check=1
+  echo "$files" | grep -q -v -E '^(docs/|Tools/|README|CHANGELOG\.md|NANOGRAM-CHANGES\.md|AGENTS\.md|CLAUDE\.md|\.gitignore$)' && product_changed=1
   echo "$files" | grep -q -E '^(CHANGELOG\.md|NANOGRAM-CHANGES\.md)$' && records_touched=1
 done
-if [ "$need_check" = 1 ] && [ "$records_touched" = 0 ] && [ "$records_excused" = 0 ]; then
+if [ "$product_changed" = 1 ] && [ "$records_touched" = 0 ] && [ "$records_excused" = 0 ]; then
   echo "pre-push: product code changed but CHANGELOG.md / NANOGRAM-CHANGES.md did not; update them or add a 'No-changelog: <reason>' trailer; push stopped" >&2
   exit 1
 fi
+[ "$product_changed" = 1 ] && need_check=1
 present=$(printf '%s\n' "$changed" | sort -u | while read -r f; do [ -n "$f" ] && [ -f "$root/$f" ] && printf '%s\n' "$root/$f"; done)
 if [ -n "$present" ]; then
-  # shellcheck disable=SC2086 # ignored: one path per line, and no path of this repository has spaces.
-  (cd "$root" && env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE "$root/Tools/dev/ng" lint $present) || exit 1
+  (cd "$root" && printf '%s\n' "$present" | tr '\n' '\0' | env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE xargs -0 "$root/Tools/dev/ng" lint) || exit 1
 fi
 if [ "$need_check" = 1 ]; then
   # Git exports GIT_DIR (and friends) to hooks in linked worktrees; `ng` runs `git -C <submodule>` and would read the

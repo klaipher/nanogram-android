@@ -7,6 +7,7 @@ Upstream lines we did not touch are not judged. Every finding fails. One place i
 from __future__ import annotations
 
 import bisect
+import hashlib
 import io
 import json
 import re
@@ -18,11 +19,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 UPSTREAM_SUBJECT = "^Import upstream release"
 SKIPPED = ("TMessagesProj/jni/third_party/",)
-REASON = re.compile(r"(?://|#)[^\n]*?\bignored:\s*\S.{9,}")
+REASON = re.compile(r"(?://|#|<!--)[^\n]*?\bignored:\s*\S.{9,}")
 # Values that are wider than int: casting one away loses data for large files, long uptimes and 64-bit ids.
 WIDE = (r"(?:currentTimeMillis|nanoTime|elapsedRealtime|uptimeMillis|\.length\(\)|TotalSpace|FreeSpace|UsableSpace|getLong\("
         r"|[dD]ialog_?[iI]d|\b(?:user|chat|channel)_?[iI]d|[dD]ocument\.(?:id|size))")
-CATCH = re.compile(r"\bcatch\s*\(\s*(?:final\s+)?(?:(\w+)\s*:\s*[\w.]+|[\w.| ]+?\s+(\w+)|\.\.\.)\s*\)\s*\{")
+# Java and C++ `Type name`, Kotlin `name: Type`, C++ `const Type &` and `...`.
+CATCH = re.compile(r"\bcatch\s*\(\s*(?:(\w+)\s*:(?!:)[^()]*|[^()]*?[\w>][\s&*]+(\w+)|[^()]*)\s*\)\s*\{")
 HANDLED = re.compile(r"\b(?:FileLog|Log|NanogramLog)\s*\.|\bthrow\b|\.interrupt\(\)|\bfail\(|\bassert\w*\b")
 
 JAVA = {
@@ -43,7 +45,7 @@ RULES = {
         "ignored-test": r"@Ignore\b",
     },
     "rs": {
-        "allow": r"#!?\[allow\b",
+        "allow": r"#!?\[(?:allow|expect)\b|\bcfg_attr\([^\]]*\b(?:allow|expect)\(",
         "panic": r"\.(?:unwrap|expect)\(|\b(?:panic|unreachable|todo|unimplemented)!",
         "ignored-test": r"#\[ignore\b",
     },
@@ -52,8 +54,8 @@ RULES = {
         "narrowing": r"(?:\(int(?:32_t)?\)|static_cast<int(?:32_t)?>\()\s*[^;\n]*?" + WIDE,
     },
     "py": {
-        "suppress": r"#\s*(?:noqa|type:\s*ignore)",
-        "silent-except": r"\bexcept\s*:|\bexcept\b[^\n]*:\s*(?:#[^\n]*)?\n?\s*(?:pass|continue)\b",
+        "suppress": r"#\s*(?:noqa|(?:ruff|flake8):\s*noqa|pylint:\s*disable|type:\s*ignore)",
+        "silent-except": r"\bexcept\s*:|\bexcept\b[^\n]*:(?:\s*#[^\n]*)*\s*(?:pass|continue)\b|\bsuppress\(",
         "ignored-test": r"\bunittest\.skip\w*|\bskipTest\(",
     },
     "sh": {
@@ -62,6 +64,9 @@ RULES = {
         "errexit-off": r"\bset\s+\+e\b",
     },
     "build": {},
+    "toml": {"allow": r"=\s*\"allow\""},
+    "pro": {"warnings-off": r"^\s*-(?:dontwarn|dontnote|ignorewarnings)\b"},
+    "xml": {"suppress": r"\btools:ignore\s*=|\bseverity\s*=\s*\"ignore\""},
 }
 # Compiler and lint switches that hide findings, in build files of any kind.
 WARNINGS_OFF = (r"(?:FLAGS|flags|compile_options|cFlags|cppFlags)[^\n]*?(?<=[\s\"'])-w(?=[\s\"')]|$)|-Wno-[\w=-]+|-nowarn\b|--cap-lints"
@@ -79,7 +84,7 @@ def kind_of(path: str) -> str | None:
         return "build"
     ext = name.rsplit(".", 1)[-1]
     return {"java": "java", "kt": "kt", "rs": "rs", "py": "py", "sh": "sh",
-            "c": "c", "cc": "c", "cpp": "c", "h": "c", "hpp": "c"}.get(ext)
+            "c": "c", "cc": "c", "cpp": "c", "h": "c", "hpp": "c", "toml": "toml", "pro": "pro", "xml": "xml"}.get(ext)
 
 
 def git(*args: str, root: Path = ROOT) -> str:
@@ -97,9 +102,18 @@ def our_lines(base: str, paths: list[str] | None = None, root: Path = ROOT) -> d
     """Lines of the working tree that are not upstream's, per file."""
     lines: dict[str, set[int]] = {}
     current = None
-    for row in git("diff", "-U0", "--no-renames", "--ignore-submodules", base, "--", *(paths or []), root=root).split("\n"):
-        if row.startswith("+++ "):
-            current = row[6:] if row.startswith("+++ b/") else None
+    # Every option that a personal git configuration could change is given, or no line would be recognised as ours.
+    diff = git("-c", "core.quotePath=false", "diff", "-U0", "--no-color", "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/",
+               "--no-renames", "--ignore-submodules", base, "--", *(paths or []), root=root)
+    in_header = True
+    for row in diff.split("\n"):
+        if row.startswith("diff --git "):
+            in_header = True
+        if in_header and row.startswith("+++ "):
+            if row != "+++ /dev/null" and not row.startswith("+++ b/"):
+                raise SystemExit(f"ng lint: cannot read the path in {row!r}; rename the file")
+            current = row[6:].rstrip("\t") if row.startswith("+++ b/") else None
+            in_header = False
         elif row.startswith("@@") and current:
             match = re.search(r"\+(\d+)(?:,(\d+))?", row)
             start, count = int(match[1]), int(match[2] or 1)
@@ -110,10 +124,46 @@ def our_lines(base: str, paths: list[str] | None = None, root: Path = ROOT) -> d
     return lines
 
 
-def strip_c_like(source: str) -> str:
+COMMENT = r"//[^\n]*|/\*.*?\*/"
+STRING = r'"(?:\\.|[^"\\\n])*"'
+# One character only: a Rust lifetime ('a) and a C++ digit separator (1'000) are not the start of a literal.
+CHAR = r"'(?:\\[^\n']+|\\'|[^'\\\n])'"
+TOKENS = {
+    "java": re.compile("|".join((COMMENT, r'"""(?:\\.|[^\\])*?"""', STRING, CHAR)), re.DOTALL),
+    "kt": re.compile("|".join((COMMENT, r'""".*?"""', STRING, CHAR)), re.DOTALL),
+    "rs": re.compile("|".join((COMMENT, r'\bb?r(#*)".*?"\1', r'"(?:\\.|[^"\\])*"', CHAR)), re.DOTALL),
+    "c": re.compile("|".join((COMMENT, r'\b(?:u8|[uUL])?R"([^(\n]*)\(.*?\)\1"', STRING, CHAR)), re.DOTALL),
+}
+
+
+def strip_c_like(source: str, kind: str = "java") -> str:
     """Comments and string contents removed, line numbers kept."""
-    token = re.compile(r'//[^\n]*|/\*.*?\*/|"""(?:.*?)"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.DOTALL)
-    return token.sub(lambda m: ('""' if m[0][0] in "\"'" else " ") + "\n" * m[0].count("\n"), source)
+    def blank(match: re.Match[str]) -> str:
+        text = match[0]
+        if text.startswith(("//", "/*")):
+            return " " + "\n" * text.count("\n")
+        # The expressions in a Kotlin string are code.
+        code = " ".join(re.findall(r"\$\{([^}\n]*)\}", text)) if kind == "kt" else ""
+        return '""' + (f" {code} " if code else "") + "\n" * text.count("\n")
+
+    return TOKENS[kind].sub(blank, source)
+
+
+def without_test_items(code: str) -> str:
+    """Rust: each item under #[cfg(test)] blanked, the code after it kept."""
+    mark = "#[cfg(test)]"
+    start = code.find(mark)
+    while start >= 0:
+        opening = re.compile(r"[;{]").search(code, start)
+        if not opening:
+            end = len(code)
+        elif opening[0] == ";":
+            end = opening.end()
+        else:
+            end = block_end(code, opening.end()) + 1
+        code = code[:start] + "\n" * code.count("\n", start, end) + code[end:]
+        start = code.find(mark, start)
+    return code
 
 
 def strip_python(source: str) -> str:
@@ -160,16 +210,14 @@ def scan(path: str, source: str, mine: set[int]) -> list[tuple[str, int, str]]:
         return []
     if kind == "py":
         code = strip_python(source)
-    elif kind in ("sh", "build"):
-        code = source
+    elif kind in TOKENS:
+        code = strip_c_like(source, kind)
     else:
-        code = strip_c_like(source)
+        code = source
     if kind == "rs":
         if "/tests/" in path or path.endswith("/build.rs"):
             code = re.sub(r"\.(?:unwrap|expect)\(|\b(?:panic|unreachable)!", "", code)
-        cut = code.find("#[cfg(test)]")
-        if cut >= 0:
-            code = code[:cut]
+        code = without_test_items(code)
     newlines = [i for i, char in enumerate(code) if char == "\n"]
     raw = source.split("\n")
     found = []
@@ -196,9 +244,9 @@ def scan(path: str, source: str, mine: set[int]) -> list[tuple[str, int, str]]:
         for match in CATCH.finditer(code):
             end = block_end(code, match.end())
             body = code[match.end():end]
-            name = match[1] or match[2]
+            name = match[2] if match[1] in (None, "_") else match[1]
             if kind == "c":
-                silent = not body.strip()
+                silent = re.fullmatch(r"\s*(?:(?:return\b[^;]*|continue|break)\s*;\s*)?", body) is not None
             else:
                 silent = not (HANDLED.search(body) or name and re.search(rf"\b{name}\b", body))
             if silent:
@@ -250,8 +298,8 @@ WARNING = re.compile(
     r"^(?:w: (?:file://)?|.*?(?=/))(?P<path>/[^:\n]+\.(?:java|kt|c|cc|cpp|h|hpp)):(?P<line>\d+)(?::\d+)?:?(?P<rest>.*)$")
 
 
-def build_warnings(log: str, root: Path = ROOT) -> list[str]:
-    """javac, kotlinc and clang warnings of a build log that point at a line of ours."""
+def our_warnings(log: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
+    """javac, kotlinc and clang warnings of a build log that point at a line of ours: (path, line, row)."""
     hits = []
     for row in log.split("\n"):
         match = WARNING.match(row)
@@ -263,4 +311,32 @@ def build_warnings(log: str, root: Path = ROOT) -> list[str]:
     if not hits:
         return []
     lines = our_lines(upstream_base(root), sorted({h[0] for h in hits}), root)
-    return sorted({row for path, line, row in hits if line in lines.get(path, set()) and not path.startswith(SKIPPED)})
+    return [h for h in hits if h[1] in lines.get(h[0], set()) and not h[0].startswith(SKIPPED)]
+
+
+def remember_warnings(log: str, store: Path, root: Path = ROOT) -> None:
+    """Keeps the warnings in our lines by file content: a build that finds the compiled file up to date prints none."""
+    known = json.loads(store.read_text()) if store.exists() else {}
+    for path, _, row in our_warnings(log, root):
+        rows = known.setdefault(f"{path}@{content_key(root / path)}", [])
+        text = row.replace(f"{root}/", "")
+        if text not in rows:
+            rows.append(text)
+    store.parent.mkdir(parents=True, exist_ok=True)
+    fresh = store.with_suffix(".new")
+    fresh.write_text(json.dumps(known, indent=1, sort_keys=True))
+    fresh.replace(store)
+
+
+def remembered_warnings(store: Path, root: Path = ROOT) -> list[str]:
+    """Every kept warning whose file still has the content it was compiled with."""
+    rows = set()
+    for key, texts in (json.loads(store.read_text()) if store.exists() else {}).items():
+        path, _, content = key.rpartition("@")
+        if (root / path).is_file() and content_key(root / path) == content:
+            rows.update(texts)
+    return sorted(rows)
+
+
+def content_key(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]

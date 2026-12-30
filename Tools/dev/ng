@@ -46,6 +46,7 @@ IOS_CREDS = HOME / ".config" / "telegram-ios" / "api-credentials.json"
 CACHE = Path(os.environ.get("NANOGRAM_ANDROID_CACHE", HOME / ".cache" / "nanogram-android"))
 LOGS = CACHE / "logs"
 METRICS = LOGS / "metrics.tsv"
+WARNINGS = CACHE / "compiler-warnings.json"
 OUT = ROOT / "build-output"
 PREBUILD_SRC = ROOT / "TMessagesProj" / "jni" / "prebuild"
 MIN_FREE_GB = 25
@@ -184,7 +185,9 @@ def gradlew(args: list[str], env: dict[str, str], log: Path | None = None) -> in
             fh.write(line)
             if line.startswith(("> Task", "BUILD", "FAILURE", "e: ", "error:")) or "error:" in line:
                 print(line, end="", flush=True)
-        return proc.wait()
+        rc = proc.wait()
+    nglint.remember_warnings(log.read_text(errors="replace"), WARNINGS)
+    return rc
 
 
 def record(kind: str, seconds: float, extra: dict[str, object]) -> None:
@@ -656,10 +659,17 @@ def report(findings: list[tuple[str, str, int, str]]) -> None:
 
 
 def cmd_lint(a: argparse.Namespace) -> None:
-    paths = [str(Path(p).resolve().relative_to(ROOT)) for p in a.files]
+    paths = []
+    for name in a.files:
+        path = Path(name).resolve()
+        if not path.is_file() or not path.is_relative_to(ROOT):
+            die(f"lint: {name} is not a file of this checkout")
+        paths.append(str(path.relative_to(ROOT)))
     if not paths and not a.all:
-        changed = git_out("diff", "--name-only", "--ignore-submodules", "origin/main...HEAD").split("\n")
-        changed += git_out("diff", "--name-only", "--ignore-submodules", "HEAD").split("\n")
+        changed = []
+        for args in (("diff", "--name-only", "--no-renames", "--ignore-submodules", "origin/main...HEAD"),
+                     ("diff", "--name-only", "--no-renames", "--ignore-submodules", "HEAD"), ("ls-files", "--others", "--exclude-standard")):
+            changed += nglint.git("-c", "core.quotePath=false", *args).split("\n")
         paths = sorted({p for p in changed if p and (ROOT / p).is_file()})
         if not paths:
             info("lint: nothing changed against origin/main")
@@ -681,10 +691,11 @@ def cmd_check(_: argparse.Namespace) -> None:
     record("check" if rc == 0 else "check-FAILED", time.time() - t0, {})
     if rc != 0:
         die(f"check failed; log {LOGS / 'check.log'}")
-    warnings = nglint.build_warnings((LOGS / "check.log").read_text(errors="replace"))
+    warnings = nglint.remembered_warnings(WARNINGS)
     if warnings:
         print("\n".join(warnings), file=sys.stderr)
-        die(f"check: {len(warnings)} compiler warning(s) in our lines; log {LOGS / 'check.log'}")
+        die(f"check: {len(warnings)} compiler warning(s) in our lines, from this build or the earlier one that compiled "
+            f"the same file content; fix each (kept in {WARNINGS}; remove an entry only when its cause was in another file)")
     info("check ok")
 
 
