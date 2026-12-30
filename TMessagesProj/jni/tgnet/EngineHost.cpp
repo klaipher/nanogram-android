@@ -41,7 +41,7 @@ void freeifaddrs(struct ifaddrs *list) {
 }
 
 // The ABI the header in prebuild/include/mtproto_engine describes; an archive of another one is not used.
-static const uint32_t ENGINE_ABI_VERSION = 5;
+static const uint32_t ENGINE_ABI_VERSION = 6;
 
 EngineEvent::~EngineEvent() {
     if (payload != nullptr) {
