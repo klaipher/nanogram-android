@@ -5,6 +5,14 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **Shared libraries: the pins of iOS and the Mac** (2026-12-30; nothing built for Android): mtproto-engine abca1d40,
+  tgcalls cd5eb12d, webrtc d40c0140, twidget 41be5a24, widget-sandbox d9624917, tlottie 1d0a2eeb, tinyasr 3aa44d89,
+  tinylid 2b0d0fcc, wallet-engine db61a201, libprisma c818cc7e, libvpx c178e2fa, `shared` 147bc7d6; Nova stays on
+  Telegram's own commit. What each move brings is in the fork's own `CHANGELOG.md`. The C headers keep their functions
+  and types (annotations and comments only), so the JNI code does not change. `jni/gram-wallet/Cargo.toml` names the
+  wallet engine's exact versions (serde 1.0.230, serde_json 1.0.157); the lock files of `rust-bundle` and `gram-wallet`
+  follow, which also clears the published advisories for serde_json, curve25519-dalek, anyhow and rustix.
+  `cargo metadata --locked` accepts both.
 - **Stricter checks of sticker files** (2026-12-30, `jni/lottie.cpp`): a received animated sticker is checked against
   the engine's own size limit while it is read. No sticker that opened before is refused. NDK syntax for arm64; no app
   build.
