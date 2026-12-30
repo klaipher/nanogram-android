@@ -220,6 +220,9 @@ Java_org_telegram_messenger_voip_ConferenceCall_call_1create(JNIEnv *env, jclass
     jsize length = env->GetArrayLength(last_block);
     jbyte* bytes = env->GetByteArrayElements(last_block, nullptr);
     std::string_view view(reinterpret_cast<const char*>(bytes), length);
+    // Nanogram: the library logs errors only.
+    static const bool quiet = tde2e_api::set_log_verbosity_level(1).is_ok();
+    (void) quiet;
     auto result = tde2e_api::call_create(user_id, private_key_id, view);
     env->ReleaseByteArrayElements(last_block, bytes, JNI_ABORT);
     if (!result.is_ok()) {

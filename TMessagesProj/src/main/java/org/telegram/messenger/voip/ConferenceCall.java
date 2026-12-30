@@ -7,6 +7,7 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessagesController;
@@ -354,7 +355,7 @@ public class ConferenceCall {
             try {
                 final byte[] new_block = call_create_self_add_block(my_private_key_id, last_block, self);
                 FileLog.d("[tde2e] call_create_self_add_block(" + my_private_key_id + ", " + blockStr(last_block) + ", " + state + ") = " + blockStr(new_block));
-                FileLog.d("[tde2e] call_create_self_add_block last_block=" + call_describe_block(last_block) + " new_block=" + call_describe_block(new_block));
+                if (BuildVars.LOGS_ENABLED) FileLog.d("[tde2e] call_create_self_add_block last_block=" + call_describe_block(last_block) + " new_block=" + call_describe_block(new_block));
                 last_block = new_block;
             } catch (Exception e) {
                 FileLog.e(e);
@@ -402,19 +403,19 @@ public class ConferenceCall {
                     FileLog.d("[tde2e] {subchain: " + sub_chain + "} processing #" + index + " block from queue");
                     blocksQueue[sub_chain].remove(index);
                     if (call_id < 0) {
-                        FileLog.d("[tde2e] #" + index + " call_create block=" + call_describe_block(block));
+                        if (BuildVars.LOGS_ENABLED) FileLog.d("[tde2e] #" + index + " call_create block=" + call_describe_block(block));
                         call_id = call_create(my_user_id, my_private_key_id, last_block = block);
                         gotCallId(call_id);
                     } else {
                         if (sub_chain == 0) {
                             if (index > call_get_height(call_id)) {
-                                FileLog.d("[tde2e] #" + index + " call_apply_block block=" + call_describe_block(block));
+                                if (BuildVars.LOGS_ENABLED) FileLog.d("[tde2e] #" + index + " call_apply_block block=" + call_describe_block(block));
                                 FileLog.d("[tde2e] #" + index + " call_apply_block(" + call_id + ", " + blockStr(block) + ") = " + call_apply_block(call_id, block));
                             } else {
                                 FileLog.d("[tde2e] #" + index + " block from queue is under call's height!");
                             }
                         } else if (sub_chain == 1) {
-                            FileLog.d("[tde2e] #" + index + " call_receive_inbound_message message=" + call_describe_message(block));
+                            if (BuildVars.LOGS_ENABLED) FileLog.d("[tde2e] #" + index + " call_receive_inbound_message message=" + call_describe_message(block));
                             FileLog.d("[tde2e] #" + index + " call_receive_inbound_message(" + call_id + ", " + blockStr(block) + ") = " + call_receive_inbound_message(call_id, block));
                         }
                     }
@@ -515,7 +516,7 @@ public class ConferenceCall {
                 req.call = inputGroupCall;
                 req.block = out_blocks[i];
                 FileLog.d("[tde2e] pull outbound block to server!");
-                FileLog.d("[tde2e] call_pull_outbound_messages(" + call_id + ")[" + i + "] = " + call_describe_message(out_blocks[i]));
+                if (BuildVars.LOGS_ENABLED) FileLog.d("[tde2e] call_pull_outbound_messages(" + call_id + ")[" + i + "] = " + call_describe_message(out_blocks[i]));
                 final long time = System.currentTimeMillis();
                 ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
                     processUpdates(null, time, res, err);
@@ -526,15 +527,17 @@ public class ConferenceCall {
             FileLog.e(e);
         }
 
-        try {
-            FileLog.d("[tde2e] state = " + call_get_verification_state(call_id));
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        try {
-            FileLog.d("[tde2e] call_describe("+call_id+"): " + call_describe(call_id));
-        } catch (Exception e) {
-            FileLog.e(e);
+        if (BuildVars.LOGS_ENABLED) {
+            try {
+                FileLog.d("[tde2e] state = " + call_get_verification_state(call_id));
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+            try {
+                FileLog.d("[tde2e] call_describe("+call_id+"): " + call_describe(call_id));
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
         }
 
         checkEmojiHash();
@@ -589,7 +592,7 @@ public class ConferenceCall {
                 }
             }));
         }
-        if (call_id >= 0) {
+        if (call_id >= 0 && BuildVars.LOGS_ENABLED) {
             try {
                 FileLog.d("[tde2e] state = " + call_get_verification_state(call_id));
             } catch (Exception e) {
@@ -647,7 +650,7 @@ public class ConferenceCall {
                 newState.participants = newParticipants.toArray(new CallParticipant[0]);
                 FileLog.d("[tde2e] call_create_change_state_block from " + this.state + " to " + newState);
                 final byte[] new_block = call_create_change_state_block(call_id, newState);
-                FileLog.d("[tde2e] call_create_change_state_block returns " + call_describe_block(new_block));
+                if (BuildVars.LOGS_ENABLED) FileLog.d("[tde2e] call_create_change_state_block returns " + call_describe_block(new_block));
                 this.state = newState;
 
                 final TL_phone.deleteConferenceCallParticipants req = new TL_phone.deleteConferenceCallParticipants();
@@ -693,7 +696,7 @@ public class ConferenceCall {
         newState.participants = newParticipants.toArray(new CallParticipant[0]);
         FileLog.d("[tde2e] kick: call_create_change_state_block from " + this.state + " to " + newState);
         final byte[] new_block = call_create_change_state_block(call_id, newState);
-        FileLog.d("[tde2e] kick: call_create_change_state_block returns " + call_describe_block(new_block));
+        if (BuildVars.LOGS_ENABLED) FileLog.d("[tde2e] kick: call_create_change_state_block returns " + call_describe_block(new_block));
         this.state = newState;
 
         final TL_phone.deleteConferenceCallParticipants req = new TL_phone.deleteConferenceCallParticipants();
@@ -808,6 +811,13 @@ public class ConferenceCall {
 
             call_destroy(call_id);
             FileLog.d("[tde2e] call_destroy(" + call_id + ")");
+            // Nanogram: the key goes with the call. init() makes a new one; the library refuses a second call with the same
+            // key.
+            try {
+                key_destroy(my_private_key_id);
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
             call_id = -1;
         }
         last_offset[0] = -1;
