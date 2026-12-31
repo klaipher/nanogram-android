@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- 2026-12-31. (1eaca5c6e) webrtc b665a8076 → 67f17b7f1, shared 4c58b4111 → fc0b226a4. Keep Apple WebRTC archive contents and Nova feature imports consistent with their build configuration.
+
 - 2026-12-31 (803b2701d). WebRTC 65b8d115b → b665a8076, shared 8aa728ae6 → 4c58b4111. Audio device enumeration retains its bounded name and GUID buffers.
 
 - 2026-12-31 (`c14041dd`). Manifest d195f0b → 8aa728a, WebRTC 3a40285 → 65b8d11, FFmpeg 2aeca4e → 91e4916, wallet-engine 93ded81 → 51aad35. The common headers declare pointer contracts. FFmpeg chooses the stack check for the active compiler. The binding generator drops its unused cbindgen dependency.
