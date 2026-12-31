@@ -5,13 +5,7 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
-- 2026-12-31. (1eaca5c6e) webrtc b665a8076 → 67f17b7f1, shared 4c58b4111 → fc0b226a4. Keep Apple WebRTC archive contents and Nova feature imports consistent with their build configuration.
-
-- 2026-12-31 (803b2701d). WebRTC 65b8d115b → b665a8076, shared 8aa728ae6 → 4c58b4111. Audio device enumeration retains its bounded name and GUID buffers.
-
-- 2026-12-31 (`c14041dd`). Manifest d195f0b → 8aa728a, WebRTC 3a40285 → 65b8d11, FFmpeg 2aeca4e → 91e4916, wallet-engine 93ded81 → 51aad35. The common headers declare pointer contracts. FFmpeg chooses the stack check for the active compiler. The binding generator drops its unused cbindgen dependency.
-
-- 2026-12-31 (3b0615b0a). Shared manifest 6416cd6 → d195f0bb4. MTProto a5fa83a → d8a0aa8, tgcalls fa0c16e → 74efbca, WebRTC f3fd9a2 → 3a40285. The scheduling and drawing changes are Apple-only. Android keeps its existing threads and renderer.
+- 2026-12-31. Shared pins (`3b0615b0a`, `c14041dd`, `803b2701`, `1eaca5c6`). MTProto a5fa83a → d8a0aa8, tgcalls fa0c16e → 74efbca, WebRTC f3fd9a2 → 67f17b7, FFmpeg 2aeca4e → 91e4916, wallet-engine 93ded81 → 51aad35 and shared 4485a10 → fc0b226. The WebRTC headers declare pointer contracts. FFmpeg selects the stack diagnostic for the compiler. The generator drops cbindgen. Android keeps its own scheduling, video renderer and official Nova revision.
 
 - Update the common wallet to UniFFI 0.33 (`93ded813`) and QuickJS-NG to 0.19 (`eb331ce` widget-sandbox pin).
   The Kotlin binding generator built with the new wallet version.
