@@ -10,7 +10,10 @@ if [ "${NG_PRE_PUSH_SHARED:-1}" != 0 ]; then
     echo "pre-push: shared/ is not checked out (git submodule update --init --depth 1 shared); push stopped" >&2
     exit 1
   fi
-  python3 "$root/shared/check_shared.py" --side android --root "$root" --quiet || {
+  (
+    for var in $(git rev-parse --local-env-vars); do unset "$var"; done
+    python3 "$root/shared/check_shared.py" --side android --root "$root" --quiet
+  ) || {
     echo "pre-push: shared library pins differ from shared/shared-libraries.json; push stopped (see the lines above)" >&2
     exit 1
   }

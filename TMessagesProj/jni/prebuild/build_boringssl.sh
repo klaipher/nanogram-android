@@ -46,6 +46,7 @@ for abi in $ABIS; do
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_C_FLAGS="$CMAKE_REPRO_C_FLAGS $(nanogram_hardening_cflags "$abi")" \
         -DCMAKE_CXX_FLAGS="$CMAKE_REPRO_CXX_FLAGS $(nanogram_hardening_cflags "$abi")" \
+        -DBUILD_TESTING=OFF \
         -DBUILD_SHARED_LIBS=OFF
 
     echo "==> Building BoringSSL for $abi"
