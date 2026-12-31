@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- 2027-01-01. (`191f9aea`) twidget ab61acd58 → 0d7236dad and shared f444855ff → 739fdfaa9. Only the Apple package manifest and fork records changed. Android uses the same native sources.
+
 - 2027-01-01. (`a6e0f86b`) TDLib host generator links let CMake remove duplicate static libraries. Android target objects keep the full reproducibility and hardening flags.
 
 - 2026-12-31. (`31d787712`) wallet-engine 51aad35e6 → 44d6ca397, shared 2896a4285 → f444855ff. The C++ generator reads version 33 of the UniFFI contract and emits stable type order. The dav1d prebuild requires Meson 1.12.1.
