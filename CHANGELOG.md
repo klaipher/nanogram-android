@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- 2026-12-31. (63923fe25) shared fc0b226a4 → a40eebbdb. Limit the Nova bytecode compiler import to TypeScript builds.
+
 - 2026-12-31. Shared pins (`3b0615b0a`, `c14041dd`, `803b2701`, `1eaca5c6`). MTProto a5fa83a → d8a0aa8, tgcalls fa0c16e → 74efbca, WebRTC f3fd9a2 → 67f17b7, FFmpeg 2aeca4e → 91e4916, wallet-engine 93ded81 → 51aad35 and shared 4485a10 → fc0b226. The WebRTC headers declare pointer contracts. FFmpeg selects the stack diagnostic for the compiler. The generator drops cbindgen. Android keeps its own scheduling, video renderer and official Nova revision.
 
 - Update the common wallet to UniFFI 0.33 (`93ded813`) and QuickJS-NG to 0.19 (`eb331ce` widget-sandbox pin).
