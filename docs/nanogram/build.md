@@ -132,3 +132,11 @@ newest per build type. ccache is capped at 8 GB (0.9 GB after a full arm64 build
 ## Google Play flavor
 
 `Tools/dev/ng build release --store play` builds the `afatPlay` flavor (purchases of Telegram products off, GitHub updater off, same package and key). See `docs/nanogram/store-builds.md`.
+
+## Native and upstream build diagnostics
+
+- The standalone ARM64 build uses Meson 1.12.1. The host TDLib generators use the Apple linker’s library ordering. Device archives keep the full object flags.
+- The Android widget engine is the official Nova revision `e9676f1220` selected in the shared manifest. Its `nova_vm` crate emits 12 diagnostics with the pinned Rust toolchain, covering unused declarations, unreachable patterns, visibility, a renamed atomic operation and a stale lint expectation. A clean checkout of the public app needs publicly reachable sources. Keep these diagnostics visible and recheck at the next official source update. Do not substitute a private repository or patch the local checkout.
+- The baseline profile plugin reports disabled benchmark and non-minified variants. The app intentionally builds only the selected release family when generating profiles. Check the variant filter and the profile task together whenever this plugin changes.
+- D8 reports missing Kotlin companion metadata in the precompiled Google `play-services-recaptchabase:16.1.0` artifact. This dependency comes from the upstream sign-in stack. Verify the artifact again when that dependency changes. The app does not rewrite the downloaded bytecode.
+- The upstream Media3 decoder and Java sources use deprecated APIs. Compiler summaries for those dependencies remain visible. The hook checks individual warnings on changed lines.
