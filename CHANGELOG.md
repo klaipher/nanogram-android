@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- 2026-12-31. (`31d787712`) wallet-engine 51aad35e6 → 44d6ca397, shared 2896a4285 → f444855ff. The C++ generator reads version 33 of the UniFFI contract and emits stable type order. The dav1d prebuild requires Meson 1.12.1.
+
 - 2026-12-31. (`45284b01d`) FFmpeg 91e49163f → 68e0e1e4d and shared f05085b0b → 2896a4285. Unsupported audio frames leave the bit-rate average intact. Both wallet builds resolve UniFFI 0.33.0. OpenH264 reads version information from its actual checkout.
 
 - 2026-12-31. (`7e91c71af`) The pre-push check resolves every fork in its own repository, including linked worktrees. The BoringSSL library build no longer configures the unused host benchmarks when cross-compiling crypto and ssl.
