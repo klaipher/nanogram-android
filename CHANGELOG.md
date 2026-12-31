@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- Pins of 31 December: twidget ab61acd5 and the shared manifest 6416cd6 (webrtc f3fd9a26 and jlatexmath 77c27f56 moved with the
+  warning fixes). No behaviour change on Android.
 - **First full build and unit tests of this round** (2026-12-31, arm64 debug, `ng check`), and every compiler warning it printed
   (1,102 places):
   - The call engine, tgnet and the client library are compiled with fast math that keeps infinity and NaN. Congestion control and
@@ -153,8 +155,8 @@ Newest first: version, build number, date, commit; what changed and how.
     fdc3aca9), voip/webrtc c83a2b94, twidget 724c7f42, widget-sandbox 204de742, media a0b2a775 (both moved afterwards, see the pin-move entry: widget-sandbox c5e6c10a, media 6d51940c). New:
     jni/mtproto-engine abaf05e3, jni/tinyasr 95bf70ab, jni/tinylid cd5b4ae0 (klaipher, branch nanogram), jlatexmath moves to
     TMessagesProj_Modules/jlatexmath f2379d23. Upstream's top-level absl, libsrtp, sframe are not taken (nested in webrtc).
-  - PENDING before this builds (the gitlinks have moved, see the pin-move entry in Unreleased; widget-sandbox, media, tinyasr and tinylid are pinned, manifest.txt regenerated): manifest in shared/ (media.commit, jlatexmath path, mtproto-engine/tinyasr/tinylid Android consumers,
-    wamr Android consumer removed, breakpad dropped, new tgcalls/webrtc/widget-sandbox/tinyasr/tinylid/media commits); stale gitdir of the moved jlatexmath checkout; device smoke tests for the Rust engine mode, widget seccomp with Nova, Java ADM calls.
+  - Built and unit tested on 2026-12-31 (see Unreleased). Still open: device smoke tests for the Rust engine mode, widget seccomp with
+    Nova and the Java ADM calls.
   - WAMR and the 18/19 engine dropped on Android as upstream 13.4.4 (owner decision 2026-12-07): CMake wasm target, the 12 v2wasm sources, RegisterTagV2_Pump, build_wamr.sh, ReferenceCoreEmbedded.cpp, .gitmodules entry and PREBUILD_INPUTS/excludeDirs lines removed; the third_party/wamr gitlink is removed (0c02de4d; the .gitmodules section went in bedf02c0), and the nanogram-deps manifest drops the Android consumer of wamr (iOS keeps WAMR). The embedded core is therefore not regenerated (dropped, not rebuilt). Still to do in the next klaipher/webrtc pin move (iOS, Mac and Android the same day): klaipher/webrtc NANOGRAM-CHANGES (Android legacy ADM passage, lines 47-50) and nanogram/BUILD-FILES.md say Telegram-Android 13.4.4 dropped the legacy ADM. Decided 2026-12-07 (not questions any more): GroupCallEngine `reference` and the Java ADM as upstream (device test in the combined build); SpeechRecognizer real fallback by language. Questions for the owner: sqlite stays on the SQLCipher
     amalgamation instead of upstream's sqlite/sqlite; upstream removed ton_suggested_post_amount_min/max in 13.4.4;
     nothing reads them (not a Nanogram loss).
