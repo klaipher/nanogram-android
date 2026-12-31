@@ -91,3 +91,7 @@ Kept current with every change that alters behaviour or build compared with upst
 - Telemetry scope kept: Android reading statistics channel-only (13.2.2 scope), not upstream's all-chats plus events feed; Mac crash reports only through Nanogram's Send Report.
 - Mac (recorded for the shared sync): Loom over-the-air updates and agent-written plugin installs off by default with an opt-in switch; Loom developer tooling as upstream in both editions; upstream's .mcp.json and .claude/commands added to the Mac repo.
 - Android: WAMR and the 18/19 engine dropped as upstream (iOS keeps WAMR). The `.gitmodules` section is gone; the `TMessagesProj/jni/third_party/wamr` gitlink is removed (0c02de4d; the `.gitmodules` section in bedf02c0) and the Android wamr consumer in `shared/shared-libraries.json` by the pending nanogram-deps commit (still present at shared fb34ec05). The drop is recorded in the rows Submodule urls and WebRTC source. Other decisions are in the rows Base 13.4.4, Gradle modules, Calls on M159, Enhanced photos, Reading statistics scope, Wallet destination and Transcription fallback.
+
+### Shared Opus intrinsics (2026-12-31, 060c29db4)
+
+The shared xiph/opus fork keeps NEON declarations for processors with guaranteed support as well as for dispatch builds. Preserve both paths when updating the fork and keep the pin aligned with iOS and macOS.
