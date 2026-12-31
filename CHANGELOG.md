@@ -5,6 +5,9 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- Update the common wallet to UniFFI 0.33 (`93ded813`) and QuickJS-NG to 0.19 (`eb331ce` widget-sandbox pin).
+  The Kotlin binding generator built with the new wallet version.
+
 - Pins of 31 December: twidget ab61acd5 and the shared manifest 6416cd6 (webrtc f3fd9a26 and jlatexmath 77c27f56 moved with the
   warning fixes). No behaviour change on Android.
 - **First full build and unit tests of this round** (2026-12-31, arm64 debug, `ng check`), and every compiler warning it printed
