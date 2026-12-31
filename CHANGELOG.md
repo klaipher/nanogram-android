@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- 2026-12-31 (`c14041dd`). Manifest d195f0b → 8aa728a, WebRTC 3a40285 → 65b8d11, FFmpeg 2aeca4e → 91e4916, wallet-engine 93ded81 → 51aad35. The common headers declare pointer contracts. FFmpeg chooses the stack check for the active compiler. The binding generator drops its unused cbindgen dependency.
+
 - 2026-12-31 (3b0615b0a). Shared manifest 6416cd6 → d195f0bb4. MTProto a5fa83a → d8a0aa8, tgcalls fa0c16e → 74efbca, WebRTC f3fd9a2 → 3a40285. The scheduling and drawing changes are Apple-only. Android keeps its existing threads and renderer.
 
 - Update the common wallet to UniFFI 0.33 (`93ded813`) and QuickJS-NG to 0.19 (`eb331ce` widget-sandbox pin).
