@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- 2026-12-31. (`45284b01d`) FFmpeg 91e49163f → 68e0e1e4d and shared f05085b0b → 2896a4285. Unsupported audio frames leave the bit-rate average intact. Both wallet builds resolve UniFFI 0.33.0. OpenH264 reads version information from its actual checkout.
+
 - 2026-12-31. (`7e91c71af`) The pre-push check resolves every fork in its own repository, including linked worktrees. The BoringSSL library build no longer configures the unused host benchmarks when cross-compiling crypto and ssl.
 
 - 2026-12-31. (060c29db4) opus ef253f5da → 853a187fc, shared a40eebbdb → f05085b0b. Intrinsic declarations follow the configured Arm baseline. Runtime feature selection stays enabled where required.
