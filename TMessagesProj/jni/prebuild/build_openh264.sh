@@ -36,7 +36,7 @@ copy_source_tree() {
     local dst="$1"
     rm -rf "$dst"
     mkdir -p "$dst"
-    cp -R "$OPENH264_SRC/." "$dst/"
+    tar -C "$OPENH264_SRC" --exclude=.git -cf - . | tar -C "$dst" -xf -
 }
 
 rm -rf "$BUILD_DIR"
@@ -51,6 +51,15 @@ for abi in $ABIS; do
     echo "==> Building OpenH264 for $abi (ARCH=$arch, API=$API)"
 
     copy_source_tree "$work_src"
+    if [[ -e "$OPENH264_SRC/.git" ]]; then
+        source_git_dir="$(git -C "$OPENH264_SRC" rev-parse --absolute-git-dir)"
+        source_root="$(git -C "$OPENH264_SRC" rev-parse --show-toplevel)"
+        export GIT_DIR="$source_git_dir"
+        export GIT_WORK_TREE="$source_root"
+    else
+        sed 's/[$]FULL_VERSION/""/g' "$work_src/codec/common/inc/version_gen.h.template" > "$work_src/codec/common/inc/version_gen.h"
+        touch "$work_src/generate-version"
+    fi
 
     make -C "$work_src" \
         -j"$JOBS" \

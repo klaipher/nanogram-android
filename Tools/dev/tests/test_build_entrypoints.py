@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -38,3 +39,31 @@ class BuildEntrypointsTests(unittest.TestCase):
         self.assertIn("--target crypto ssl", build)
         for library in ("libcrypto.a", "libssl.a"):
             self.assertIn(f'finalize_archive "$abi_out/{library}"', build)
+
+    def test_wallet_and_bundle_match_the_engine_ffi_version(self):
+        jni = ROOT / "TMessagesProj/jni"
+        engine = tomllib.loads((jni / "wallet-engine/Cargo.toml").read_text())
+        version = engine["dependencies"]["uniffi"]
+        wrapper = tomllib.loads((jni / "gram-wallet/Cargo.toml").read_text())
+        self.assertEqual(wrapper["dependencies"]["uniffi"], version)
+        for crate in ("gram-wallet", "rust-bundle"):
+            lock = tomllib.loads((jni / crate / "Cargo.lock").read_text())
+            self.assertEqual([p["version"] for p in lock["package"] if p["name"] == "uniffi"],
+                             [version.removeprefix("=")], crate)
+
+    def test_openh264_version_is_read_from_the_source_checkout(self):
+        text = (ROOT / "TMessagesProj/jni/prebuild/build_openh264.sh").read_text()
+        self.assertIn('git -C "$OPENH264_SRC" rev-parse --absolute-git-dir', text)
+        self.assertIn('export GIT_WORK_TREE=', text)
+        self.assertIn('export GIT_DIR=', text)
+        self.assertIn('--exclude=.git', text)
+
+    def test_unavailable_audio_parsers_do_not_update_the_average(self):
+        text = (ROOT / "TMessagesProj/jni/third_party/ffmpeg/libavcodec/aac_ac3_parser.c").read_text()
+        parsers = text.split('if (got_frame) {', 1)[1].split('s->frame_number++;', 1)[0]
+        for name in ("AC3", "AAC"):
+            block = parsers.split("#if CONFIG_" + name + "_PARSER", 1)[1].split("#endif", 1)[0]
+            enabled, separator, disabled = block.partition("#else")
+            self.assertIn("bit_rate = hdr.bit_rate;", enabled)
+            self.assertTrue(separator, name)
+            self.assertEqual(disabled.strip(), "return i;", name)
