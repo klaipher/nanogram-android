@@ -396,6 +396,7 @@ def cmd_prebuild(a: argparse.Namespace) -> Path:
         "ABIS": " ".join(abis),
         "NDK_VERSION": TC["ndk"],
         "API": TC.get("prebuildApi", "31"),
+        "MESON_VERSION": TC["meson"],
         "ANDROID_SDK_ROOT": str(sdk_root()),
         "LIB_DIR": str(tmp / "lib"),
         "INCLUDE_DIR": str(tmp / "include"),

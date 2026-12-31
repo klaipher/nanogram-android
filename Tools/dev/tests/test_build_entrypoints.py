@@ -44,6 +44,10 @@ class BuildEntrypointsTests(unittest.TestCase):
         jni = ROOT / "TMessagesProj/jni"
         engine = tomllib.loads((jni / "wallet-engine/Cargo.toml").read_text())
         version = engine["dependencies"]["uniffi"]
+        generator = tomllib.loads((jni / "wallet-engine/bindgen/cpp/Cargo.toml").read_text())
+        deps = generator["workspace"]["dependencies"]
+        self.assertEqual(deps["uniffi"], version)
+        self.assertEqual(deps["uniffi_bindgen"]["version"], version)
         wrapper = tomllib.loads((jni / "gram-wallet/Cargo.toml").read_text())
         self.assertEqual(wrapper["dependencies"]["uniffi"], version)
         for crate in ("gram-wallet", "rust-bundle"):
@@ -67,3 +71,9 @@ class BuildEntrypointsTests(unittest.TestCase):
             self.assertIn("bit_rate = hdr.bit_rate;", enabled)
             self.assertTrue(separator, name)
             self.assertEqual(disabled.strip(), "return i;", name)
+
+    def test_dav1d_uses_the_pinned_meson(self):
+        pins = (ROOT / "Tools/dev/toolchain.properties").read_text()
+        launcher = (ROOT / "Tools/dev/ng").read_text()
+        self.assertRegex(pins, r"(?m)^meson=[0-9]+[.][0-9]+[.][0-9]+$")
+        self.assertIn('"MESON_VERSION": TC["meson"]', launcher)
