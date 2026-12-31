@@ -5,9 +5,9 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
-- **Shared libraries: the pins of iOS and the Mac** (2026-12-30; nothing built for Android): mtproto-engine b937cd02,
-  tgcalls a8cbd3b4, webrtc d40c0140, twidget 65a86ef0, widget-sandbox 94fcbd02, tlottie 2ec4c9c7, tinyasr 6cb043a6,
-  tinylid 1ce2f9be, wallet-engine 0eac941c, libprisma c818cc7e, libvpx c178e2fa, `shared` 6b08c84a; Nova stays on
+- **Shared libraries: the pins of iOS and the Mac** (2026-12-30; nothing built for Android): mtproto-engine a5fa83a7,
+  tgcalls 4624e496, webrtc 869d918d, twidget be32c1a8, widget-sandbox 526f1bd1, tlottie 307266d3, tinyasr d3a189ec,
+  tinylid 49037cf9, wallet-engine 0eac941c, libprisma c818cc7e, libvpx c178e2fa, `shared` bc289ce6; Nova stays on
   Telegram's own commit. The Rust libraries are on edition 2024 with unsafe code forbidden in pure modules and
   checked arithmetic in file readers; tgcalls has libc++'s extensive checks in signalling and message parsing. What each move brings is in the fork's own `CHANGELOG.md`. The C headers keep their functions
   and types (annotations and comments only), so the JNI code does not change. `jni/gram-wallet/Cargo.toml` names the
