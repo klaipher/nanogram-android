@@ -331,7 +331,7 @@ public class ActionIntroActivity extends BaseFragment implements LocationControl
                             imageView.layout(x, y, x + imageView.getMeasuredWidth(), y + imageView.getMeasuredHeight());
                             y += imageView.getMeasuredHeight() + AndroidUtilities.dp(24);
                             titleTextView.layout(0, y, titleTextView.getMeasuredWidth(), y + titleTextView.getMeasuredHeight());
-                            y += titleTextView.getTextSize() + AndroidUtilities.dp(16);
+                            y = (int) (y + (titleTextView.getTextSize() + AndroidUtilities.dp(16)));
                             descriptionText.layout(0, y, descriptionText.getMeasuredWidth(), y + descriptionText.getMeasuredHeight());
                             x = (width - buttonTextView.getMeasuredWidth()) / 2;
                             y = height - buttonTextView.getMeasuredHeight() - AndroidUtilities.dp(48);
@@ -363,7 +363,7 @@ public class ActionIntroActivity extends BaseFragment implements LocationControl
                             imageView.layout(x, y, x + imageView.getMeasuredWidth(), y + imageView.getMeasuredHeight());
                             y += imageView.getMeasuredHeight() + AndroidUtilities.dp(24);
                             titleTextView.layout(0, y, titleTextView.getMeasuredWidth(), y + titleTextView.getMeasuredHeight());
-                            y += titleTextView.getTextSize() + AndroidUtilities.dp(16);
+                            y = (int) (y + (titleTextView.getTextSize() + AndroidUtilities.dp(16)));
                             descriptionText.layout(0, y, descriptionText.getMeasuredWidth(), y + descriptionText.getMeasuredHeight());
                             x = (width - buttonTextView.getMeasuredWidth()) / 2;
                             y = height - buttonTextView.getMeasuredHeight() - AndroidUtilities.dp(48);

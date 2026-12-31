@@ -1241,7 +1241,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
             dt = 17;
         }
         if (currentScrollDelay > 0) {
-            currentScrollDelay -= dt;
+            currentScrollDelay = (int) (currentScrollDelay - dt);
         } else {
             int totalDistance = totalWidth + dp(DIST_BETWEEN_SCROLLING_TEXT);
             float pixelsPerSecond;

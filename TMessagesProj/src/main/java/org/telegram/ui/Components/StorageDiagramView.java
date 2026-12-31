@@ -184,14 +184,14 @@ public class StorageDiagramView extends View implements NotificationCenter.Notif
 
         if (enabledCount > 1) {
             if (singleProgress > 0) {
-                singleProgress -= 0.04;
+                singleProgress = (float) (singleProgress - 0.04);
                 if (singleProgress < 0) {
                     singleProgress = 0;
                 }
             }
         } else {
             if (singleProgress < 1f) {
-                singleProgress += 0.04;
+                singleProgress = (float) (singleProgress + 0.04);
                 if (singleProgress > 1f) {
                     singleProgress = 1f;
                 }

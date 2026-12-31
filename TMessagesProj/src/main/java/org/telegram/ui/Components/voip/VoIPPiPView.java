@@ -642,8 +642,8 @@ public class VoIPPiPView implements VoIPService.StateListener, NotificationCente
                         dy = 0;
                     }
                     if (moving) {
-                        windowLayoutParams.x += dx;
-                        windowLayoutParams.y += dy;
+                        windowLayoutParams.x = (int) (windowLayoutParams.x + dx);
+                        windowLayoutParams.y = (int) (windowLayoutParams.y + dy);
                         startX = x;
                         startY = y;
                         AndroidUtilities.updateViewLayout(windowManager, windowView, windowLayoutParams);

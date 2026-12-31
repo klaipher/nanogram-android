@@ -49,7 +49,7 @@ struct OffsetIOContext;
 struct VideoInfo;
 static void freeOffsetIO(VideoInfo *info);
 
-typedef struct VideoInfo {
+struct VideoInfo {
 
     ~VideoInfo() {
         delete reader;
@@ -146,18 +146,6 @@ void custom_log(void *ptr, int level, const char* fmt, va_list vl){
     LOGE("%s", line);
 }
 
-static enum AVPixelFormat get_format(AVCodecContext *ctx,
-                                        const enum AVPixelFormat *pix_fmts)
-{
-    const enum AVPixelFormat *p;
-
-    for (p = pix_fmts; *p != -1; p++) {
-        LOGE("available format %d", *p);
-    }
-
-    return pix_fmts[0];
-}
-
 // Max side (px) up to which H.264 deblocking is skipped; 0 = off. Value comes from NanogramGifDecodeFlags (Java).
 static std::atomic<int> g_skipLoopFilterMaxSide{0};
 
@@ -248,7 +236,7 @@ void requestFd(VideoInfo *info) {
     if (attached) {
         javaVm->DetachCurrentThread();
     }
-    info->fd = open(info->src, O_RDONLY, S_IRUSR);
+    info->fd = open(info->src, O_RDONLY);
 }
 
 int readCallback(void *opaque, uint8_t *buf, int buf_size) {
@@ -435,7 +423,7 @@ extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileNa
         info->fmt_ctx->pb = avio;
 
         if ((ret = avformat_open_input(&info->fmt_ctx, nullptr, nullptr, nullptr)) < 0) {
-            LOGE("can't open source file at offset %s (offset=%lld), %s", info->src, fileOffset, av_err2str(ret));
+            LOGE("can't open source file at offset %s (offset=%" PRId64 "), %s", info->src, fileOffset, av_err2str(ret));
             info->fmt_ctx = nullptr;
             delete info;
             return;
@@ -563,7 +551,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_org_telegram_ui_Components_AnimatedFileN
         DEBUG_REF("gifvideo.cpp new stream");
         info->stream = env->NewGlobalRef(stream);
         info->account = account;
-        info->fd = open(info->src, O_RDONLY, S_IRUSR);
+        info->fd = open(info->src, O_RDONLY);
 
         info->ioBuffer = (unsigned char *) av_malloc(64 * 1024);
         info->ioContext = avio_alloc_context(info->ioBuffer, 64 * 1024, 0, info, readCallback, nullptr, seekCallback);
@@ -662,7 +650,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_org_telegram_ui_Components_AnimatedFileN
 }
 
 extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileNative_nDestroyDecoder(JNIEnv *env, jclass clazz, jlong ptr) {
-    if (ptr == NULL) {
+    if (ptr == 0) {
         return;
     }
     VideoInfo *info = (VideoInfo *) (intptr_t) ptr;
@@ -687,7 +675,7 @@ extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileNa
 }
 
 extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileNative_nStopDecoder(JNIEnv *env, jclass clazz, jlong ptr) {
-    if (ptr == NULL) {
+    if (ptr == 0) {
         return;
     }
     VideoInfo *info = (VideoInfo *) (intptr_t) ptr;
@@ -695,7 +683,7 @@ extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileNa
 }
 
 extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileNative_nPrepareToSeek(JNIEnv *env, jclass clazz, jlong ptr) {
-    if (ptr == NULL) {
+    if (ptr == 0) {
         return;
     }
     VideoInfo *info = (VideoInfo *) (intptr_t) ptr;
@@ -787,7 +775,7 @@ static inline void writeFrameToBitmap(JNIEnv *env, VideoInfo *info, AVFrame *fra
         wantedHeight = bitmapHeight;
     }
 
-    if (!(wantedWidth == frame->width && wantedHeight == frame->height || wantedWidth == frame->height && wantedHeight == frame->width)) {
+    if (!((wantedWidth == frame->width && wantedHeight == frame->height) || (wantedWidth == frame->height && wantedHeight == frame->width))) {
         return;
     }
 

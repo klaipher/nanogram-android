@@ -403,7 +403,7 @@ public class HintView2 extends View {
             ReplacementSpan span = replacementSpans[i];
             final int start = spanned.getSpanStart(span);
             final int end = spanned.getSpanEnd(span);
-            add += Math.max(0, span.getSize(paint, text, start, end, paint.getFontMetricsInt()) - paint.measureText(spanned, start, end));
+            add = (int) (add + Math.max(0, span.getSize(paint, text, start, end, paint.getFontMetricsInt()) - paint.measureText(spanned, start, end)));
         }
 //        for (int i = 0; i < animatedSpans.length; ++i) {
 //            AnimatedEmojiSpan span = animatedSpans[i];
@@ -1332,7 +1332,7 @@ public class HintView2 extends View {
             path.lineTo(bounds.left, arrowXY - arrowHalfWidth);
             path.lineTo(bounds.left, arrowXY - arrowHalfWidth - dp(2));
             if (boundsWithArrow != null) {
-                boundsWithArrow.left -= arrowHeight;
+                boundsWithArrow.left = (int) (boundsWithArrow.left - arrowHeight);
             }
         }
         if (roundWithCornerEffect) {
@@ -1351,7 +1351,7 @@ public class HintView2 extends View {
             path.lineTo(arrowXY + arrowHalfWidth, bounds.top);
             path.lineTo(arrowXY + arrowHalfWidth + dp(2), bounds.top);
             if (boundsWithArrow != null) {
-                boundsWithArrow.top -= arrowHeight;
+                boundsWithArrow.top = (int) (boundsWithArrow.top - arrowHeight);
             }
         }
         if (roundWithCornerEffect) {
@@ -1370,7 +1370,7 @@ public class HintView2 extends View {
             path.lineTo(bounds.right, arrowXY + arrowHalfWidth);
             path.lineTo(bounds.right, arrowXY + arrowHalfWidth + dp(2));
             if (boundsWithArrow != null) {
-                boundsWithArrow.right += arrowHeight;
+                boundsWithArrow.right = (int) (boundsWithArrow.right + arrowHeight);
             }
         }
         if (roundWithCornerEffect) {
@@ -1389,7 +1389,7 @@ public class HintView2 extends View {
             path.lineTo(arrowXY - arrowHalfWidth, bounds.bottom);
             path.lineTo(arrowXY - arrowHalfWidth - dp(2), bounds.bottom);
             if (boundsWithArrow != null) {
-                boundsWithArrow.bottom += arrowHeight;
+                boundsWithArrow.bottom = (int) (boundsWithArrow.bottom + arrowHeight);
             }
         }
         path.close();
@@ -1459,7 +1459,7 @@ public class HintView2 extends View {
             ClickableSpan span;
             if ((span = hitLink((int) event.getX(), (int) event.getY())) != null) {
                 if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                    final LinkSpanDrawable link = new LinkSpanDrawable<ClickableSpan>(span, null, event.getX(), event.getY());
+                    final LinkSpanDrawable<ClickableSpan> link = new LinkSpanDrawable<ClickableSpan>(span, null, event.getX(), event.getY());
                     pressedLink = link;
                     links.addLink(pressedLink);
                     Spannable buffer = new SpannableString(textLayout.getText());
@@ -1509,8 +1509,8 @@ public class HintView2 extends View {
         if (textLayout == null) {
             return null;
         }
-        x -= textX;
-        y -= textY;
+        x = (int) (x - textX);
+        y = (int) (y - textY);
         final int line = textLayout.getLineForVertical(y);
         final int off = textLayout.getOffsetForHorizontal(line, x);
         final float left = textLayout.getLineLeft(line);

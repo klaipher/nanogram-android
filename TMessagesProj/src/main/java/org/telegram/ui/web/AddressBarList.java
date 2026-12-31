@@ -1140,7 +1140,7 @@ public class AddressBarList extends FrameLayout {
                 int guid = (Integer) args[3];
                 if (guid == this.guid) {
                     loading = false;
-                    final ArrayList<MessageObject> msgs = (ArrayList<MessageObject>) args[2];
+                    final ArrayList<MessageObject> msgs = Utilities.messageList(args[2]);
                     endReached = ((Boolean) args[5]);
                     links.addAll(msgs);
                     whenUpdated.run();

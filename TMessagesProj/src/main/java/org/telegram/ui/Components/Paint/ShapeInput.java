@@ -344,7 +344,7 @@ public class ShapeInput {
                 @Override
                 protected void update(float x, float y) {
                     shape.radiusX = shape.radiusY = MathUtils.distance(shape.centerX, shape.centerY, x, y);
-                    shape.rotation += ((float) Math.atan2(shape.centerY - y, x - shape.centerX) + (-Math.PI / 2f + 2 * Math.PI / n));
+                    shape.rotation = (float) (shape.rotation + ((float) Math.atan2(shape.centerY - y, x - shape.centerX) + (-Math.PI / 2f + 2 * Math.PI / n)));
                     this.set();
                 }
             });
@@ -363,7 +363,7 @@ public class ShapeInput {
 
                 @Override
                 protected void update(float x, float y) {
-                    shape.rotation += (float) Math.atan2(shape.centerY - y, x - shape.centerX) - Math.PI / 2f;
+                    shape.rotation = (float) (shape.rotation + ((float) Math.atan2(shape.centerY - y, x - shape.centerX) - Math.PI / 2f));
                     for (int i = 0; i < allPoints.size(); ++i) {
                         Point p = allPoints.get(i);
                         if (p instanceof CornerPoint) {

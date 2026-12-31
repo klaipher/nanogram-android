@@ -926,7 +926,7 @@ class ChatMessagePoll {
                                     if (!ignore && !AndroidUtilities.isAccessibilityScreenReaderEnabled()) {
                                         if (cell.pressedLink == null || cell.pressedLink.getSpan() != link[0]) {
                                             cell.links.removeLink(cell.pressedLink);
-                                            cell.pressedLink = new LinkSpanDrawable(link[0], cell.resourcesProvider, x, y, cell.spanSupportsLongPress(link[0]));
+                                            cell.pressedLink = new LinkSpanDrawable<>(link[0], cell.resourcesProvider, x, y, cell.spanSupportsLongPress(link[0]));
                                             cell.pressedLink.setColor(cell.getThemedColor(cell.currentMessageObject.isOutOwner() ? Theme.key_chat_outLinkSelectBackground : Theme.key_chat_linkSelectBackground));
                                             cell.linkBlockNum = a;
                                             cell.pressedLinkType = 4;
@@ -1164,7 +1164,7 @@ class ChatMessagePoll {
             int x = (int) cell.getEventX(event);
             int y = (int) cell.getEventY(event);
             if (x >= cell.lastDrawExplanationX && y >= cell.lastDrawExplanationY && x <= cell.lastDrawExplanationX + cell.explanationLayout.textWidth && y <= cell.lastDrawExplanationY + cell.explanationLayout.textHeight(cell.transitionParams)) {
-                y -= cell.lastDrawExplanationY;
+                y = (int) (y - cell.lastDrawExplanationY);
                 int blockNum = 0;
                 for (int a = 0; a < cell.explanationLayout.textLayoutBlocks.size(); a++) {
                     if (cell.explanationLayout.textLayoutBlocks.get(a).textYOffset(cell.explanationLayout.textLayoutBlocks, cell.transitionParams) > y) {
@@ -1174,8 +1174,8 @@ class ChatMessagePoll {
                 }
                 try {
                     MessageObject.TextLayoutBlock block = cell.explanationLayout.textLayoutBlocks.get(blockNum);
-                    x -= cell.lastDrawExplanationX - (block.isRtl() ? cell.explanationLayout.textXOffset : 0);
-                    y -= block.textYOffset(cell.explanationLayout.textLayoutBlocks, cell.transitionParams);
+                    x = (int) (x - (cell.lastDrawExplanationX - (block.isRtl() ? cell.explanationLayout.textXOffset : 0)));
+                    y = (int) (y - block.textYOffset(cell.explanationLayout.textLayoutBlocks, cell.transitionParams));
 
                     final int line = block.textLayout.getLineForVertical(y);
                     final int off = block.charactersOffset + block.textLayout.getOffsetForHorizontal(line, x);
@@ -1207,7 +1207,7 @@ class ChatMessagePoll {
                                     }
                                 } else if (cell.pressedLink == null || cell.pressedLink.getSpan() != link[0]) {
                                     cell.links.removeLink(cell.pressedLink);
-                                    cell.pressedLink = new LinkSpanDrawable(link[0], cell.resourcesProvider, x, y, cell.spanSupportsLongPress(link[0]));
+                                    cell.pressedLink = new LinkSpanDrawable<>(link[0], cell.resourcesProvider, x, y, cell.spanSupportsLongPress(link[0]));
                                     cell.pressedLink.setColor(cell.getThemedColor(cell.currentMessageObject.isOutOwner() ? Theme.key_chat_outLinkSelectBackground : Theme.key_chat_linkSelectBackground));
                                     if (block.quote && cell.quoteLine != null) {
                                         cell.pressedLink.setColor(Theme.multAlpha(cell.quoteLine.getColor(), Theme.isCurrentThemeDark() ? .13f : .10f));

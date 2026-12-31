@@ -107,7 +107,7 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
                 updatePopupTranslation();
             } else {
                 popupLayoutLeftOffset = (maxWidth - menuContainer.getMeasuredWidth()) * 0.25f;
-                reactionsLayout.bigCircleOffset -= popupLayoutLeftOffset;
+                reactionsLayout.bigCircleOffset = (int) (reactionsLayout.bigCircleOffset - popupLayoutLeftOffset);
                 if (reactionsLayout.bigCircleOffset < dp(36)) {
                     popupLayoutLeftOffset = 0;
                     reactionsLayout.bigCircleOffset = dp(36);

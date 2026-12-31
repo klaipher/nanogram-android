@@ -82,7 +82,7 @@ public class EditTextBoldCursor extends EditTextEffects {
     private static Field mScrollYField;
     private static boolean mScrollYGet;
     private static Method getVerticalOffsetMethod;
-    private static Class editorClass;
+    private static Class<?> editorClass;
     private static Field mCursorDrawableResField;
     private static Method mEditorInvalidateDisplayList;
 
@@ -899,7 +899,7 @@ public class EditTextBoldCursor extends EditTextEffects {
             float lineLeft = hintLayout.getLineLeft(0);
             float hintWidth = hintLayout.getLineWidth(0);
             if (lineLeft != 0) {
-                left -= lineLeft;
+                left = (int) (left - lineLeft);
             }
             if (supportRtlHint && LocaleController.isRTL) {
                 float offset = getMeasuredWidth() - hintWidth;
@@ -1020,7 +1020,7 @@ public class EditTextBoldCursor extends EditTextEffects {
                     rect.bottom = bounds.bottom;
                     rect.top = bounds.top;
                     if (lineSpacingExtra != 0 && line < lineCount - 1) {
-                        rect.bottom -= lineSpacingExtra;
+                        rect.bottom = (int) (rect.bottom - lineSpacingExtra);
                     }
                     rect.top = rect.centerY() - cursorSize / 2;
                     rect.bottom = rect.top + cursorSize;
@@ -1059,7 +1059,7 @@ public class EditTextBoldCursor extends EditTextEffects {
                     rect.bottom = bounds.bottom;
                     rect.top = bounds.top;
                     if (lineSpacingExtra != 0 && line < lineCount - 1) {
-                        rect.bottom -= lineSpacingExtra;
+                        rect.bottom = (int) (rect.bottom - lineSpacingExtra);
                     }
                     rect.top = rect.centerY() - cursorSize / 2;
                     rect.bottom = rect.top + cursorSize;

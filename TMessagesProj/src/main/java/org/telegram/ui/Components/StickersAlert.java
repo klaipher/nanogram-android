@@ -372,7 +372,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
                 entity.document = document;
                 if (MessageObject.isAnimatedStickerDocument(document, true) || MessageObject.isVideoStickerDocument(document)) {
                     boolean isAnimatedSticker = MessageObject.isAnimatedStickerDocument(document, true);
-                    entity.subType |= isAnimatedSticker ? 1 : 4;
+                    entity.subType = (byte) (entity.subType | (isAnimatedSticker ? 1 : 4));
                 }
                 entry.mediaEntities = new ArrayList<>();
                 entry.mediaEntities.add(entity);
@@ -438,7 +438,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
         RequestDelegate requestDelegate = (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             reqId = 0;
             if (error == null && response instanceof Vector) {
-                Vector<TLRPC.StickerSetCovered> vector = (Vector<TLRPC.StickerSetCovered>) response;
+                Vector<TLRPC.StickerSetCovered> vector = Vector.cast(response);
                 if (vector.objects.isEmpty()) {
                     dismiss();
                 } else if (vector.objects.size() == 1) {
@@ -761,7 +761,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
                     contentSize = dp(48) + params.bottomMargin + (Math.max(isEmoji() ? 2 : 3, (stickerSet != null ? (int) Math.ceil(stickerSet.documents.size() / spansCount) : 0))) * itemHeight + backgroundPaddingTop + AndroidUtilities.statusBarHeight;
                 }
                 if (isEmoji()) {
-                    contentSize += itemHeight * .15f;
+                    contentSize = (int) (contentSize + itemHeight * .15f);
                 }
                 if (descriptionTextView != null) {
                     descriptionTextView.measure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(9999, MeasureSpec.AT_MOST));

@@ -355,7 +355,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                     }
                     firstViewHeight = h;
                 }
-                firstViewHeight -= 2.5f * yOffset;
+                firstViewHeight = (int) (firstViewHeight - 2.5f * yOffset);
                 super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(firstViewHeight, MeasureSpec.EXACTLY));
             }
         };

@@ -2852,7 +2852,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 														} else {
 															ConnectionsManager.getInstance(currentAccount).sendRequest(req3, (res3, err3) -> AndroidUtilities.runOnUIThread(() -> {
 																if (res3 instanceof Vector) {
-																	Vector<TL_account.RequirementToContact> result = (Vector<TL_account.RequirementToContact>) res3;
+																	Vector<TL_account.RequirementToContact> result = Vector.cast(res3);
 																	for (int i = 0; i < Math.min(users2.size(), result.objects.size()); ++i) {
 																		if (result.objects.get(i) instanceof TL_account.requirementToContactPremium) {
 																			premiumBlockedUsers.add(users2.get(i).id);
@@ -2946,7 +2946,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 												} else {
 													ConnectionsManager.getInstance(currentAccount).sendRequest(req3, (res3, err3) -> AndroidUtilities.runOnUIThread(() -> {
 														if (res3 instanceof Vector) {
-															Vector<TL_account.RequirementToContact> result = (Vector<TL_account.RequirementToContact>) res3;
+															Vector<TL_account.RequirementToContact> result = Vector.cast(res3);
 															for (int i = 0; i < Math.min(users2.size(), result.objects.size()); ++i) {
 																if (result.objects.get(i) instanceof TL_account.requirementToContactPremium) {
 																	premiumBlockedUsers.add(users2.get(i).id);
@@ -3166,7 +3166,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 				boolean recreateCamera = false;
 				boolean recreateScreenCapture = false;
 				if (response instanceof Vector) {
-					Vector vector = (Vector) response;
+					Vector<?> vector = (Vector<?>) response;
 					ArrayList<Integer> res = vector.toIntArray();
 					if (mySource[CAPTURE_DEVICE_CAMERA] != 0 && req.sources.contains(mySource[CAPTURE_DEVICE_CAMERA])) {
 						if (!res.contains(mySource[CAPTURE_DEVICE_CAMERA])) {

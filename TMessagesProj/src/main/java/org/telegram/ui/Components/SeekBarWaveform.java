@@ -275,8 +275,8 @@ public class SeekBarWaveform {
             int nextByteRest = 5 - currentByteCount;
             value = (byte) ((waveformBytes[byteNum] >> byteBitOffset) & ((2 << (Math.min(5, currentByteCount) - 1)) - 1));
             if (nextByteRest > 0 && byteNum + 1 < waveformBytes.length) {
-                value <<= nextByteRest;
-                value |= waveformBytes[byteNum + 1] & ((2 << (nextByteRest - 1)) - 1);
+                value = (byte) (value << nextByteRest);
+                value = (byte) (value | waveformBytes[byteNum + 1] & ((2 << (nextByteRest - 1)) - 1));
             }
 
             for (int b = 0; b < drawBarCount; b++) {

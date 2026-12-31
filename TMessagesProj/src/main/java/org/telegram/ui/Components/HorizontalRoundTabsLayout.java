@@ -214,9 +214,12 @@ public class HorizontalRoundTabsLayout extends HorizontalScrollView {
         @Override
         public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
             final HorizontalRoundTabsLayout cell = (HorizontalRoundTabsLayout) view;
+            // ignored: UItem.object2 is untyped; the item's maker puts this callback there.
+            @SuppressWarnings("unchecked")
+            final Utilities.Callback2<Integer, HorizontalRoundTabsLayout> onTab = (Utilities.Callback2<Integer, HorizontalRoundTabsLayout>) item.object2;
             cell.setTabs(
-                (ArrayList<CharSequence>) item.object,
-                x -> ((Utilities.Callback2<Integer, HorizontalRoundTabsLayout>) item.object2).run(x, cell)
+                Utilities.textList(item.object),
+                x -> onTab.run(x, cell)
             );
             cell.setSelectedIndex(item.intValue, false);
         }

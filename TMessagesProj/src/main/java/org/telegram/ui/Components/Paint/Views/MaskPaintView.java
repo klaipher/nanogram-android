@@ -246,8 +246,8 @@ public class MaskPaintView extends FrameLayout {
                     fw = rotatedW = fh;
                     fh = rotatedH = temp;
                 }
-                fw *= currentCropState.cropPw;
-                fh *= currentCropState.cropPh;
+                fw = (int) (fw * currentCropState.cropPw);
+                fh = (int) (fh * currentCropState.cropPh);
 
                 float sc = Math.max(imageWidth / fw, imageHeight / fh);
                 additionlScale *= sc;

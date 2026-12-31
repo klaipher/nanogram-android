@@ -95,7 +95,7 @@ public class CollageLayoutButton extends ToggleButton2 {
                     canvas.restore();
                 }
             };
-            listView.setAdapter(new RecyclerView.Adapter() {
+            listView.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                 @NonNull
                 @Override
                 public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

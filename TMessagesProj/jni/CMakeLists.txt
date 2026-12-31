@@ -186,7 +186,7 @@ add_library(tgnet STATIC
         tgnet/ConnectionsManagerEngine.cpp)
 # Nanogram: -O2 for code that runs per message, per file chunk and per frame (was -Oz).
 target_compile_options(tgnet PUBLIC
-        -Wall -frtti -finline-functions -ffast-math -O2)
+        -Wall -frtti -finline-functions -ffast-math -fhonor-infinities -fhonor-nans -O2)
 set_target_properties(tgnet PROPERTIES
         ANDROID_ARM_MODE arm)
 target_compile_definitions(tgnet PUBLIC
@@ -306,7 +306,7 @@ set_property(SOURCE ${PRISMA_BRIDGE_SOURCES} APPEND PROPERTY
         COMPILE_DEFINITIONS BOOST_REGEX_STANDALONE)
 
 target_compile_options(${NATIVE_LIB} PUBLIC
-        -ffast-math -O2 -funroll-loops -ffast-math -fno-strict-aliasing -fno-math-errno)
+        -ffast-math -fhonor-infinities -fhonor-nans -O2 -funroll-loops -fno-strict-aliasing -fno-math-errno)
 
 target_compile_definitions(${NATIVE_LIB} PUBLIC
         BSD=1 NULL=0 SOCKLEN_T=socklen_t ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE __STDC_CONSTANT_MACROS ANDROID_ARMV6_IDCT OPUS_BUILD USE_ALLOCA restrict= __EMX__ LOCALE_NOT_USED HAVE_LRINT HAVE_LRINTF)

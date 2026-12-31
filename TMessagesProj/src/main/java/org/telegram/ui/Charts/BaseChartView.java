@@ -294,7 +294,7 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
         }
 
         if (legendShowing && selectedIndex < chartData.x.length) {
-            legendSignatureView.setData(selectedIndex, chartData.x[selectedIndex], (ArrayList<LineViewData>) lines, false, chartData.yTooltipFormatter, chartData.yRate);
+            legendSignatureView.setData(selectedIndex, chartData.x[selectedIndex], lines, false, chartData.yTooltipFormatter, chartData.yRate);
         }
 
         invalidatePickerChart = true;
@@ -642,8 +642,8 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
             int startParent = (int) (HORIZONTAL_PADDING + pickerWidth * transitionParams.pickerStartOut);
             int endParent = (int) (HORIZONTAL_PADDING + pickerWidth * transitionParams.pickerEndOut);
 
-            start += (startParent - start) * (1f - transitionParams.progress);
-            end += (endParent - end) * (1f - transitionParams.progress);
+            start = (int) (start + (startParent - start) * (1f - transitionParams.progress));
+            end = (int) (end + (endParent - end) * (1f - transitionParams.progress));
         } else if (transitionMode == TRANSITION_MODE_ALPHA_ENTER) {
             transitionAlpha = transitionParams.progress;
         }
@@ -1127,7 +1127,7 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
 
     public void moveLegend(float offset) {
         if (chartData == null || selectedIndex < 0 || selectedIndex >= chartData.x.length || !legendShowing) return;
-        legendSignatureView.setData(selectedIndex, chartData.x[selectedIndex], (ArrayList<LineViewData>) lines, false, chartData.yTooltipFormatter, chartData.yRate);
+        legendSignatureView.setData(selectedIndex, chartData.x[selectedIndex], lines, false, chartData.yTooltipFormatter, chartData.yRate);
         legendSignatureView.setVisibility(VISIBLE);
         legendSignatureView.measure(
                 MeasureSpec.makeMeasureSpec(getMeasuredWidth(), MeasureSpec.AT_MOST),
@@ -1172,6 +1172,14 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
                 minValue = lineMin;
         }
         return minValue;
+    }
+
+    /** For holders that keep the chart's data type open. */
+    public final boolean setUntypedData(ChartData chartData) {
+        // ignored: the holder pairs chart and data type; a subclass's bridge method still checks the class.
+        @SuppressWarnings("unchecked")
+        final T typed = (T) chartData;
+        return setData(typed);
     }
 
     public boolean setData(T chartData) {
@@ -1439,7 +1447,7 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
 
         updatePickerMinMaxHeight();
         if (legendShowing)
-            legendSignatureView.setData(selectedIndex, chartData.x[selectedIndex], (ArrayList<LineViewData>) lines, true, chartData.yTooltipFormatter, chartData.yRate);
+            legendSignatureView.setData(selectedIndex, chartData.x[selectedIndex], lines, true, chartData.yTooltipFormatter, chartData.yRate);
     }
 
     protected void updatePickerMinMaxHeight() {

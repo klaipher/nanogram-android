@@ -37,7 +37,7 @@ public class CloseProgressDrawable extends Drawable {
         long newTime = System.currentTimeMillis();
         if (lastFrameTime != 0) {
             long dt = (newTime - lastFrameTime);
-            currentAnimationTime += dt;
+            currentAnimationTime = (int) (currentAnimationTime + dt);
             if (currentAnimationTime > 200) {
                 currentAnimationTime = 0;
                 currentSegment++;

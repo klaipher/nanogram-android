@@ -118,14 +118,14 @@ public class SuggestBirthdayActionLayout {
 
         int fullWidth = 0;
         for (int i = 0; i < titles.length; ++i) {
-            fullWidth += dp(9) + Math.max(titles[i].getWidth(), values[i].getWidth()) + dp(9);
+            fullWidth = (int) (fullWidth + (dp(9) + Math.max(titles[i].getWidth(), values[i].getWidth()) + dp(9)));
         }
 
         int x = (view.getWidth() - fullWidth) / 2;
         for (int i = 0; i < titles.length; ++i) {
             final float w = dp(9) + Math.max(titles[i].getWidth(), values[i].getWidth()) + dp(9);
             final float cx = x + w / 2f;
-            x += w;
+            x = (int) (x + w);
 
             titles[i].draw(canvas, cx - titles[i].getWidth() / 2f, y, 0xFFFFFFFF, 0.75f);
             values[i].draw(canvas, cx - values[i].getWidth() / 2f, y + dp(16), 0xFFFFFFFF, 1.0f);

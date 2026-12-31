@@ -266,7 +266,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
     private void callReorder(int id) {
         if (id < 0 || id >= reorderSections.size()) return;
         Section section = reorderSections.get(id);
-        onReordered.run(id, new ArrayList(items.subList(section.start, section.end + 1)));
+        onReordered.run(id, new ArrayList<>(items.subList(section.start, section.end + 1)));
         orderChanged = false;
     }
 
@@ -1025,7 +1025,10 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                     // add status text
                     title = UserObject.getUserName(user);
                 }
-                profileCell.allowBotOpenButton(item.locked, item.object2 instanceof Utilities.Callback ? (Utilities.Callback) item.object2 : null);
+                // ignored: UItem.object2 is untyped; a callback in a profile item opens that user's bot.
+                @SuppressWarnings("unchecked")
+                final Utilities.Callback<TLRPC.User> openBot = item.object2 instanceof Utilities.Callback ? (Utilities.Callback<TLRPC.User>) item.object2 : null;
+                profileCell.allowBotOpenButton(item.locked, openBot);
                 profileCell.setRectangularAvatar(item.red);
                 profileCell.setData(object, null, title, item.subtext != null ? item.subtext : s, false, false);
                 profileCell.setChecked(item.checked, false);

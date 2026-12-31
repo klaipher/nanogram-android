@@ -421,8 +421,8 @@ public class StickerCategoriesListView extends RecyclerListView implements Theme
             }
 
             if (left < right) {
-                left += (getWidth() + dp(32)) * (1f - categoriesShownT);
-                right += (getWidth() + dp(32)) * (1f - categoriesShownT);
+                left = (int) (left + (getWidth() + dp(32)) * (1f - categoriesShownT));
+                right = (int) (right + (getWidth() + dp(32)) * (1f - categoriesShownT));
 
 //                if (left > 0 && rightBoundDrawable != null) {
 //                    rightBoundDrawable.setAlpha(0xFF);

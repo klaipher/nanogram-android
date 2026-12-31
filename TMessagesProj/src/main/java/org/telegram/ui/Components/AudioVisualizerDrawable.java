@@ -205,7 +205,7 @@ public class AudioVisualizerDrawable {
         drawables[0].radius = drawables[1].radius = radius;
 
         canvas.save();
-        rotation += 0.6;
+        rotation = (float) (rotation + 0.6);
         canvas.rotate(rotation, cx, cy);
         canvas.save();
         float s = 1f + 0.04f * idleScale;

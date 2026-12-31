@@ -4891,7 +4891,7 @@ public class AndroidUtilities {
     @SuppressLint("PrivateApi")
     public static String getSystemProperty(String key) {
         try {
-            Class props = Class.forName("android.os.SystemProperties");
+            Class<?> props = Class.forName("android.os.SystemProperties");
             return (String) props.getMethod("get", String.class).invoke(null, key);
         } catch (Exception ignore) {
         }
@@ -5723,7 +5723,7 @@ public class AndroidUtilities {
         if (listView == null) {
             return;
         }
-        RecyclerView.Adapter adapter = listView.getAdapter();
+        RecyclerView.Adapter<?> adapter = listView.getAdapter();
         if (adapter == null) {
             return;
         }
@@ -5735,7 +5735,7 @@ public class AndroidUtilities {
                 if (holder == null || holder.shouldIgnore()) {
                     continue;
                 }
-                adapter.onBindViewHolder(holder, p);
+                RecyclerView.typed(adapter).onBindViewHolder(holder, p);
             }
         }
     }
@@ -5744,7 +5744,7 @@ public class AndroidUtilities {
         if (listView == null) {
             return;
         }
-        RecyclerView.Adapter adapter = listView.getAdapter();
+        RecyclerView.Adapter<?> adapter = listView.getAdapter();
         if (adapter == null) {
             return;
         }
@@ -5756,7 +5756,7 @@ public class AndroidUtilities {
                 if (holder == null || holder.shouldIgnore() || holder.getAdapterPosition() != position) {
                     continue;
                 }
-                adapter.onBindViewHolder(holder, p);
+                RecyclerView.typed(adapter).onBindViewHolder(holder, p);
             }
         }
     }
@@ -6073,7 +6073,7 @@ public class AndroidUtilities {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 return WindowInspector.getGlobalWindowViews();
             } else {
-                Class wmgClass = Class.forName("android.view.WindowManagerGlobal");
+                Class<?> wmgClass = Class.forName("android.view.WindowManagerGlobal");
                 Object wmgInstance = wmgClass.getMethod("getInstance").invoke(null, (Object[]) null);
 
                 Method getViewRootNames = wmgClass.getMethod("getViewRootNames");
@@ -6662,7 +6662,7 @@ public class AndroidUtilities {
         });
     }
 
-    public static CharSequence removeSpans(CharSequence text, Class spanClass) {
+    public static CharSequence removeSpans(CharSequence text, Class<?> spanClass) {
         if (!(text instanceof Spannable)) return text;
         final Spannable spannable = (Spannable) text;
         final Object[] spans = spannable.getSpans(0, spannable.length(), spanClass);

@@ -102,8 +102,8 @@ public class PaymentInfoCell extends FrameLayout {
         int width = 640;
         int height = 360;
         float scale = width / (float) (maxPhotoWidth - dp(2));
-        width /= scale;
-        height /= scale;
+        width = (int) (width / scale);
+        height = (int) (height / scale);
         if (photo != null && photo.mime_type.startsWith("image/")) {
             nameTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 10 : 123, 9, LocaleController.isRTL ? 123 : 10, 0));
             detailTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 10 : 123, 33, LocaleController.isRTL ? 123 : 10, 0));

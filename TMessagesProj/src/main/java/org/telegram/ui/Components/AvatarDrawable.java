@@ -758,12 +758,12 @@ public class AvatarDrawable extends Drawable {
             int w = Theme.avatarDrawables[1].getIntrinsicWidth();
             int h = Theme.avatarDrawables[1].getIntrinsicHeight();
             if (isProfile) {
-                w *= scaleSize;
-                h *= scaleSize;
+                w = (int) (w * scaleSize);
+                h = (int) (h * scaleSize);
             } else if (w > size - dp(6) || h > size - dp(6)) {
                 float scale = size / (float) dp(50);
-                w *= scale;
-                h *= scale;
+                w = (int) (w * scale);
+                h = (int) (h * scale);
             }
             int x = (size - w) / 2;
             int y = (size - h) / 2;

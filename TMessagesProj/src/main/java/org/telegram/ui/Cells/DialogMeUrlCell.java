@@ -246,7 +246,7 @@ public class DialogMeUrlCell extends BaseCell {
                 }
                 if (left == 0) {
                     if (widthpx < nameWidth) {
-                        nameLeft += (nameWidth - widthpx);
+                        nameLeft = (int) (nameLeft + (nameWidth - widthpx));
                     }
                 }
             }
@@ -255,7 +255,7 @@ public class DialogMeUrlCell extends BaseCell {
                 if (left == 0) {
                     widthpx = Math.ceil(messageLayout.getLineWidth(0));
                     if (widthpx < messageWidth) {
-                        messageLeft += (messageWidth - widthpx);
+                        messageLeft = (int) (messageLeft + (messageWidth - widthpx));
                     }
                 }
             }
@@ -265,7 +265,7 @@ public class DialogMeUrlCell extends BaseCell {
                 if (left == nameWidth) {
                     widthpx = Math.ceil(nameLayout.getLineWidth(0));
                     if (widthpx < nameWidth) {
-                        nameLeft -= (nameWidth - widthpx);
+                        nameLeft = (int) (nameLeft - (nameWidth - widthpx));
                     }
                 }
                 if (drawVerified) {
@@ -277,7 +277,7 @@ public class DialogMeUrlCell extends BaseCell {
                 if (left == messageWidth) {
                     widthpx = Math.ceil(messageLayout.getLineWidth(0));
                     if (widthpx < messageWidth) {
-                        messageLeft -= (messageWidth - widthpx);
+                        messageLeft = (int) (messageLeft - (messageWidth - widthpx));
                     }
                 }
             }

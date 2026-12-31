@@ -96,7 +96,7 @@ public class EffectsTextView extends SpoilersTextView {
             ClickableSpan span;
             if ((span = hit((int) event.getX(), (int) event.getY())) != null) {
                 if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                    final LinkSpanDrawable link = new LinkSpanDrawable<ClickableSpan>(span, resourcesProvider, event.getX(), event.getY());
+                    final LinkSpanDrawable<ClickableSpan> link = new LinkSpanDrawable<ClickableSpan>(span, resourcesProvider, event.getX(), event.getY());
                     pressedLink = link;
                     links.addLink(pressedLink);
                     Spannable buffer = new SpannableString(textLayout.getText());

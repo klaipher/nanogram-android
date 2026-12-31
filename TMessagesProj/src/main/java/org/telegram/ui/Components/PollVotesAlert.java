@@ -769,7 +769,7 @@ public class PollVotesAlert extends BottomSheet {
                 int offset = dp(13);
                 int top = scrollOffsetY - backgroundPaddingTop - offset;
                 if (currentSheetAnimationType == 1) {
-                    top += listView.getTranslationY();
+                    top = (int) (top + listView.getTranslationY());
                 }
                 int y = top + dp(20);
 

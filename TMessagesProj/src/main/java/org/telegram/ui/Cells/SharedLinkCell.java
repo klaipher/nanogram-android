@@ -700,7 +700,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
                                     if (pressedLinkIndex != a || pressedLink == null || !linkPreviewPressed) {
                                         resetPressedLink();
                                         pressedLinkIndex = a;
-                                        pressedLink = new LinkSpanDrawable(null, resourcesProvider, x - linkPosX, y - linkY - offset);
+                                        pressedLink = new LinkSpanDrawable<>(null, resourcesProvider, x - linkPosX, y - linkY - offset);
                                         LinkPath urlPath = pressedLink.obtainNewPath();
                                         linkPreviewPressed = true;
                                         linksCollector.addLink(pressedLink);

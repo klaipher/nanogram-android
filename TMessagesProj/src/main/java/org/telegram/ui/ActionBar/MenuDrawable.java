@@ -123,7 +123,7 @@ public class MenuDrawable extends Drawable {
         long dt = newTime - lastFrameTime;
         if (currentRotation != finalRotation) {
             if (lastFrameTime != 0) {
-                currentAnimationTime += dt;
+                currentAnimationTime = (int) (currentAnimationTime + dt);
                 if (currentAnimationTime >= 200) {
                     currentRotation = finalRotation;
                 } else {

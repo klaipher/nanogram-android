@@ -553,7 +553,7 @@ public class BotStorage {
 
         ButtonWithCounterView button = new ButtonWithCounterView(context, resourcesProvider);
 
-        ArrayList<StorageCell> cells = new ArrayList();
+        ArrayList<StorageCell> cells = new ArrayList<>();
         for (int i = 0; i < storages.size(); ++i) {
             final StorageConfig storage = storages.get(i);
             StorageCell cell = new StorageCell(storage, i < storages.size() - 1);

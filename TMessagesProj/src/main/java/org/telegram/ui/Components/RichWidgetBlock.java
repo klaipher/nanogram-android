@@ -160,7 +160,7 @@ public final class RichWidgetBlock extends RichMessageLayout.RichBlock
         if ((object.messageOwner.flags & org.telegram.tgnet.TLRPC.MESSAGE_FLAG_HAS_VIEWS) != 0 && Theme.chat_msgInViewsDrawable != null) {
             String views = LocaleController.formatShortNumber(Math.max(1, object.messageOwner.views), null);
             Drawable icon = Theme.chat_msgInViewsDrawable;
-            width += (int) Math.ceil(paint.measureText(views)) + icon.getIntrinsicWidth() * (paint.getTextSize() - dp(2)) / icon.getIntrinsicHeight() + dp(10);
+            width = (int) (width + ((int) Math.ceil(paint.measureText(views)) + icon.getIntrinsicWidth() * (paint.getTextSize() - dp(2)) / icon.getIntrinsicHeight() + dp(10)));
         }
         message.setSafeArea(cssCeil(timeBand()), cssCeil(timeCorner(width, object.isOutOwner())), false);
     }

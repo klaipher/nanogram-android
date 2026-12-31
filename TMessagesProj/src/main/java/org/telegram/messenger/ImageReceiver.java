@@ -1376,8 +1376,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             if (shader != null && backgroundThreadDrawHolder == null) {
                 if (isAspectFit) {
                     float scale = Math.max(scaleW, scaleH);
-                    bitmapW /= scale;
-                    bitmapH /= scale;
+                    bitmapW = (int) (bitmapW / scale);
+                    bitmapH = (int) (bitmapH / scale);
                     drawRegion.set(imageX + (imageW - bitmapW) / 2, imageY + (imageH - bitmapH) / 2, imageX + (imageW + bitmapW) / 2, imageY + (imageH + bitmapH) / 2);
 
                     if (isVisible) {
@@ -1449,10 +1449,10 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                     roundRect.set(imageX + sideClip, imageY + sideClip, imageX + imageW - sideClip, imageY + imageH - sideClip);
                     if (Math.abs(scaleW - scaleH) > 0.0005f) {
                         if (bitmapW / scaleH > realImageW) {
-                            bitmapW /= scaleH;
+                            bitmapW = (int) (bitmapW / scaleH);
                             drawRegion.set(imageX - (bitmapW - realImageW) / 2, imageY, imageX + (bitmapW + realImageW) / 2, imageY + realImageH);
                         } else {
-                            bitmapH /= scaleW;
+                            bitmapH = (int) (bitmapH / scaleW);
                             drawRegion.set(imageX, imageY - (bitmapH - realImageH) / 2, imageX + realImageW, imageY + (bitmapH + realImageH) / 2);
                         }
                     } else {
@@ -1495,10 +1495,10 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                             float scaleH2 = imageH == 0 ? 1.0f : (bitmapH2 / realImageH);
                             if (Math.abs(scaleW2 - scaleH2) > 0.0005f) {
                                 if (bitmapW2 / scaleH2 > realImageW) {
-                                    bitmapW2 /= scaleH2;
+                                    bitmapW2 = (int) (bitmapW2 / scaleH2);
                                     drawRegion.set(imageX - (bitmapW2 - realImageW) / 2, imageY, imageX + (bitmapW2 + realImageW) / 2, imageY + realImageH);
                                 } else {
-                                    bitmapH2 /= scaleW2;
+                                    bitmapH2 = (int) (bitmapH2 / scaleW2);
                                     drawRegion.set(imageX, imageY - (bitmapH2 - realImageH) / 2, imageX + realImageW, imageY + (bitmapH2 + realImageH) / 2);
                                 }
                             } else {
@@ -1553,8 +1553,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                 if (isAspectFit) {
                     float scale = Math.max(scaleW, scaleH);
                     canvas.save();
-                    bitmapW /= scale;
-                    bitmapH /= scale;
+                    bitmapW = (int) (bitmapW / scale);
+                    bitmapH = (int) (bitmapH / scale);
                     if (backgroundThreadDrawHolder == null) {
                         drawRegion.set(imageX + (imageW - bitmapW) / 2.0f, imageY + (imageH - bitmapH) / 2.0f, imageX + (imageW + bitmapW) / 2.0f, imageY + (imageH + bitmapH) / 2.0f);
                         bitmapDrawable.setBounds((int) drawRegion.left, (int) drawRegion.top, (int) drawRegion.right, (int) drawRegion.bottom);
@@ -1607,10 +1607,10 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                             }
 
                             if (bitmapW / scaleH > imageW) {
-                                bitmapW /= scaleH;
+                                bitmapW = (int) (bitmapW / scaleH);
                                 drawRegion.set(imageX - (bitmapW - imageW) / 2.0f, imageY, imageX + (bitmapW + imageW) / 2.0f, imageY + imageH);
                             } else {
-                                bitmapH /= scaleW;
+                                bitmapH = (int) (bitmapH / scaleW);
                                 drawRegion.set(imageX, imageY - (bitmapH - imageH) / 2.0f, imageX + imageW, imageY + (bitmapH + imageH) / 2.0f);
                             }
                             if (bitmapDrawable instanceof AnimatedFileDrawable) {
@@ -1715,8 +1715,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                     float scaleW = imageW == 0 ? 1.0f : (bitmapW / realImageW);
                     float scaleH = imageH == 0 ? 1.0f : (bitmapH / realImageH);
                     float scale = Math.max(scaleW, scaleH);
-                    bitmapW /= scale;
-                    bitmapH /= scale;
+                    bitmapW = (int) (bitmapW / scale);
+                    bitmapH = (int) (bitmapH / scale);
                     drawRegion.set(imageX + (imageW - bitmapW) / 2.0f, imageY + (imageH - bitmapH) / 2.0f, imageX + (imageW + bitmapW) / 2.0f, imageY + (imageH + bitmapH) / 2.0f);
                 } else {
                     drawRegion.set(imageX, imageY, imageX + imageW, imageY + imageH);

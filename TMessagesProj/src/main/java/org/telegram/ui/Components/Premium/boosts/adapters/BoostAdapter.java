@@ -352,7 +352,10 @@ public class BoostAdapter extends AdapterWithDiffUtils {
             }
             case HOLDER_TYPE_PARTICIPANTS: {
                 ParticipantsTypeCell cell = (ParticipantsTypeCell) holder.itemView;
-                cell.setType(item.subType, item.selectable, item.boolValue, (List<TLRPC.TL_help_country>) item.user, currentChat);
+                // ignored: Item.user is untyped; the participants item holds the chosen countries.
+                @SuppressWarnings("unchecked")
+                final List<TLRPC.TL_help_country> countries = (List<TLRPC.TL_help_country>) item.user;
+                cell.setType(item.subType, item.selectable, item.boolValue, countries, currentChat);
                 break;
             }
             case HOLDER_TYPE_DATE_END: {

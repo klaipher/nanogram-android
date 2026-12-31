@@ -420,7 +420,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
                     int offset = dp(13);
                     int top = scrollOffsetY - backgroundPaddingTop - offset;
-                    top += listView.getTranslationY();
+                    top = (int) (top + listView.getTranslationY());
                     if (isProfilePlaylist) {
                         top -= ActionBar.getCurrentActionBarHeight();
                         top += dp(10);
@@ -1496,7 +1496,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             int offset = dp(13);
             int top = scrollOffsetY - backgroundPaddingTop - offset;
 //            if (currentSheetAnimationType == 1) {
-                top += listView.getTranslationY();
+                top = (int) (top + listView.getTranslationY());
 //            }
             if (top + backgroundPaddingTop < ActionBar.getCurrentActionBarHeight()) {
                 float toMove = offset + dp(11 - 7);
@@ -2016,7 +2016,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         int offset = dp(13);
         top = scrollOffsetY - backgroundPaddingTop - offset;
 //        if (currentSheetAnimationType == 1) {
-            top += listView.getTranslationY();
+            top = (int) (top + listView.getTranslationY());
 //        }
         float rad = 1.0f;
 

@@ -1206,7 +1206,7 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
             int height = paddingTop + paddingBottom;
             final int groupCellsCount = groupCells.size();
             for (int i = 0; i < groupCellsCount; ++i) {
-                height += groupCells.get(i).measure();
+                height = (int) (height + groupCells.get(i).measure());
             }
             if (hintView.getMeasuredHeight() <= 0) {
                 hintView.measure(

@@ -2072,7 +2072,7 @@ public class ViewPagerFixed extends FrameLayout {
                         indicatorX = (int) (tabView.getX() + (tabView.getMeasuredWidth() - indicatorWidth) / 2);
                     }
                 }
-                indicatorX += listView.getX();
+                indicatorX = (int) (indicatorX + listView.getX());
                 if (indicatorWidth != 0) {
                     if (selectorType == 9 || selectorType == 10) {
                         selectorPaint.setColor(Theme.multAlpha(textPaint.getColor(), .15f));

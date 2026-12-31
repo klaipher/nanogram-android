@@ -105,7 +105,7 @@ public interface ICustomTabsService extends IInterface {
                         _arg2 = null;
                     }
 
-                    ArrayList _result2 = data.createTypedArrayList(Bundle.CREATOR);
+                    ArrayList<Bundle> _result2 = data.createTypedArrayList(Bundle.CREATOR);
                     boolean _result1 = this.mayLaunchUrl(_arg0, _arg11, _arg2, _result2);
                     reply.writeNoException();
                     reply.writeInt(_result1?1:0);

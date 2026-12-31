@@ -213,7 +213,7 @@ public class MessageTopicButton {
         float padleft = AndroidUtilities.dp(isGeneralTopic ? 6 : 10) + iconsz;
         float padright1 = Theme.chat_topicTextPaint.getTextSize() - AndroidUtilities.dp(8);
         float padright = AndroidUtilities.dp(5) + Theme.chat_topicTextPaint.getTextSize();
-        maxWidth -= padleft + padright;
+        maxWidth = (int) (maxWidth - (padleft + padright));
         if (topicClosed) {
             maxWidth -= AndroidUtilities.dp(18);
         }

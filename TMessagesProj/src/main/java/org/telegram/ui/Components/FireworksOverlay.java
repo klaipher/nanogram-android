@@ -165,7 +165,7 @@ public class FireworksOverlay extends View {
                 fallingDownCount++;
             }
             if (type == 1 || type == 2) {
-                rotation += moveCoef * 10;
+                rotation = (short) (rotation + moveCoef * 10);
                 if (rotation > 360) {
                     rotation -= 360;
                 }

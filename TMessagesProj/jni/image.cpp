@@ -649,11 +649,9 @@ JNIEXPORT void Java_org_telegram_messenger_Utilities_stackBlurBitmap(JNIEnv *env
     const int divsum = SQUARE((div + 1) >> 1);
 
     // Small buffers
-    int stack[div * 4];
-    zeroClearInt(stack, div * 4);
+    std::vector<int> stack(div * 4);
 
-    int vmin[MAX(w, h)];
-    zeroClearInt(vmin, MAX(w, h));
+    std::vector<int> vmin(MAX(w, h));
 
     // Large buffers
     int *r = new int[wh];
@@ -682,7 +680,7 @@ JNIEXPORT void Java_org_telegram_messenger_Utilities_stackBlurBitmap(JNIEnv *env
     int stackstart;
     int rbs;
 
-    int yw = 0, yi = 0;
+    int yi = 0;
     for (y = 0; y < h; y++) {
         ainsum = aoutsum = asum = rinsum = ginsum = binsum = routsum = goutsum = boutsum = rsum = gsum = bsum = 0;
 
@@ -766,7 +764,6 @@ JNIEXPORT void Java_org_telegram_messenger_Utilities_stackBlurBitmap(JNIEnv *env
 
             yi++;
         }
-        yw += w;
     }
 
     for (x = 0; x < w; x++) {
@@ -920,7 +917,7 @@ JNIEXPORT jboolean JNICALL Java_org_telegram_messenger_Utilities_drawDitheredGra
         offset = y * info.stride;
         for (x = 0; x < info.width; x++) {
             // triangular probability density function dither noise
-            noise = (rand() - rand()) / 255.F / RAND_MAX;
+            noise = (rand() - rand()) / 255.F / (float) RAND_MAX;
 
             // alpha channel
             bitmapPixelsComponents[offset + x * 4 + 3] = 255;
@@ -1072,7 +1069,7 @@ JNIEXPORT jboolean JNICALL Java_org_telegram_messenger_Utilities_drawDitheredGra
 //    return outSize;*/
 //}
 
-std::vector<std::pair<float, float>> gatherPositions(std::vector<std::pair<float, float>> list, int phase) {
+static std::vector<std::pair<float, float>> gatherPositions(std::vector<std::pair<float, float>> list, int phase) {
     std::vector<std::pair<float, float>> result(4);
     for (int i = 0; i < 4; i++) {
         int pos = phase + i * 2;

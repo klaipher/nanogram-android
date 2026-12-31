@@ -966,7 +966,7 @@ public class TimelineView extends View {
                 if (event.getY() < y && event.getY() > y - getVideoHeight() - dp(2)) {
                     pressType = 0;
                 }
-                y -= getVideoHeight() + dp(4);
+                y = (int) (y - (getVideoHeight() + dp(4)));
             }
             if (pressType == -1 && !collageTracks.isEmpty()) {
                 for (int i = 0; i < collageTracks.size(); ++i) {
@@ -977,20 +977,20 @@ public class TimelineView extends View {
                         pressType = 3;
                         pressCollageIndex = i; break;
                     }
-                    y -= h + dp(4);
+                    y = (int) (y - (h + dp(4)));
                 }
             }
             if (pressType == -1 && hasRound) {
                 if (event.getY() < y && event.getY() > y - getRoundHeight() - dp(2)) {
                     pressType = 1;
                 }
-                y -= getRoundHeight() + dp(4);
+                y = (int) (y - (getRoundHeight() + dp(4)));
             }
             if (pressType == -1 && hasAudio) {
                 if (event.getY() < y && event.getY() > y - getAudioHeight() - dp(2)) {
                     pressType = 2;
                 }
-                y -= getAudioHeight() + dp(4);
+                y = (int) (y - (getAudioHeight() + dp(4)));
             }
             pressTime = System.currentTimeMillis();
             draggingProgress = pressHandle == HANDLE_PROGRESS || pressHandle == -1 || pressHandle == HANDLE_VIDEO_SCROLL;
@@ -1971,7 +1971,7 @@ public class TimelineView extends View {
                 for (int j = 0; j < waveforms.size(); ++j) {
                     short bar = waveforms.get(j) == null || i >= waveforms.get(j).getCount() ? 0 : waveforms.get(j).getBar(i);
                     if (i < animatedLoaded.get(j) && i + 1 > animatedLoaded.get(j)) {
-                        bar *= (animatedLoaded.get(j) - i);
+                        bar = (short) (bar * (animatedLoaded.get(j) - i));
                     } else if (i > animatedLoaded.get(j)) {
                         bar = 0;
                     }

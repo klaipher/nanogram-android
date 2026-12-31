@@ -346,7 +346,7 @@ class ChatMessageBotButtons {
         }
 
         if (cell.transitionParams.animateBackgroundBoundsInner) {
-            addX += cell.transitionParams.deltaLeft;
+            addX = (int) (addX + cell.transitionParams.deltaLeft);
         }
 
         float top = cell.layoutHeight - dp(2) + cell.transitionParams.deltaBottom;

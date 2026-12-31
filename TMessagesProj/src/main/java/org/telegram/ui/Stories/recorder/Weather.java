@@ -520,7 +520,7 @@ public class Weather {
                     }
                 } else {
                     try {
-                        final Utilities.Callback<Location>[] callback = new Utilities.Callback[] { whenGot };
+                        final Utilities.Callback<Location>[] callback = Utilities.arrayOf(whenGot);
                         final LocationListener[] listenerArr = new LocationListener[] { null };
                         final LocationListener listener = location -> {
                             if (listenerArr[0] != null) {

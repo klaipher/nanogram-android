@@ -391,7 +391,7 @@ public class StickerMasksAlert extends BottomSheet implements NotificationCenter
                 int offset = AndroidUtilities.dp(13);
                 int top = scrollOffsetY - backgroundPaddingTop - offset;
                 if (currentSheetAnimationType == 1) {
-                    top += gridView.getTranslationY();
+                    top = (int) (top + gridView.getTranslationY());
                 }
                 int y = top + AndroidUtilities.dp(20);
 

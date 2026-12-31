@@ -218,7 +218,7 @@ public class UnconfirmedAuthController {
     private void updateList(boolean confirm, ArrayList<UnconfirmedAuth> _list, Utilities.Callback<ArrayList<UnconfirmedAuth>> whenDone) {
         final ArrayList<UnconfirmedAuth> list = new ArrayList<>(_list);
         final boolean[] results = new boolean[list.size()];
-        final Utilities.Callback<Runnable>[] callbacks = new Utilities.Callback[list.size()];
+        final Utilities.Callback<Runnable>[] callbacks = Utilities.newArray(list.size());
         for (int i = 0; i < list.size(); ++i) {
             final int a = i;
             final UnconfirmedAuth auth = list.get(a);

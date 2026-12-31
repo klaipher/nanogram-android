@@ -178,7 +178,7 @@ public class FactCheckController {
                     ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
                         ArrayList<TLRPC.TL_factCheck> factChecks = new ArrayList<>();
                         if (res instanceof Vector) {
-                            ArrayList<Object> objects = ((Vector) res).objects;
+                            ArrayList<?> objects = ((Vector<?>) res).objects;
                             for (int k = 0; k < objects.size(); ++k) {
                                 if (objects.get(k) instanceof TLRPC.TL_factCheck) {
                                     factChecks.add((TLRPC.TL_factCheck) objects.get(k));

@@ -93,7 +93,7 @@ class ChatMessageFactCheck {
                 x = cell.backgroundDrawableLeft + dp(cell.drawPinnedBottom ? 12 : 18) + cell.getExtraTextX();
             }
         }
-        x += cell.transitionParams.deltaLeft;
+        x = (int) (x + cell.transitionParams.deltaLeft);
         x -= dp(1.33f);
         y = cell.factCheckY;
         final int width = (int) (right - x);
@@ -139,7 +139,7 @@ class ChatMessageFactCheck {
                                 if (event.getAction() == MotionEvent.ACTION_DOWN) {
                                     if (pressedLink == null || pressedLink.getSpan() != link[0]) {
                                         links.removeLink(pressedLink);
-                                        pressedLink = new LinkSpanDrawable(link[0], cell.resourcesProvider, ex - textX, ey - textY, cell.spanSupportsLongPress(link[0]));
+                                        pressedLink = new LinkSpanDrawable<>(link[0], cell.resourcesProvider, ex - textX, ey - textY, cell.spanSupportsLongPress(link[0]));
                                         if (messageLine != null) {
                                             pressedLink.setColor(Theme.multAlpha(messageLine.getColor(), .10f));
                                         }
@@ -238,7 +238,7 @@ class ChatMessageFactCheck {
                 x = cell.backgroundDrawableLeft + dp(cell.drawPinnedBottom ? 12 : 18) + cell.getExtraTextX();
             }
         }
-        x += cell.transitionParams.deltaLeft;
+        x = (int) (x + cell.transitionParams.deltaLeft);
         x -= dp(1.33f);
         y = cell.factCheckY;
 //        if (transitionParams.animateLinkPreviewY) {
@@ -321,7 +321,7 @@ class ChatMessageFactCheck {
                 x = cell.backgroundDrawableLeft + dp(cell.drawPinnedBottom ? 12 : 18) + cell.getExtraTextX();
             }
         }
-        x += cell.transitionParams.deltaLeft;
+        x = (int) (x + cell.transitionParams.deltaLeft);
         x -= dp(1.33f);
         y = cell.factCheckY;
 
@@ -501,7 +501,7 @@ class ChatMessageFactCheck {
                     height = Math.min(limit, height);
                 }
                 if (lastLineEnd) {
-                    height += Theme.chat_replyTextPaint.getTextSize() * 1.3f;
+                    height = (int) (height + Theme.chat_replyTextPaint.getTextSize() * 1.3f);
                 }
                 contentHeight += height;
 

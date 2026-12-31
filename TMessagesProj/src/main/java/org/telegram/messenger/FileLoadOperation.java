@@ -1172,8 +1172,8 @@ public class FileLoadOperation {
                             preloadedBytesRanges.put(offset, range);
                             requestedPreloadedBytesRanges.put(offset, 1);
 
-                            totalPreloadedBytes += size;
-                            preloadStreamFileOffset += 36 + size;
+                            totalPreloadedBytes = (int) (totalPreloadedBytes + size);
+                            preloadStreamFileOffset = (int) (preloadStreamFileOffset + (36 + size));
                         }
                     }
                     preloadStream.seek(preloadStreamFileOffset);
@@ -1857,7 +1857,7 @@ public class FileLoadOperation {
                 onFail(false, 0);
             } else if (response instanceof Vector) {
                 requestingCdnOffsets = false;
-                final Vector<TLRPC.TL_fileHash> vector = (Vector) response;
+                final Vector<TLRPC.TL_fileHash> vector = Vector.cast(response);
                 if (!vector.objects.isEmpty()) {
                     if (cdnHashes == null) {
                         cdnHashes = new HashMap<>();
@@ -2667,7 +2667,7 @@ public class FileLoadOperation {
                         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response1, error1) -> {
                             reuploadingCdn = false;
                             if (response1 instanceof Vector) {
-                                final Vector<TLRPC.TL_fileHash> vector = (Vector) response1;
+                                final Vector<TLRPC.TL_fileHash> vector = Vector.cast(response1);
                                 if (!vector.objects.isEmpty()) {
                                     if (cdnHashes == null) {
                                         cdnHashes = new HashMap<>();

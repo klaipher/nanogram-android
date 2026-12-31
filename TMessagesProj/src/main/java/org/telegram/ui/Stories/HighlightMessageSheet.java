@@ -213,7 +213,7 @@ public class HighlightMessageSheet {
         final TierValueView tierEmoji = new TierValueView(context, LocaleController.getString(R.string.LiveStoryHighlightFeatureEmoji), resourcesProvider);
         tierLayout.addView(tierEmoji, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, 1, Gravity.FILL_VERTICAL, 5, 0, 0, 0));
 
-        final Utilities.Callback<Integer>[] setStars = new Utilities.Callback[1];
+        final Utilities.Callback<Integer>[] setStars = Utilities.newArray(1);
 
         final StarsReactionsSheet.StarsSlider slider = new StarsReactionsSheet.StarsSlider(context, resourcesProvider) {
             @Override

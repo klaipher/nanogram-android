@@ -973,7 +973,7 @@ public class SavedMessagesController {
             return;
         }
         saving = true;
-        ArrayList<SavedDialog> dialogsToSave = new ArrayList(allDialogs);
+        ArrayList<SavedDialog> dialogsToSave = new ArrayList<>(allDialogs);
         MessagesStorage messagesStorage = MessagesStorage.getInstance(currentAccount);
         messagesStorage.getStorageQueue().postRunnable(() -> {
             SQLiteDatabase db = messagesStorage.getDatabase();

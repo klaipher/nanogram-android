@@ -1886,7 +1886,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
             if (!skipTransition || zoomedChartView.getVisibility() != View.VISIBLE) {
                 zoomedChartView.updatePicker(childData, d);
             }
-            zoomedChartView.setData(childData);
+            zoomedChartView.setUntypedData(childData);
 
 
             if (data.chartData.lines.size() > 1) {
@@ -2120,7 +2120,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
                 }
                 checkboxContainer.removeAllViews();
                 checkBoxes.clear();
-                chartView.setData(null);
+                chartView.setUntypedData(null);
                 return;
             }
 
@@ -2132,13 +2132,13 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
                 progressView.setAlpha(1f);
                 progressView.setVisibility(View.VISIBLE);
                 loadData(viewData);
-                chartView.setData(null);
+                chartView.setUntypedData(null);
                 return;
             } else if (!enterTransition) {
                 progressView.setVisibility(View.GONE);
             }
 
-            if (chartView.setData(viewData.chartData)) {
+            if (chartView.setUntypedData(viewData.chartData)) {
                 if (viewData.showAll) {
                     chartView.pickerDelegate.set(0f, 1f);
                 }

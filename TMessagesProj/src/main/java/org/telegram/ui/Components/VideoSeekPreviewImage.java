@@ -284,11 +284,11 @@ public class VideoSeekPreviewImage extends View implements NotificationCenter.No
                 if (width > height) {
                     float scale = width / (float) bitmapSize;
                     width = bitmapSize;
-                    height /= scale;
+                    height = (int) (height / scale);
                 } else {
                     float scale = height / (float) bitmapSize;
                     height = bitmapSize;
-                    width /= scale;
+                    width = (int) (width / scale);
                 }
                 try {
                     Bitmap backgroundBitmap = Bitmaps.createBitmap(width, height, Bitmap.Config.ARGB_8888);

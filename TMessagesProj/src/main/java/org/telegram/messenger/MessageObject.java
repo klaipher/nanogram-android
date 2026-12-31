@@ -9444,7 +9444,7 @@ public class MessageObject {
                 if (lastLeft > 0) {
                     textXOffset = Math.min(textXOffset, lastLeft);
                     if (textXOffset == 0) {
-                        linesMaxWidth += lastLeft;
+                        linesMaxWidth = (int) (linesMaxWidth + lastLeft);
                     }
                     hasRtl = blocksCount != 1;
                     block.directionFlags |= TextLayoutBlock.FLAG_RTL;
@@ -9904,7 +9904,7 @@ public class MessageObject {
                     if (lastLeft > 0) {
                         textXOffset = Math.min(textXOffset, lastLeft);
                         if (textXOffset == 0) {
-                            linesMaxWidth += lastLeft;
+                            linesMaxWidth = (int) (linesMaxWidth + lastLeft);
                         }
                         hasRtl = blocksCount != 1;
                         block.directionFlags |= TextLayoutBlock.FLAG_RTL;
@@ -11353,11 +11353,11 @@ public class MessageObject {
                 photoWidth = photoHeight + dp(100);
             }
             if (photoHeight > maxHeight) {
-                photoWidth *= maxHeight / photoHeight;
+                photoWidth = (int) (photoWidth * (maxHeight / photoHeight));
                 photoHeight = (int) maxHeight;
             }
             if (photoWidth > maxWidth) {
-                photoHeight *= maxWidth / photoWidth;
+                photoHeight = (int) (photoHeight * (maxWidth / photoWidth));
             }
             return photoHeight + dp(14);
         } else {

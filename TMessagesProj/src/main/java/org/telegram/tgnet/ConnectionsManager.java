@@ -397,7 +397,8 @@ public class ConnectionsManager extends BaseController {
     }
     public <T extends TLObject> int sendRequestTyped(TLMethod<T> method, Executor executor, Utilities.Callback2<T, TLRPC.TL_error> completionBlock, int dcId, int requestFlags) {
         return sendRequest(method, (res, err) -> {
-            //noinspection unchecked
+            // ignored: the response of a TLMethod<T> is deserialized as T.
+            @SuppressWarnings("unchecked")
             T result = (T) res;
             if (executor != null) {
                 executor.execute(() -> completionBlock.run(result, err));

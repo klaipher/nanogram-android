@@ -433,7 +433,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
             int lineHeight = layout.getLineBottom(line) - layout.getLineTop(line);
             int[] coordsInParent = getCoordsInParent();
             int newY = (int) (layout.getLineTop(line) + textY + coordsInParent[1]) - lineHeight - dp(8);
-            newY += layoutBlock.yOffset;
+            newY = (int) (newY + layoutBlock.yOffset);
 
             int startLine;
             int endLine;
@@ -1300,7 +1300,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                         int line = layout.getLineForOffset(end);
                         float x = layout.getPrimaryHorizontal(end);
                         int y = layout.getLineBottom(line);
-                        y += layoutBlock.yOffset;
+                        y = (int) (y + layoutBlock.yOffset);
                         x += layoutBlock.xOffset;
 
                         boolean rtlEnd;
@@ -1371,7 +1371,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                         float x = layout.getPrimaryHorizontal(start);
 
                         int y = layout.getLineBottom(line);
-                        y += layoutBlock.yOffset;
+                        y = (int) (y + layoutBlock.yOffset);
                         x += layoutBlock.xOffset;
 
                         boolean rtlStart;
@@ -1504,8 +1504,8 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                     yOffset = 0;
                     break;
                 }
-                yOffset += child.getY();
-                xOffset += child.getX();
+                yOffset = (int) (yOffset + child.getY());
+                xOffset = (int) (xOffset + child.getX());
                 if (child instanceof NestedScrollView) {
                     yOffset -= child.getScrollY();
                     xOffset -= child.getScrollX();
@@ -1856,7 +1856,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
         int line = layout.getLineForOffset(blockOffset);
         tmpCoord[0] = (int) (layout.getPrimaryHorizontal(blockOffset) + layoutBlock.xOffset);
         tmpCoord[1] = layout.getLineBottom(line);
-        tmpCoord[1] += layoutBlock.yOffset;
+        tmpCoord[1] = (int) (tmpCoord[1] + layoutBlock.yOffset);
         return tmpCoord;
     }
 
@@ -2063,7 +2063,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
             }
 
             Layout layout = layoutBlock.layout;
-            x -= layoutBlock.xOffset;
+            x = (int) (x - layoutBlock.xOffset);
 
             int line = -1;
             for (int i = 0; i < layout.getLineCount(); i++) {
@@ -2458,7 +2458,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
             }
 
             Layout layout = layoutBlock.layout;
-            x -= layoutBlock.xOffset;
+            x = (int) (x - layoutBlock.xOffset);
 
 
             for (int i = 0; i < layout.getLineCount(); i++) {

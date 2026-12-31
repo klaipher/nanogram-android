@@ -231,7 +231,7 @@ public class RadialProgressView extends View implements Theme.Colorable {
         } else {
             float progressDiff = currentProgress - progressAnimationStart;
             if (progressDiff > 0) {
-                progressTime += dt;
+                progressTime = (int) (progressTime + dt);
                 if (progressTime >= 200.0f) {
                     animatedProgress = progressAnimationStart = currentProgress;
                     progressTime = 0;

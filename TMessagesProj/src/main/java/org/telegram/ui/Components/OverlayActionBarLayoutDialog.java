@@ -156,6 +156,7 @@ public class OverlayActionBarLayoutDialog extends Dialog implements INavigationL
     }
 
     @Override
+    @Deprecated
     public boolean needPresentFragment(BaseFragment fragment, boolean removeLast, boolean forceWithoutAnimation, INavigationLayout layout) {
         return true;
     }

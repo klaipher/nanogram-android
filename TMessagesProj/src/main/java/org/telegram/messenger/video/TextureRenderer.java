@@ -452,8 +452,8 @@ public class TextureRenderer {
                 };
                 textureRotation = cropState.transformRotation;
 
-                transformedWidth *= cropState.cropPw;
-                transformedHeight *= cropState.cropPh;
+                transformedWidth = (int) (transformedWidth * cropState.cropPw);
+                transformedHeight = (int) (transformedHeight * cropState.cropPh);
 
                 float angle = (float) (-cropState.cropRotate * (Math.PI / 180.0f));
                 for (int a = 0; a < 4; a++) {
@@ -1603,7 +1603,7 @@ public class TextureRenderer {
             if (entity.type == VideoEditedInfo.MediaEntity.TYPE_PHOTO && entity.bitmap != null) {
                 entity.roundRadius = AndroidUtilities.dp(12) / (float) Math.min(entity.viewWidth, entity.viewHeight);
                 Pair<Integer, Integer> orientation = AndroidUtilities.getImageOrientation(entity.text);
-                entity.rotation -= Math.toRadians(orientation.first);
+                entity.rotation = (float) (entity.rotation - Math.toRadians(orientation.first));
                 if ((orientation.first / 90 % 2) == 1) {
                     float cx = entity.x + entity.width / 2f, cy = entity.y + entity.height / 2f;
 

@@ -142,7 +142,7 @@ public class LegendSignatureView extends FrameLayout {
     public void setData(
         int index,
         long date,
-        ArrayList<LineViewData> lines,
+        ArrayList<? extends LineViewData> lines,
         boolean animateChanges,
         int formatter,
         float k

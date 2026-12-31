@@ -841,7 +841,10 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
                 cell.setMessageObject(audioEntry.messageObject, divider);
             }
             if (item.object2 instanceof Utilities.CallbackReturn) {
-                cell.setNeedPlayMessageListener((Utilities.CallbackReturn<MessageObject, Boolean>) item.object2);
+                // ignored: UItem.object2 is untyped; a callback there is this cell's play listener.
+                @SuppressWarnings("unchecked")
+                final Utilities.CallbackReturn<MessageObject, Boolean> listener = (Utilities.CallbackReturn<MessageObject, Boolean>) item.object2;
+                cell.setNeedPlayMessageListener(listener);
             }
             cell.setChecked(item.checked, false);
         }

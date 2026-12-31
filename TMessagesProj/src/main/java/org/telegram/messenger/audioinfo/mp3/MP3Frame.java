@@ -25,7 +25,7 @@ public class MP3Frame {
 			do {
 				if (((crc & 0x8000) == 0) ^ ((value & mask) == 0)) {
 					crc <<= 1;
-					crc ^= 0x8005;
+					crc = (short) (crc ^ 0x8005);
 				} else {
 					crc <<= 1;
 				}

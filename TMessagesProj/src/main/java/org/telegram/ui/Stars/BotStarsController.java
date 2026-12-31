@@ -188,7 +188,7 @@ public class BotStarsController {
     public static final int OUTGOING_TRANSACTIONS = 2;
 
     private class TransactionsState {
-        public final ArrayList<TL_stars.StarsTransaction>[] transactions = new ArrayList[] { new ArrayList<>(), new ArrayList<>(), new ArrayList<>() };
+        public final ArrayList<TL_stars.StarsTransaction>[] transactions = Utilities.arrayOf(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         public final boolean[] transactionsExist = new boolean[3];
         private final String[] offset = new String[3];
         private final boolean[] loading = new boolean[3];

@@ -758,7 +758,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
                 if (left == 0) {
                     widthpx = Math.ceil(nameLayout.getLineWidth(0));
                     if (widthpx < nameWidth) {
-                        nameLeft += (nameWidth - widthpx);
+                        nameLeft = (int) (nameLeft + (nameWidth - widthpx));
                     }
                 }
             }
@@ -767,7 +767,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
                 if (left == 0) {
                     widthpx = Math.ceil(statusLayout.getLineWidth(0));
                     if (widthpx < statusWidth) {
-                        statusLeft += (statusWidth - widthpx);
+                        statusLeft = (int) (statusLeft + (statusWidth - widthpx));
                     }
                 }
             }
@@ -777,7 +777,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
                 if (left == nameWidth) {
                     widthpx = Math.ceil(nameLayout.getLineWidth(0));
                     if (widthpx < nameWidth) {
-                        nameLeft -= (nameWidth - widthpx);
+                        nameLeft = (int) (nameLeft - (nameWidth - widthpx));
                     }
                 }
             }
@@ -786,7 +786,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
                 if (left == statusWidth) {
                     widthpx = Math.ceil(statusLayout.getLineWidth(0));
                     if (widthpx < statusWidth) {
-                        statusLeft -= (statusWidth - widthpx);
+                        statusLeft = (int) (statusLeft - (statusWidth - widthpx));
                     }
                 }
             }

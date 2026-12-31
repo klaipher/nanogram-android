@@ -255,9 +255,9 @@ public class GroupCallMiniTextureView extends FrameLayout implements GroupCallSt
                         float progressToFullscreen = drawFirst ? 0 : parentContainer.progressToFullscreenMode;
                         int size = dp(33);
                         if (animateToFullscreen || showingInFullscreen) {
-                            size += (dp(10) + dp(39) * parentContainer.progressToFullscreenMode);
+                            size = (int) (size + (dp(10) + dp(39) * parentContainer.progressToFullscreenMode));
                         } else {
-                            size += dp(10) * Math.max(1.0f - parentContainer.progressToFullscreenMode, showingAsScrimView || animateToScrimView ? parentContainer.progressToScrimView : 0.0f);
+                            size = (int) (size + dp(10) * Math.max(1.0f - parentContainer.progressToFullscreenMode, showingAsScrimView || animateToScrimView ? parentContainer.progressToScrimView : 0.0f));
                         }
 
                         int x = (getMeasuredWidth() - size) / 2;

@@ -1078,7 +1078,7 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
         if (id == NotificationCenter.didReceivedWebpagesInUpdates) {
-            LongSparseArray<TLRPC.WebPage> hashMap = (LongSparseArray<TLRPC.WebPage>) args[0];
+            LongSparseArray<TLRPC.WebPage> hashMap = Utilities.webPages(args[0]);
             webPageLoader.apply(hashMap);
 
             for (int a = 0, N = attachedMedia.medias.size(); a < N; a++) {

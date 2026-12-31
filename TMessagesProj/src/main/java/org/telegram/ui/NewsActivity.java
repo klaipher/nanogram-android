@@ -305,7 +305,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             FeedState state = feeds[1];
             // An unloaded or refreshing feed will fetch these posts from the server.
             if (!state.loaded || state.loading && state.refreshing) return;
-            ArrayList<MessageObject> messages = (ArrayList<MessageObject>) args[1];
+            ArrayList<MessageObject> messages = Utilities.messageList(args[1]);
             // Added's live updates preserve visible content: new posts go above what is on screen, under the pill.
             boolean hadItems = !state.items.isEmpty();
             int anchorPos = -1, anchorTop = 0;
@@ -709,7 +709,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             if (view instanceof FeedAdCell) {
                 showAdMenu((FeedAdCell) view);
             } else if (item.object instanceof MessageObject && view instanceof FeedItemCell) {
-                showPostMenu(page, (FeedItemCell) view, (MessageObject) item.object, (ArrayList<MessageObject>) item.object2);
+                showPostMenu(page, (FeedItemCell) view, (MessageObject) item.object, Utilities.messageList(item.object2));
             } else {
                 return false;
             }

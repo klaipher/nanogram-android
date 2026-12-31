@@ -5,6 +5,16 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- **First full build and unit tests of this round** (2026-12-31, arm64 debug, `ng check`), and every compiler warning it printed
+  (1,102 places):
+  - The call engine, tgnet and the client library are compiled with fast math that keeps infinity and NaN. Congestion control and
+    statistics compare with both, and plain `-ffast-math` lets the compiler assume they never occur.
+  - Two progress circles (`ContextProgressView`, `ProgressButton`) turn at the same speed at 60 and 120 Hz; the fraction of a degree was
+    dropped on every frame.
+  - `EncryptedFileInputStream` moves its decryption offset by the bytes read or skipped, and refuses an offset beyond the range.
+  - An alert measures its row of buttons without dropping a fraction of a pixel per button before it chooses rows or a column.
+  - The other lossy compound assignments (381 in all) say their cast; unchecked casts and raw types have their types or one helper with a reason.
+  - `-Wno-nullability-completeness` for WebRTC's headers only, as on iOS and the Mac; `slCreateEngine` is marked at its one call.
 - **Shared libraries: the pins of iOS and the Mac** (2026-12-30; nothing built for Android): mtproto-engine a5fa83a7,
   tgcalls fa0c16e0, webrtc 869d918d, twidget 7aca1394, widget-sandbox 526f1bd1, tlottie 307266d3, tinyasr d3a189ec,
   tinylid 49037cf9, wallet-engine 0eac941c, libprisma c818cc7e, libvpx c178e2fa, `shared` 8e2ad5e1; Nova stays on

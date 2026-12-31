@@ -596,7 +596,7 @@ public class GroupedPhotosListView extends View implements GestureDetector.OnGes
 
     @Override
     public boolean onScroll(MotionEvent e1, MotionEvent e2, float distanceX, float distanceY) {
-        drawDx -= distanceX;
+        drawDx = (int) (drawDx - distanceX);
         int min = getMinScrollX();
         int max = getMaxScrollX();
         if (drawDx < min) {
@@ -715,7 +715,7 @@ public class GroupedPhotosListView extends View implements GestureDetector.OnGes
         }
         nextTrueWidth = Math.min(maxItemWidth, nextTrueWidth);
         nextPaddings = (int) (padding * 2 * nextItemProgress);
-        moveX += (nextTrueWidth + nextPaddings - itemWidth) / 2 * nextItemProgress * (nextImage > currentImage ? -1 : 1);
+        moveX = (int) (moveX + (nextTrueWidth + nextPaddings - itemWidth) / 2 * nextItemProgress * (nextImage > currentImage ? -1 : 1));
         nextTrueWidth = itemWidth + (int) ((nextTrueWidth - itemWidth) * nextItemProgress) + nextPaddings;
 
         int startX = (getMeasuredWidth() - trueWidth) / 2;

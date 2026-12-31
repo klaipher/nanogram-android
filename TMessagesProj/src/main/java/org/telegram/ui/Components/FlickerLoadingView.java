@@ -950,13 +950,13 @@ public class FlickerLoadingView extends View implements Theme.Colorable {
         }
         lastUpdateTime = newUpdateTime;
         if (isSingleCell || viewType == MESSAGE_SEEN_TYPE || getViewType() == CHAT_THEMES_TYPE || getViewType() == QR_TYPE) {
-            totalTranslation += dt * width / 400.0f;
+            totalTranslation = (int) (totalTranslation + dt * width / 400.0f);
             if (totalTranslation >= width * 2) {
                 totalTranslation = -gradientWidth * 2;
             }
             matrix.setTranslate(totalTranslation + parentXOffset, 0);
         } else {
-            totalTranslation += dt * height / 400.0f;
+            totalTranslation = (int) (totalTranslation + dt * height / 400.0f);
             if (totalTranslation >= height * 2) {
                 totalTranslation = -gradientWidth * 2;
             }

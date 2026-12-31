@@ -225,7 +225,7 @@ public class StoryContainsEmojiButton extends View implements Theme.Colorable {
                 if (!(response instanceof Vector)) {
                     return;
                 }
-                Vector<TLRPC.StickerSetCovered> vector = this.vector = (Vector<TLRPC.StickerSetCovered>) response;
+                Vector<TLRPC.StickerSetCovered> vector = this.vector = Vector.cast(response);
                 lastRequestParentObject = parentObject;
                 lastResponse = vector;
                 for (int i = 0; i < vector.objects.size(); ++i) {

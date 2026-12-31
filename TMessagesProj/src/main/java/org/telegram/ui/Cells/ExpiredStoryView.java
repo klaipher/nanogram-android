@@ -78,7 +78,7 @@ public class ExpiredStoryView {
         height = 0;
         verticalPadding = AndroidUtilities.dp(4);
         horizontalPadding = AndroidUtilities.dp(12);
-        height += AndroidUtilities.dp(4) + titleLayout.getHeight() + AndroidUtilities.dp(2) + subtitleLayout.getHeight() + AndroidUtilities.dp(4) + verticalPadding * 2;
+        height = (int) (height + (AndroidUtilities.dp(4) + titleLayout.getHeight() + AndroidUtilities.dp(2) + subtitleLayout.getHeight() + AndroidUtilities.dp(4) + verticalPadding * 2));
         width = Math.max(titleLayout.getWidth(), subtitleLayout.getWidth()) + AndroidUtilities.dp(12) + AndroidUtilities.dp(20) + parent.getExtraTextX();
 
     }

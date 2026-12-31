@@ -50,7 +50,7 @@ public class MatrixParticlesDrawable {
         }
         long currentTime = System.currentTimeMillis();
         if (particles == null || particles.length != nx + 1) {
-            particles = new ArrayList[nx + 1];
+            particles = Utilities.newArray(nx + 1);
             for (int x = 0; x <= nx; x++) {
                 particles[x] = new ArrayList<>();
                 Particle particle = new Particle();

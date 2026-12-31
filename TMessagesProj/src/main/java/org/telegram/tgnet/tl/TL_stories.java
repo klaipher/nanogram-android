@@ -1529,7 +1529,7 @@ public class TL_stories {
         public boolean edited;
         public ArrayList<TLRPC.MessageEntity> entities = new ArrayList<>();
         public TLRPC.MessageMedia media;
-        public ArrayList<MediaArea> media_areas = new ArrayList();
+        public ArrayList<MediaArea> media_areas = new ArrayList<>();
         public ArrayList<TLRPC.PrivacyRule> privacy = new ArrayList<>();
         public StoryViews views;
         public TLRPC.Reaction sent_reaction;

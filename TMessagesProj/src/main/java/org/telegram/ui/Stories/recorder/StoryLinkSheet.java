@@ -293,7 +293,7 @@ public class StoryLinkSheet extends BottomSheetWithRecyclerListView implements N
     public void didReceivedNotification(int id, int account, Object... args) {
         if (id == NotificationCenter.didReceivedWebpagesInUpdates) {
             if (webpageId == 0) return;
-            LongSparseArray<TLRPC.WebPage> webpages = (LongSparseArray<TLRPC.WebPage>) args[0];
+            LongSparseArray<TLRPC.WebPage> webpages = Utilities.webPages(args[0]);
             for (int i = 0; i < webpages.size(); ++i) {
                 TLRPC.WebPage page = webpages.valueAt(i);
                 if (page == null) continue;

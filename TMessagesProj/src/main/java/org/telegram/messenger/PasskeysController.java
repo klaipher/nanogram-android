@@ -297,7 +297,10 @@ public class PasskeysController {
                 if (result instanceof Result.Failure) {
                     done.run(null, ((Result.Failure) result).exception);
                 } else {
-                    done.run((T) result, null);
+                    // ignored: Java sees a Continuation<T> result as Object; it is a T by the continuation type.
+                    @SuppressWarnings("unchecked")
+                    final T value = (T) result;
+                    done.run(value, null);
                 }
             }
         };

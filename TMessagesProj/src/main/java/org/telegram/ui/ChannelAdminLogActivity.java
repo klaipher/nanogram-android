@@ -1280,7 +1280,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                         }
                         if (chatMessageCell.getCurrentMessagesGroup() != null) {
                             if (chatMessageCell.getCurrentMessagesGroup().transitionParams.backgroundChangeBounds) {
-                                y -= chatMessageCell.getTranslationY();
+                                y = (int) (y - chatMessageCell.getTranslationY());
                             }
                         }
                         if (updateVisibility) {
@@ -2479,7 +2479,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
         req.id.add(inputUser);
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> {
             if (res instanceof Vector) {
-                ArrayList<Object> objects = ((Vector) res).objects;
+                ArrayList<?> objects = ((Vector<?>) res).objects;
                 ArrayList<TLRPC.User> users = new ArrayList<>();
                 for (int i = 0; i < objects.size(); ++i) {
                     if (objects.get(i) instanceof TLRPC.User) {

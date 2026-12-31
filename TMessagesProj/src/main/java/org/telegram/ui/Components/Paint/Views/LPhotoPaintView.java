@@ -2023,7 +2023,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
                                     tlentity.documentAbsolutePath = FileLoader.getInstance(currentAccount).getPathToAttach(document, true).getAbsolutePath();
                                     boolean isAnimatedSticker = MessageObject.isAnimatedStickerDocument(tlentity.document, true);
                                     if (isAnimatedSticker || MessageObject.isVideoStickerDocument(tlentity.document)) {
-                                        tlentity.subType |= isAnimatedSticker ? 1 : 4;
+                                        tlentity.subType = (byte) (tlentity.subType | (isAnimatedSticker ? 1 : 4));
                                     }
                                     mediaEntity.entities.add(tlentity);
 
@@ -2059,7 +2059,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
                         mediaEntity.text = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(document, true).getAbsolutePath();
                         if (MessageObject.isAnimatedStickerDocument(document, true) || MessageObject.isVideoStickerDocument(document)) {
                             boolean isAnimatedSticker = MessageObject.isAnimatedStickerDocument(document, true);
-                            mediaEntity.subType |= isAnimatedSticker ? 1 : 4;
+                            mediaEntity.subType = (byte) (mediaEntity.subType | (isAnimatedSticker ? 1 : 4));
                             long duration;
                             if (isAnimatedSticker) {
                                 duration = stickerView.getDuration();
@@ -2279,8 +2279,8 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
                     fw = rotatedW = fh;
                     fh = rotatedH = temp;
                 }
-                fw *= currentCropState.cropPw;
-                fh *= currentCropState.cropPh;
+                fw = (int) (fw * currentCropState.cropPw);
+                fh = (int) (fh * currentCropState.cropPh);
 
                 float sc = Math.max(imageWidth / fw, imageHeight / fh);
                 additionlScale *= sc;

@@ -55,7 +55,7 @@ public class VideoPlayerRewinder {
             long dt = now - rewindLastTime;
             rewindLastTime = now;
             final float speed = Math.max(0, -getRewindSpeed() * playSpeed);
-            dt *= speed;
+            dt = (long) (dt * speed);
             rewindBackSeekPlayerPosition -= dt;
             rewindBackSeekPlayerPosition = Utilities.clamp(rewindBackSeekPlayerPosition, duration, 0);
             if (rewindByBackSeek && getCurrentPosition() > rewindBackSeekPlayerPosition && rewindLastTime - rewindLastUpdatePlayerTime > 10) {

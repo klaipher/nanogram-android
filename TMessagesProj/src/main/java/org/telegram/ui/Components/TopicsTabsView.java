@@ -1050,7 +1050,7 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
                 if (ChatObject.canDeleteTopic(currentAccount, currentChat, topic)) {
                     options.add(R.drawable.msg_delete, getPluralString("DeleteTopics", 1), () -> {
                         options.dismiss();
-                        HashSet<Integer> hashSet = new HashSet();
+                        HashSet<Integer> hashSet = new HashSet<>();
                         hashSet.add(topic.id);
                         deleteTopics(hashSet, () -> {
                         });

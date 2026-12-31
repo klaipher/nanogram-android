@@ -21,7 +21,7 @@ public class ProgressButton extends Button {
     private boolean drawProgress;
     private float progressAlpha;
     private long lastUpdateTime;
-    private int angle;
+    private float angle;
 
     public ProgressButton(Context context) {
         super(context);
@@ -54,8 +54,7 @@ public class ProgressButton extends Button {
             if (Math.abs(lastUpdateTime - System.currentTimeMillis()) < 1000) {
                 long delta = (newTime - lastUpdateTime);
                 float dt = 360 * delta / 2000.0f;
-                angle += dt;
-                angle -= 360 * (angle / 360);
+                angle = (angle + dt) % 360;
                 if (drawProgress) {
                     if (progressAlpha < 1.0f) {
                         progressAlpha += delta / 200.0f;

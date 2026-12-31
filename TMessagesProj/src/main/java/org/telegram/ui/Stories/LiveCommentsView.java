@@ -858,10 +858,10 @@ public class LiveCommentsView extends FrameLayout implements NotificationCenter.
 
     private int getTotalMyStars() {
         int stars = 0;
-        stars += localStars;
+        stars = (int) (stars + localStars);
         for (int i = 0; i < topDonors.size(); ++i) {
             if (topDonors.get(i).my) {
-                stars += topDonors.get(i).stars;
+                stars = (int) (stars + topDonors.get(i).stars);
             }
         }
         return stars;

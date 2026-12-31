@@ -146,7 +146,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     private final HashMap<String, Boolean> waitingForCallback = new HashMap<>();
     private final HashMap<String, List<String>> waitingForCallbackMap = new HashMap<>();
     private final HashMap<String, byte[]> waitingForVote = new HashMap<>();
-    private final LongSparseArray<Long> voteSendTime = new LongSparseArray();
+    private final LongSparseArray<Long> voteSendTime = new LongSparseArray<>();
     private final HashMap<String, ImportingHistory> importingHistoryFiles = new HashMap<>();
     private final LongSparseArray<ImportingHistory> importingHistoryMap = new LongSparseArray<>();
 
@@ -11971,8 +11971,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             int h = bitmap.getHeight();
             if (w > size || h > size) {
                 float scale = Math.max(w, h) / size;
-                w /= scale;
-                h /= scale;
+                w = (int) (w / scale);
+                h = (int) (h / scale);
                 bitmap = Bitmap.createScaledBitmap(bitmap, w, h, true);
             }
         }

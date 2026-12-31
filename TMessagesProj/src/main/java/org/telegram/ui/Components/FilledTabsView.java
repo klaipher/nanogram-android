@@ -96,7 +96,7 @@ public class FilledTabsView extends View {
 
         int w = dp(4) + tabs.length * dp(24) + dp(4);
         for (int i = 0; i < tabs.length; ++i)
-            w += tabs[i].getWidth();
+            w = (int) (w + tabs[i].getWidth());
 
         float top = (H - dp(36)) / 2f, bottom = (H + dp(36)) / 2f;
         final float contentLeft = (W - w) / 2f;

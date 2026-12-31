@@ -1234,11 +1234,11 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         float dx = translationX > dp(56) && !animationInProgress && predictiveBackInProgress ? translationX : Utilities.clamp(translationX, dp(56), 0);
                         if (!predictiveBackInProgress || predictiveBackLeft) {
                             canvas.translate(-dx, 0);
-                            clipRight += dx;
-                            backOffset += dx;
+                            clipRight = (int) (clipRight + dx);
+                            backOffset = (int) (backOffset + dx);
                         } else {
                             canvas.translate(-dx, 0);
-                            clipRight += dx;
+                            clipRight = (int) (clipRight + dx);
                             AndroidUtilities.rectTmp.set(translationX, 0, translationX + getWidth(), getHeight());
                         }
                         canvas.scale(scale, scale, predictiveBackLeft ? AndroidUtilities.rectTmp.right - dp(82) : AndroidUtilities.rectTmp.left + dp(82), predictiveBackInProgress ? predictiveBackY : AndroidUtilities.rectTmp.centerY());

@@ -116,7 +116,7 @@ public class CarouselView extends View implements PagerHeaderView {
                 double angle = Math.atan2((motionEvent1.getX() - cX), (motionEvent1.getY() - cY));
                 double dAngle = lastAngle - angle;
                 lastAngle = angle;
-                offsetAngle += Math.toDegrees(dAngle);
+                offsetAngle = (float) (offsetAngle + Math.toDegrees(dAngle));
                 checkSelectedHaptic();
                 invalidate();
                 return true;
@@ -257,14 +257,14 @@ public class CarouselView extends View implements PagerHeaderView {
             scheduleAutoscroll();
         } else if (firstScroll1 || firstScroll || (!scrolled && autoScrollAnimation == null && Math.abs((offsetAngle - 90) % aStep) > 2)) {
             if (firstScroll1) {
-                offsetAngle += 90 + aStep;
+                offsetAngle = (float) (offsetAngle + (90 + aStep));
             }
             float dif = (float) ((offsetAngle - 90) % aStep);
             if (Math.abs(dif) > aStep / 2) {
                 if (dif < 0) {
-                    dif += aStep;
+                    dif = (float) (dif + aStep);
                 } else {
-                    dif -= aStep;
+                    dif = (float) (dif - aStep);
                 }
             }
             firstScroll1 = false;

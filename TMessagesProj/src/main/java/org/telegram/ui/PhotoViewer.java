@@ -1778,7 +1778,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     return;
                 }
                 aspectRatioFrameLayout.getLocationInWindow(pipPosition);
-                pipPosition[1] -= containerView.getTranslationY();
+                pipPosition[1] = (int) (pipPosition[1] - containerView.getTranslationY());
                 if (textureImageView != null) {
                     textureImageView.setTranslationX(textureImageView.getTranslationX() + getLeftInset());
                 }
@@ -2522,7 +2522,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 paint.setAlpha((int) (rotation * 255));
                 int cx = (int) rect.centerX();
                 cy = (int) rect.centerY();
-                cy -= dp(5) * (1.0f - rotation);
+                cy = (int) (cy - dp(5) * (1.0f - rotation));
                 canvas.drawLine(cx + dp(5), cy - dp(5), cx - dp(5), cy + dp(5), paint);
                 canvas.drawLine(cx - dp(5), cy - dp(5), cx + dp(5), cy + dp(5), paint);
             }
@@ -2736,7 +2736,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         public int getY() {
             int y = ((AndroidUtilities.displaySize.y + (isStatusBarVisible() ? AndroidUtilities.statusBarHeight : 0)) - (int) (size * scale)) / 2;
-            y += currentPanTranslationY;
+            y = (int) (y + currentPanTranslationY);
             if (sendPhotoType == SELECT_TYPE_AVATAR) {
                 y -= dp(38);
             }
@@ -3518,10 +3518,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         }
                     } else {
                         if (bottomLayout != null && bottomLayout.getVisibility() == VISIBLE) {
-                            offset += bottomLayout.getHeight() * bottomLayout.getAlpha();
+                            offset = (int) (offset + bottomLayout.getHeight() * bottomLayout.getAlpha());
                         }
                         if (groupedPhotosListView != null && groupedPhotosListView.hasPhotos() && (AndroidUtilities.isTablet() || containerView.getMeasuredHeight() > containerView.getMeasuredWidth())) {
-                            offset += groupedPhotosListView.getHeight() * groupedPhotosListView.getAlpha();
+                            offset = (int) (offset + groupedPhotosListView.getHeight() * groupedPhotosListView.getAlpha());
                         }
                     }
                     return offset;
@@ -4034,7 +4034,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 if (overScrollY > 0) {
                     if (delta < 0) {
                         overScrollY = 0;
-                        consumed[1] += dy + delta;
+                        consumed[1] = (int) (consumed[1] + (dy + delta));
                     } else {
                         overScrollY = delta;
                         consumed[1] += dy;
@@ -4042,7 +4042,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 } else {
                     if (delta > 0) {
                         overScrollY = 0;
-                        consumed[1] += dy + delta;
+                        consumed[1] = (int) (consumed[1] + (dy + delta));
                     } else {
                         overScrollY = delta;
                         consumed[1] += dy;
@@ -8361,9 +8361,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                 e.scale = 1f;
                                 e.customTextView = true;
                                 if (photoEntry.isCropped && photoEntry.cropState != null) {
-                                    e.rotation -= photoEntry.cropState.transformRotation / 180f * Math.PI;
+                                    e.rotation = (float) (e.rotation - photoEntry.cropState.transformRotation / 180f * Math.PI);
                                 }
-                                e.rotation -= rotate / 180f * Math.PI;
+                                e.rotation = (float) (e.rotation - rotate / 180f * Math.PI);
                                 entities.add(e);
                                 if (e.document != null && stickerEmoji == null) {
                                     stickerEmoji = MessageObject.findAnimatedEmojiEmoticon(e.document, null);
@@ -9911,8 +9911,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     width = height;
                     height = temp;
                 }
-                width *= editState.cropState.cropPw;
-                height *= editState.cropState.cropPh;
+                width = (int) (width * editState.cropState.cropPw);
+                height = (int) (height * editState.cropState.cropPh);
             }
             if (sendPhotoType == SELECT_TYPE_AVATAR || sendPhotoType == SELECT_TYPE_STICKER) {
                 width = height;
@@ -9921,8 +9921,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             if (scale < 1) {
                 scale = 1;
             }
-            width /= scale;
-            height /= scale;
+            width = (int) (width / scale);
+            height = (int) (height / scale);
             if (width % 16 != 0) {
                 width = Math.max(1, Math.round(width / 16.0f)) * 16;
             }
@@ -10089,8 +10089,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             }
             long total = Math.max(0, videoPlayer.getDuration());
             if (!inPreview && videoTimelineViewContainer.getVisibility() == View.VISIBLE) {
-                total *= (videoTimelineView.getRightProgress() - videoTimelineView.getLeftProgress());
-                current -= videoTimelineView.getLeftProgress() * total;
+                total = (long) (total * (videoTimelineView.getRightProgress() - videoTimelineView.getLeftProgress()));
+                current = (long) (current - videoTimelineView.getLeftProgress() * total);
                 if (current > total) {
                     current = total;
                 }
@@ -10108,8 +10108,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             }
             long total = Math.max(0, photoViewerWebView.getVideoDuration());
             if (!inPreview && videoTimelineViewContainer.getVisibility() == View.VISIBLE) {
-                total *= (videoTimelineView.getRightProgress() - videoTimelineView.getLeftProgress());
-                current -= videoTimelineView.getLeftProgress() * total;
+                total = (long) (total * (videoTimelineView.getRightProgress() - videoTimelineView.getLeftProgress()));
+                current = (long) (current - videoTimelineView.getLeftProgress() * total);
                 if (current > total) {
                     current = total;
                 }
@@ -11235,8 +11235,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             int h = thumb.getHeight();
             if (w > size || h > size) {
                 float scale = Math.max(w, h) / size;
-                w /= scale;
-                h /= scale;
+                w = (int) (w / scale);
+                h = (int) (h / scale);
             }
             Bitmap dst = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(dst);
@@ -11333,8 +11333,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 fw = rotatedW = fh;
                 fh = rotatedH = temp;
             }
-            fw *= cropState.cropPw;
-            fh *= cropState.cropPh;
+            fw = (int) (fw * cropState.cropPw);
+            fh = (int) (fh * cropState.cropPh);
             Bitmap canvasBitmap = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888);
             Matrix matrix = new Matrix();
             matrix.postTranslate(-w / 2, -h / 2);
@@ -11374,8 +11374,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 fw = rotatedW = fh;
                 fh = rotatedH = temp;
             }
-            fw *= cropState.cropPw;
-            fh *= cropState.cropPh;
+            fw = (int) (fw * cropState.cropPw);
+            fh = (int) (fh * cropState.cropPh);
             Matrix matrix = new Matrix();
             matrix.postTranslate(-w / 2, -h / 2);
             if (mirror && cropState.mirrored) {
@@ -12102,8 +12102,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                 bitmapWidth = bitmapHeight;
                                 bitmapHeight = temp;
                             }
-                            bitmapWidth *= editState.cropState.cropPw;
-                            bitmapHeight *= editState.cropState.cropPh;
+                            bitmapWidth = (int) (bitmapWidth * editState.cropState.cropPw);
+                            bitmapHeight = (int) (bitmapHeight * editState.cropState.cropPh);
                         }
                     }
                     newScale = Math.min(getContainerViewWidth(0) / (float) bitmapWidth, getContainerViewHeight(0) / (float) bitmapHeight);
@@ -12132,8 +12132,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                             bitmapWidth = bitmapHeight;
                             bitmapHeight = temp;
                         }
-                        bitmapWidth *= editState.cropState.cropPw;
-                        bitmapHeight *= editState.cropState.cropPh;
+                        bitmapWidth = (int) (bitmapWidth * editState.cropState.cropPw);
+                        bitmapHeight = (int) (bitmapHeight * editState.cropState.cropPh);
                     } else if (sendPhotoType == SELECT_TYPE_AVATAR && (cropTransform.getOrientation() == 90 || cropTransform.getOrientation() == 270)) {
                         int temp = bitmapWidth;
                         bitmapWidth = bitmapHeight;
@@ -12503,8 +12503,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                 bitmapWidth = bitmapHeight;
                                 bitmapHeight = temp;
                             }
-                            bitmapWidth *= editState.cropState.cropPw;
-                            bitmapHeight *= editState.cropState.cropPh;
+                            bitmapWidth = (int) (bitmapWidth * editState.cropState.cropPw);
+                            bitmapHeight = (int) (bitmapHeight * editState.cropState.cropPh);
                         }
 
                         float scaleX = (float) getContainerViewWidth() / (float) bitmapWidth;
@@ -13272,8 +13272,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         bitmapWidth = bitmapHeight;
                         bitmapHeight = temp;
                     }
-                    bitmapWidth *= editState.cropState.cropPw;
-                    bitmapHeight *= editState.cropState.cropPh;
+                    bitmapWidth = (int) (bitmapWidth * editState.cropState.cropPw);
+                    bitmapHeight = (int) (bitmapHeight * editState.cropState.cropPh);
                 }
             }
             oldScale = Math.min(getContainerViewWidth() / (float) bitmapWidth, getContainerViewHeight() / (float) bitmapHeight);
@@ -20183,8 +20183,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     } else {
                         scale = Math.min(containerWidth / (float) width, containerHeight / (float) height);
                     }
-                    width *= scale;
-                    height *= scale;
+                    width = (int) (width * scale);
+                    height = (int) (height * scale);
                     centerImage.setImageCoords(-width / 2, -height / 2, width, height);
                     if (isCurrentVideo && (!centerImageIsLivePhoto || isUnalivePhoto() && sendPhotoType == SELECT_TYPE_AVATAR)) {
                         centerImage.draw(canvas);
@@ -20252,8 +20252,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 }
                 float cropPw = cropTransform.getCropPw();
                 float cropPh = cropTransform.getCropPh();
-                bitmapWidth *= cropPw + (1.0f - cropPw) * (1.0f - cropAnimationValue);
-                bitmapHeight *= cropPh + (1.0f - cropPh) * (1.0f - cropAnimationValue);
+                bitmapWidth = (int) (bitmapWidth * (cropPw + (1.0f - cropPw) * (1.0f - cropAnimationValue)));
+                bitmapHeight = (int) (bitmapHeight * (cropPh + (1.0f - cropPh) * (1.0f - cropAnimationValue)));
                 scaleToFitX = containerWidth / (float) bitmapWidth;
                 if (scaleToFitX * bitmapHeight > containerHeight) {
                     scaleToFitX = containerHeight / (float) bitmapHeight;
@@ -20741,8 +20741,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
         float cropPw = cropTransform.getCropPw();
         float cropPh = cropTransform.getCropPh();
-        bitmapWidth *= cropPw + (1.0f - cropPw) * (1.0f - cropAnimationValue);
-        bitmapHeight *= cropPh + (1.0f - cropPh) * (1.0f - cropAnimationValue);
+        bitmapWidth = (int) (bitmapWidth * (cropPw + (1.0f - cropPw) * (1.0f - cropAnimationValue)));
+        bitmapHeight = (int) (bitmapHeight * (cropPh + (1.0f - cropPh) * (1.0f - cropAnimationValue)));
         float scaleToFitX = containerWidth / (float) bitmapWidth;
         if (scaleToFitX * bitmapHeight > containerHeight) {
             scaleToFitX = containerHeight / (float) bitmapHeight;
@@ -22641,8 +22641,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 }
                 float cropPw = cropTransform.getCropPw();
                 float cropPh = cropTransform.getCropPh();
-                bitmapWidth *= cropPw + (1.0f - cropPw) * (1.0f - cropAnimationValue);
-                bitmapHeight *= cropPh + (1.0f - cropPh) * (1.0f - cropAnimationValue);
+                bitmapWidth = (int) (bitmapWidth * (cropPw + (1.0f - cropPw) * (1.0f - cropAnimationValue)));
+                bitmapHeight = (int) (bitmapHeight * (cropPh + (1.0f - cropPh) * (1.0f - cropAnimationValue)));
                 scaleToFitX = containerWidth / (float) bitmapWidth;
                 if (scaleToFitX * bitmapHeight > containerHeight) {
                     scaleToFitX = containerHeight / (float) bitmapHeight;
@@ -23033,8 +23033,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         float cropAnimationValue = 1.0f;
         float cropPw = cropTransform.getCropPw();
         float cropPh = cropTransform.getCropPh();
-        bitmapWidth *= cropPw + (1.0f - cropPw) * (1.0f - cropAnimationValue);
-        bitmapHeight *= cropPh + (1.0f - cropPh) * (1.0f - cropAnimationValue);
+        bitmapWidth = (int) (bitmapWidth * (cropPw + (1.0f - cropPw) * (1.0f - cropAnimationValue)));
+        bitmapHeight = (int) (bitmapHeight * (cropPh + (1.0f - cropPh) * (1.0f - cropAnimationValue)));
         scaleToFitX = containerWidth / (float) bitmapWidth;
         if (scaleToFitX * bitmapHeight > containerHeight) {
             scaleToFitX = containerHeight / (float) bitmapHeight;
@@ -23149,8 +23149,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         float cropAnimationValue = 1.0f;
         float cropPw = cropTransform.getCropPw();
         float cropPh = cropTransform.getCropPh();
-        bitmapWidth *= cropPw + (1.0f - cropPw) * (1.0f - cropAnimationValue);
-        bitmapHeight *= cropPh + (1.0f - cropPh) * (1.0f - cropAnimationValue);
+        bitmapWidth = (int) (bitmapWidth * (cropPw + (1.0f - cropPw) * (1.0f - cropAnimationValue)));
+        bitmapHeight = (int) (bitmapHeight * (cropPh + (1.0f - cropPh) * (1.0f - cropAnimationValue)));
         scaleToFitX = containerWidth / (float) bitmapWidth;
         if (scaleToFitX * bitmapHeight > containerHeight) {
             scaleToFitX = containerHeight / (float) bitmapHeight;

@@ -843,10 +843,10 @@ public class UItem extends AdapterWithDiffUtils.Item {
     public static int factoryViewTypeStartsWith = 10_000;
     private static int factoryViewType = 10_000;
     public static abstract class UItemFactory<V extends View> {
-        public static void setup(UItemFactory factory) {
+        public static void setup(UItemFactory<?> factory) {
             if (factoryInstances == null) factoryInstances = new HashMap<>();
             if (factories == null) factories = new LongSparseArray<>();
-            final Class factoryClass = factory.getClass();
+            final Class<?> factoryClass = factory.getClass();
             if (!factoryInstances.containsKey(factoryClass)) {
                 factoryInstances.put(factoryClass, factory);
                 factories.put(factory.viewType, factory);
@@ -910,7 +910,7 @@ public class UItem extends AdapterWithDiffUtils.Item {
     }
 
     private static LongSparseArray<UItemFactory<?>> factories;
-    private static HashMap<Class<? extends UItemFactory<?>>, UItemFactory<?>> factoryInstances;
+    private static HashMap<Class<?>, UItemFactory<?>> factoryInstances;
     public static UItemFactory<?> findFactory(int viewType) {
         if (factories == null) return null;
         return factories.get(viewType);

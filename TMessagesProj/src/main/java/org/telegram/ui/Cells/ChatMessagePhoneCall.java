@@ -101,7 +101,7 @@ class ChatMessagePhoneCall {
                     participantsAvatars.onAttachedToWindow();
                 }
             }
-            final HashSet<Long> dialogIds = new HashSet();
+            final HashSet<Long> dialogIds = new HashSet<>();
 //                    if (!currentMessageObject.isOutOwner()) {
                 dialogIds.add(cell.currentMessageObject.getDialogId());
 //                    }

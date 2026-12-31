@@ -762,7 +762,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             URLSpanBotCommand.class,
             AnimatedEmojiSpan.class
         };
-        for (Class clazz : spanClasses) {
+        for (Class<?> clazz : spanClasses) {
             Object[] spans = spanned.getSpans(0, spanned.length(), clazz);
             for (Object span : spans) {
                 final int start = spanned.getSpanStart(span);

@@ -738,7 +738,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                     } else if (!currentStory.isLive) {
                         int bottomGradientHeight = BIG_SCREEN ? dp(56) : dp(110);
                         if ((isSelf || !BIG_SCREEN) && storyCaptionView.getVisibility() == View.VISIBLE) {
-                            bottomGradientHeight *= 2.5f;
+                            bottomGradientHeight = (int) (bottomGradientHeight * 2.5f);
                         }
                         sharedResources.bottomOverlayGradient.setBounds(0, storyContainer.getMeasuredHeight() - bottomGradientHeight, getMeasuredWidth(), storyContainer.getMeasuredHeight());
 

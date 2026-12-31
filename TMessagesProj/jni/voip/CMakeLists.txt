@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.6.0)
-
 # Nanogram: append instead of replacing the main flags. This file is included into the main directory, whose final
 # CMAKE_CXX_FLAGS apply to every C++ target there; replacing them dropped LTO, -ffunction-sections and hidden
 # visibility for all C++ code (tgnet, tgcalls, WebRTC, the main library). The voip targets get C++20 from their
@@ -135,8 +133,11 @@ add_library(tgcalls_tp STATIC
         voip/webrtc/third_party/pffft/src/fftpack.c
         voip/webrtc/third_party/pffft/src/pffft.c
 )
+# The call engine compares with infinity and NaN (congestion control, statistics, units), so fast math keeps both.
+# ignored: WebRTC's headers name the nullability of some pointers only (absl_nullable in api/scoped_refptr.h), as on iOS and the Mac.
+set(CALL_ENGINE_OPTIONS -ffast-math -fhonor-infinities -fhonor-nans -Wno-nullability-completeness)
 target_compile_options(tgcalls_tp PUBLIC
-        -finline-functions -ffast-math -Os )
+        -finline-functions ${CALL_ENGINE_OPTIONS} -Os )
 set_target_properties(tgcalls_tp PROPERTIES
         ANDROID_ARM_MODE arm)
 target_compile_definitions(tgcalls_tp PUBLIC
@@ -166,7 +167,7 @@ add_library(tgcalls STATIC
         ${WEBRTC_SOURCES}
 )
 target_compile_options(tgcalls PUBLIC
-        -Wall -finline-functions -ffast-math)
+        -Wall -finline-functions ${CALL_ENGINE_OPTIONS})
 set_target_properties(tgcalls PROPERTIES
         ANDROID_ARM_MODE arm)
 target_compile_definitions(tgcalls PUBLIC ${NANOGRAM_WEBRTC_DEFINES})
@@ -278,7 +279,7 @@ add_library(voipandroid STATIC
         tgcalls/voice_enhance/voice_enhance.cc
 )
 target_compile_options(voipandroid PUBLIC
-        -Wall -finline-functions -ffast-math -fexceptions)
+        -Wall -finline-functions ${CALL_ENGINE_OPTIONS} -fexceptions)
 set_target_properties(voipandroid PROPERTIES
         ANDROID_ARM_MODE arm)
 target_compile_definitions(voipandroid PUBLIC ${NANOGRAM_WEBRTC_DEFINES})

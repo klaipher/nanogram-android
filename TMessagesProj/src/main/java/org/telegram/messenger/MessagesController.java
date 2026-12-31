@@ -188,7 +188,7 @@ public class MessagesController extends BaseController implements NotificationCe
     public ConcurrentHashMap<Long, ConcurrentHashMap<Integer, ArrayList<PrintingUser>>> printingUsers = new ConcurrentHashMap<>(20, 1.0f, 2);
     public LongSparseArray<LongSparseArray<CharSequence>> printingStrings = new LongSparseArray<>();
     public LongSparseArray<LongSparseArray<Integer>> printingStringsTypes = new LongSparseArray<>();
-    public LongSparseArray<LongSparseArray<Boolean>>[] sendingTypings = new LongSparseArray[12];
+    public LongSparseArray<LongSparseArray<Boolean>>[] sendingTypings = Utilities.newArray(12);
     public ConcurrentHashMap<Long, Integer> onlinePrivacy = new ConcurrentHashMap<>(20, 1.0f, 2);
     private LongSparseIntArray pendingUnreadCounter = new LongSparseIntArray();
     private int lastPrintingStringCount;
@@ -2299,7 +2299,7 @@ public class MessagesController extends BaseController implements NotificationCe
             loadingSuggestedFilters = false;
             suggestedFilters.clear();
             if (response instanceof Vector) {
-                suggestedFilters.addAll(((Vector<TLRPC.TL_dialogFilterSuggested>) response).objects);
+                suggestedFilters.addAll(Vector.<TLRPC.TL_dialogFilterSuggested>cast(response).objects);
             }
             getNotificationCenter().postNotificationName(NotificationCenter.suggestedFiltersLoaded);
         }));
@@ -4942,7 +4942,7 @@ public class MessagesController extends BaseController implements NotificationCe
         req.id.add(inputPeer);
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> {
             if (res instanceof Vector) {
-                ArrayList<Object> objects = ((Vector) res).objects;
+                ArrayList<?> objects = ((Vector<?>) res).objects;
                 ArrayList<TLRPC.User> users = new ArrayList<>();
                 for (int i = 0; i < objects.size(); ++i) {
                     if (objects.get(i) instanceof TLRPC.User) {
@@ -22729,7 +22729,7 @@ public class MessagesController extends BaseController implements NotificationCe
         getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
             boolean changed = false;
             if (res instanceof Vector) {
-                final ArrayList<Object> objects = ((Vector) res).objects;
+                final ArrayList<?> objects = ((Vector<?>) res).objects;
                 for (int i = 0; i < Math.min(ids.size(), objects.size()); ++i) {
                     final long userId = ids.get(i);
                     if (!(objects.get(i) instanceof TL_account.RequirementToContact)) continue;

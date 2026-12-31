@@ -3789,7 +3789,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                                         } else {
                                             ConnectionsManager.getInstance(currentAccount).sendRequest(req3, (res3, err3) -> AndroidUtilities.runOnUIThread(() -> {
                                                 if (res3 instanceof Vector) {
-                                                    Vector<TL_account.RequirementToContact> result = (Vector<TL_account.RequirementToContact>) res3;
+                                                    Vector<TL_account.RequirementToContact> result = Vector.cast(res3);
                                                     for (int i = 0; i < Math.min(users2.size(), result.objects.size()); ++i) {
                                                         if (result.objects.get(i) instanceof TL_account.requirementToContactPremium) {
                                                             premiumBlockedUsers.add(users2.get(i).id);

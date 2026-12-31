@@ -247,8 +247,8 @@ public class SlideChooseView extends View {
                 } else {
                     float nt = MathUtils.clamp(1f - Math.abs(a - selectedIndexAnimated - 1), 0, 1);
                     float nct = MathUtils.clamp(1f - Math.min(Math.abs(a - selectedIndexAnimated), Math.abs(a - selectedIndexAnimated - 1)), 0, 1);
-                    width -= AndroidUtilities.dp(3) * nct;
-                    x += AndroidUtilities.dp(3) * nt;
+                    width = (int) (width - AndroidUtilities.dp(3) * nct);
+                    x = (int) (x + AndroidUtilities.dp(3) * nt);
                     canvas.drawRect(x, cy - AndroidUtilities.dp(1), x + width, cy + AndroidUtilities.dp(1), paint);
                 }
             }

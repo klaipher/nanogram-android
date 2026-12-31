@@ -1942,8 +1942,8 @@ public class PreviewView extends FrameLayout {
                     }
                     float scale = Math.max(100f / w, 100f / h);
                     if (scale > 1) {
-                        w *= scale;
-                        h *= scale;
+                        w = (int) (w * scale);
+                        h = (int) (h * scale);
                     }
                     Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
                     wallpaperDrawable.setBounds(0, 0, w, h);

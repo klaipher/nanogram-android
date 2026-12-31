@@ -333,7 +333,7 @@ public class StoryCaptionView extends NestedScrollView implements ItemOptions.Sc
             if (overScrollY > 0) {
                 if (delta < 0) {
                     overScrollY = 0;
-                    consumed[1] += dy + delta;
+                    consumed[1] = (int) (consumed[1] + (dy + delta));
                 } else {
                     overScrollY = delta;
                     consumed[1] += dy;
@@ -341,7 +341,7 @@ public class StoryCaptionView extends NestedScrollView implements ItemOptions.Sc
             } else {
                 if (delta > 0) {
                     overScrollY = 0;
-                    consumed[1] += dy + delta;
+                    consumed[1] = (int) (consumed[1] + (dy + delta));
                 } else {
                     overScrollY = delta;
                     consumed[1] += dy;

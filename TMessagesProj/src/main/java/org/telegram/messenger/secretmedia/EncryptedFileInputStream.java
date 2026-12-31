@@ -59,14 +59,25 @@ public class EncryptedFileInputStream extends FileInputStream {
         } else if (currentMode == MODE_CTR) {
             Utilities.aesCtrDecryptionByteArray(b, key, iv, off, len, fileOffset);
         }
-        fileOffset += len;
+        if (result > 0) {
+            advance(result);
+        }
         return result;
     }
 
     @Override
     public long skip(long n) throws IOException {
-        fileOffset += n;
-        return super.skip(n);
+        long skipped = super.skip(n);
+        advance(skipped);
+        return skipped;
+    }
+
+    private void advance(long count) throws IOException {
+        long offset = fileOffset + count;
+        if (offset != (int) offset) {
+            throw new IOException("encrypted file offset out of range");
+        }
+        fileOffset = (int) offset;
     }
 
     public static void decryptBytesWithKeyFile(byte[] bytes, int offset, int length, SecureDocumentKey secureDocumentKey) {

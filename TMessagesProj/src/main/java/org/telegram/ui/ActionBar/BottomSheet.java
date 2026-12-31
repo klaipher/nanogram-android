@@ -751,7 +751,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                     if (useSmoothKeyboard) {
                         t = 0;
                     } else if (!occupyNavigationBar) {
-                        t -= lastInsets.getSystemWindowInsetBottom() * (1f - hideSystemVerticalInsetsProgress) - (drawNavigationBar ? 0 : getBottomInset());
+                        t = (int) (t - (lastInsets.getSystemWindowInsetBottom() * (1f - hideSystemVerticalInsetsProgress) - (drawNavigationBar ? 0 : getBottomInset())));
                         if (Build.VERSION.SDK_INT >= 29) {
                             t -= getAdditionalMandatoryOffsets();
                         }

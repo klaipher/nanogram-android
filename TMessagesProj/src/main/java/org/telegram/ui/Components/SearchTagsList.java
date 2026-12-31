@@ -859,7 +859,7 @@ public class SearchTagsList extends FrameLayout implements NotificationCenter.No
             reactionButton.countText = Integer.toString(item.count);
             reactionButton.counterDrawable.setCount(item.count, !newReactionButton);
             if (reactionButton.counterDrawable != null && (reactionButton.count > 0 || reactionButton.hasName)) {
-                reactionButton.width += reactionButton.counterDrawable.getCurrentWidth() + dp(reactionButton.hasName ? 4 : 0) + reactionButton.textDrawable.getAnimateToWidth();
+                reactionButton.width = (int) (reactionButton.width + (reactionButton.counterDrawable.getCurrentWidth() + dp(reactionButton.hasName ? 4 : 0) + reactionButton.textDrawable.getAnimateToWidth()));
             }
             if (newReactionButton) {
                 reactionButton.animateFromWidth = reactionButton.width;

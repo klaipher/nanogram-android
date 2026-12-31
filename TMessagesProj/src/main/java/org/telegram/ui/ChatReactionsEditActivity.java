@@ -52,7 +52,7 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
     private RecyclerListView listView;
     private RecyclerView.Adapter listAdapter;
 
-    private ArrayList<TLRPC.TL_availableReaction> availableReactions = new ArrayList();
+    private ArrayList<TLRPC.TL_availableReaction> availableReactions = new ArrayList<>();
     LinearLayout contorlsLayout;
 
     public final static int SELECT_TYPE_NONE = 2, SELECT_TYPE_SOME = 1, SELECT_TYPE_ALL = 0;
@@ -61,7 +61,7 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
     private RadioCell allReactions;
     private RadioCell someReactions;
     private RadioCell disableReactions;
-    ArrayList<RadioCell> radioCells = new ArrayList();
+    ArrayList<RadioCell> radioCells = new ArrayList<>();
 
 
     public ChatReactionsEditActivity(Bundle args) {

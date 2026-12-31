@@ -722,14 +722,14 @@ public class ColorPicker extends FrameLayout implements Theme.Colorable {
             int minD = AndroidUtilities.dp(16);
             float progress = CubicBezierInterpolator.EASE_OUT.getInterpolation(pressedMoveProgress);
             if (colorPointX < minD) {
-                colorPointX += progress * (minD - colorPointX);
+                colorPointX = (int) (colorPointX + progress * (minD - colorPointX));
             } else if (colorPointX > getMeasuredWidth() - minD) {
-                colorPointX -= progress * (colorPointX - (getMeasuredWidth() - minD));
+                colorPointX = (int) (colorPointX - progress * (colorPointX - (getMeasuredWidth() - minD)));
             }
             if (colorPointY < top + minD) {
-                colorPointY += progress * (top + minD - colorPointY);
+                colorPointY = (int) (colorPointY + progress * (top + minD - colorPointY));
             } else if (colorPointY > top + colorWheelBitmap.getHeight() - minD) {
-                colorPointY -= progress * (colorPointY - (top+ colorWheelBitmap.getHeight() - minD));
+                colorPointY = (int) (colorPointY - progress * (colorPointY - (top+ colorWheelBitmap.getHeight() - minD)));
             }
         }
         drawPointerArrow(canvas, colorPointX, colorPointY, Color.HSVToColor(hsvTemp), false);

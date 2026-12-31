@@ -606,7 +606,7 @@ public class GiveawayMessageCell {
                     clickRect[k].set(xRow, y, (int) (xRow + chatRect.width()), y + dp(24));
 
                     canvas.translate(chatRect.width() + dp(6), 0);
-                    xRow += chatRect.width() + dp(6);
+                    xRow = (int) (xRow + (chatRect.width() + dp(6)));
 
                     k++;
                 } while (k < avatarVisible.length && !needNewRow[k] && avatarVisible[k]);

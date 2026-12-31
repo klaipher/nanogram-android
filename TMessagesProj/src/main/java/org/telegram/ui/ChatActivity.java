@@ -5702,7 +5702,7 @@ public class ChatActivity extends BaseFragment implements
                 }
                 int width = getWidth();
                 skeletonLastUpdateTime = newUpdateTime;
-                skeletonTotalTranslation += dt * width / 400.0f;
+                skeletonTotalTranslation = (int) (skeletonTotalTranslation + dt * width / 400.0f);
                 if (skeletonTotalTranslation >= width * 2) {
                     skeletonTotalTranslation = -skeletonGradientWidth * 2;
                 }
@@ -6393,14 +6393,14 @@ public class ChatActivity extends BaseFragment implements
                         }
                         float tx = mcell.getSlidingOffsetX() + mcell.getCheckBoxTranslation();
                         int y = 0;
-                        y += replaceAnimation ? child.getTop() : child.getY();
+                        y = (int) (y + (replaceAnimation ? child.getTop() : child.getY()));
                         if (mcell instanceof ChatMessageCell) {
-                            y += ((ChatMessageCell) mcell).getPaddingTopAnimated();
+                            y = (int) (y + ((ChatMessageCell) mcell).getPaddingTopAnimated());
                         } else {
                             y += child.getPaddingTop();
                         }
                         if (mcell instanceof ChatMessageCell) {
-                            y += cell.getLayoutHeight() + cell.getTransitionParams().deltaBottom;
+                            y = (int) (y + (cell.getLayoutHeight() + cell.getTransitionParams().deltaBottom));
                         } else {
                             y += child.getHeight();
                         }
@@ -6542,7 +6542,7 @@ public class ChatActivity extends BaseFragment implements
                             final ChatMessageCell chatMessageCell = (ChatMessageCell) mcell;
                             if (chatMessageCell.getCurrentMessagesGroup() != null) {
                                 if (chatMessageCell.getCurrentMessagesGroup().transitionParams.backgroundChangeBounds) {
-                                    y -= chatMessageCell.getTranslationY();
+                                    y = (int) (y - chatMessageCell.getTranslationY());
                                 }
                             }
                         }
@@ -12664,7 +12664,7 @@ public class ChatActivity extends BaseFragment implements
         if (infoTopView != null) {
             infoTopView.setTranslationY(chatListView.getTranslationY() + chatListViewPaddingTop + topViewOffset - dp(30));
             chatListViewPaddingTop += topViewOffset;
-            chatListViewPaddingVisibleOffset += topViewOffset;
+            chatListViewPaddingVisibleOffset = (int) (chatListViewPaddingVisibleOffset + topViewOffset);
         }
 
         if (floatingDateView != null) {
@@ -19023,8 +19023,8 @@ public class ChatActivity extends BaseFragment implements
                     ImageReceiver imageReceiver = cell.getPhotoImage();
                     cell.getLocationInWindow(AndroidUtilities.pointTmp2);
                     int finalY = AndroidUtilities.pointTmp2[1];
-                    finalY -= cell.getTranslationY() * (1.0f - data.progress);
-                    finalY += chatActivityEnterView.topViewVisible() * AndroidUtilities.dp(48);
+                    finalY = (int) (finalY - cell.getTranslationY() * (1.0f - data.progress));
+                    finalY = (int) (finalY + chatActivityEnterView.topViewVisible() * AndroidUtilities.dp(48));
                     if (!data.fromPreview) {
                         canvas.translate(data.currentX, lerp(data.y, finalY + imageReceiver.getCenterY(), data.progress));
                     } else {
@@ -24276,7 +24276,7 @@ public class ChatActivity extends BaseFragment implements
                                     float topPadding = chatListViewPaddingTop - (contentPanTranslation);
                                     int offset = (int) ((chatListView.getMeasuredHeight() - topPadding - blurredViewBottomOffset) / 2 - (cell.reactionsLayoutInBubble == null ? 0 : cell.reactionsLayoutInBubble.totalHeight));
                                     if (messageObject1.type != MessageObject.TYPE_ROUND_VIDEO) {
-                                        offset -= cell.getPhotoImage().getImageY();
+                                        offset = (int) (offset - cell.getPhotoImage().getImageY());
                                     } else {
                                         offset -= (keyboardIsVisible ? AndroidUtilities.roundMessageSize : isSideMenued() ? AndroidUtilities.roundSidePlayingMessageSize : AndroidUtilities.roundPlayingMessageSize(isSideMenued(), isCompactMode())) / 2;
                                     }
@@ -39481,8 +39481,8 @@ public class ChatActivity extends BaseFragment implements
                                     messageCell.setAlpha(0.0f);
                                     messageCell.setTimeAlpha(0.0f);
                                     messageCell.getLocationOnScreen(position);
-                                    position[0] += imageReceiver.getImageX() - messageCell.getAnimationOffsetX();
-                                    position[1] += imageReceiver.getImageY() + messageCell.getPaddingTop() - messageCell.getTranslationY();
+                                    position[0] = (int) (position[0] + (imageReceiver.getImageX() - messageCell.getAnimationOffsetX()));
+                                    position[1] = (int) (position[1] + (imageReceiver.getImageY() + messageCell.getPaddingTop() - messageCell.getTranslationY()));
                                     final InstantCameraViewBase.InstantViewCameraContainer cameraContainer = instantCameraView.getCameraContainer();
                                     int[] cameraPosition = new int[2];
                                     cameraContainer.getLocationOnScreen(cameraPosition);
@@ -39582,7 +39582,7 @@ public class ChatActivity extends BaseFragment implements
                                         int[] position = new int[2];
                                         messageCell.getTransitionParams().ignoreAlpha = true;
                                         messageCell.getLocationInWindow(position);
-                                        position[1] -= messageCell.getTranslationY();
+                                        position[1] = (int) (position[1] - messageCell.getTranslationY());
                                         if (chatActivityEnterView.isTopViewVisible()) {
                                             position[1] += AndroidUtilities.dp(48);
                                         }

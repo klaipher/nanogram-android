@@ -142,8 +142,8 @@ public class VoIPFloatingLayout extends FrameLayout {
         int height = MeasureSpec.getSize(heightMeasureSpec);
         measuredAsFloatingMode = false;
         if (floatingMode) {
-            width *= FLOATING_MODE_SCALE;
-            height *= FLOATING_MODE_SCALE;
+            width = (int) (width * FLOATING_MODE_SCALE);
+            height = (int) (height * FLOATING_MODE_SCALE);
             measuredAsFloatingMode = true;
         } else {
             if (!switchingToPip) {

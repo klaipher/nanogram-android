@@ -1542,8 +1542,8 @@ public class ThemeEditorView {
                     if (event.getAction() == MotionEvent.ACTION_MOVE) {
                         float dx = (x - startX);
                         float dy = (y - startY);
-                        windowLayoutParams.x += dx;
-                        windowLayoutParams.y += dy;
+                        windowLayoutParams.x = (int) (windowLayoutParams.x + dx);
+                        windowLayoutParams.y = (int) (windowLayoutParams.y + dy);
                         int maxDiff = editorWidth / 2;
                         if (windowLayoutParams.x < -maxDiff) {
                             windowLayoutParams.x = -maxDiff;

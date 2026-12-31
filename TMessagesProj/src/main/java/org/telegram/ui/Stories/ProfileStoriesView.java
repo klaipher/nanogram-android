@@ -221,7 +221,7 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
         if (stateStories != null) {
             max_read_id = Math.max(max_read_id, stateStories.max_read_id);
         }
-        List<TL_stories.StoryItem> stories = userStories == null || userStories.stories == null ? new ArrayList() : userStories.stories;
+        List<TL_stories.StoryItem> stories = userStories == null || userStories.stories == null ? new ArrayList<>() : userStories.stories;
         ArrayList<TL_stories.StoryItem> storiesToShow = new ArrayList<>();
         int count = 0;
         final int lastUnreadCount = unreadCount;

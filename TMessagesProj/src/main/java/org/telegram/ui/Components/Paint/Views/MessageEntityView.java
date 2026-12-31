@@ -721,7 +721,7 @@ public class MessageEntityView extends EntityView {
                         }
                         if (cell.getCurrentMessagesGroup() != null) {
                             if (cell.getCurrentMessagesGroup().transitionParams.backgroundChangeBounds) {
-                                y -= cell.getTranslationY();
+                                y = (int) (y - cell.getTranslationY());
                             }
                         }
                         imageReceiver.setImageY(y - AndroidUtilities.dp(40));

@@ -6087,7 +6087,7 @@ public class RecyclerView extends ViewGroup implements ScrollingView,
                 // abort - we have a deadline we can't meet
                 return false;
             }
-            mAdapter.bindViewHolder(holder, offsetPosition);
+            typed(mAdapter).bindViewHolder(holder, offsetPosition);
             long endBindNs = getNanoTime();
             mRecyclerPool.factorInBindTime(holder.getItemViewType(), endBindNs - startBindNs);
             attachAccessibilityDelegateOnBind(holder);
@@ -6832,7 +6832,7 @@ public class RecyclerView extends ViewGroup implements ScrollingView,
                 mRecyclerListener.onViewRecycled(holder);
             }
             if (mAdapter != null) {
-                mAdapter.onViewRecycled(holder);
+                typed(mAdapter).onViewRecycled(holder);
             }
             if (mState != null) {
                 mViewInfoStore.removeViewHolder(holder);
@@ -7599,11 +7599,19 @@ public class RecyclerView extends ViewGroup implements ScrollingView,
         }
     }
 
+    /** An adapter of any holder type, for handing it back the holders it created. */
+    public static Adapter<ViewHolder> typed(Adapter<?> adapter) {
+        // ignored: a list only gives an adapter the holders that the same adapter created.
+        @SuppressWarnings("unchecked")
+        final Adapter<ViewHolder> typed = (Adapter<ViewHolder>) adapter;
+        return typed;
+    }
+
     void dispatchChildDetached(View child) {
         final ViewHolder viewHolder = getChildViewHolderInt(child);
         onChildDetachedFromWindow(child);
         if (mAdapter != null && viewHolder != null) {
-            mAdapter.onViewDetachedFromWindow(viewHolder);
+            typed(mAdapter).onViewDetachedFromWindow(viewHolder);
         }
         if (mOnChildAttachStateListeners != null) {
             final int cnt = mOnChildAttachStateListeners.size();
@@ -7617,7 +7625,7 @@ public class RecyclerView extends ViewGroup implements ScrollingView,
         final ViewHolder viewHolder = getChildViewHolderInt(child);
         onChildAttachedToWindow(child);
         if (mAdapter != null && viewHolder != null) {
-            mAdapter.onViewAttachedToWindow(viewHolder);
+            typed(mAdapter).onViewAttachedToWindow(viewHolder);
         }
         if (mOnChildAttachStateListeners != null) {
             final int cnt = mOnChildAttachStateListeners.size();
@@ -12612,7 +12620,8 @@ public class RecyclerView extends ViewGroup implements ScrollingView,
          *                   to
          *                   preserve cross functionality and avoid conflicts.
          */
-        @SuppressWarnings("TypeParameterUnusedInFormals")
+        // ignored: the caller of put() and get() agree on the type of each id.
+        @SuppressWarnings({"TypeParameterUnusedInFormals", "unchecked"})
         public <T> T get(int resourceId) {
             if (mData == null) {
                 return null;

@@ -359,7 +359,7 @@ public class ReactionsLayoutInBubble {
                 button.width = dp(42);
                 button.height = dp(26);
                 if (button.hasName) {
-                    button.width += button.textDrawable.getAnimateToWidth() + dp(8);
+                    button.width = (int) (button.width + (button.textDrawable.getAnimateToWidth() + dp(8)));
                 } else if (button.counterDrawable != null && button.count > 1) {
                     button.width += button.counterDrawable.getCurrentWidth() + dp(8);
                 }
@@ -369,10 +369,10 @@ public class ReactionsLayoutInBubble {
                     button.users.size();
                     int c1 = 1;
                     int c2 = button.users.size() > 1 ? button.users.size() - 1 : 0;
-                    button.width += dp(2) + c1 * dp(20) + c2 * dp(20) * 0.8f + dp(1);
+                    button.width = (int) (button.width + (dp(2) + c1 * dp(20) + c2 * dp(20) * 0.8f + dp(1)));
                     button.avatarsDrawable.height = dp(26);
                 } else if (button.hasName) {
-                    button.width += button.textDrawable.getAnimateToWidth() + dp(8);
+                    button.width = (int) (button.width + (button.textDrawable.getAnimateToWidth() + dp(8)));
                 } else if (button.counterDrawable.getCurrentWidth() > 0) {
                     button.width += button.counterDrawable.getCurrentWidth() + dp(8);
                 } else {
@@ -417,7 +417,7 @@ public class ReactionsLayoutInBubble {
             for (int i = 0; i < reactionButtons.size(); i++) {
                 final ReactionButton btn = reactionButtons.get(i);
                 final float rowWidth = btn.top < 0 || btn.top >= reactionLineWidths.size() ? 0 : reactionLineWidths.get(btn.top);
-                btn.x += (availableWidth - rowWidth) / 2.0f;
+                btn.x = (int) (btn.x + (availableWidth - rowWidth) / 2.0f);
             }
         }
         lastLineX = currentX;

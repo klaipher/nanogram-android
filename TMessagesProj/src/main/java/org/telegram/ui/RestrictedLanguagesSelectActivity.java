@@ -133,7 +133,7 @@ public class RestrictedLanguagesSelectActivity extends BaseFragment implements N
     }
 
     private void rebind(int position) {
-        RecyclerView.Adapter adapter = listView.getAdapter();
+        RecyclerView.Adapter<?> adapter = listView.getAdapter();
         for (int i = 0; i < listView.getChildCount(); ++i) {
             View child = listView.getChildAt(i);
             RecyclerView.ViewHolder holder = listView.getChildViewHolder(child);
@@ -145,7 +145,7 @@ public class RestrictedLanguagesSelectActivity extends BaseFragment implements N
                 continue;
             }
             if (childPosition == position) {
-                adapter.onBindViewHolder(holder, position);
+                RecyclerView.typed(adapter).onBindViewHolder(holder, position);
                 return;
             }
         }

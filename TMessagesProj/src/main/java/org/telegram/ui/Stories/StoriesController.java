@@ -107,7 +107,7 @@ public class StoriesController {
 
     private ArrayList<TL_stories.PeerStories> dialogListStories = new ArrayList<>();
     private ArrayList<TL_stories.PeerStories> hiddenListStories = new ArrayList<>();
-    private LongSparseArray<TL_stories.PeerStories> allStoriesMap = new LongSparseArray();
+    private LongSparseArray<TL_stories.PeerStories> allStoriesMap = new LongSparseArray<>();
     private LongSparseIntArray loadingDialogsStories = new LongSparseIntArray();
     StoriesStorage storiesStorage;
     SharedPreferences mainSettings;
@@ -2613,8 +2613,8 @@ public class StoriesController {
 
 
 
-    private final HashMap<Long, StoriesList>[] storiesLists = new HashMap[5];
-    private final HashMap<Long, HashMap<Integer, StoriesList>> storiesAlbumsLists = new HashMap();
+    private final HashMap<Long, StoriesList>[] storiesLists = Utilities.newArray(5);
+    private final HashMap<Long, HashMap<Integer, StoriesList>> storiesAlbumsLists = new HashMap<>();
 
     @NonNull
     public StoriesList getStoriesList(long dialogId, int type) {
@@ -2840,7 +2840,7 @@ public class StoriesController {
 
                 final ArrayList<TL_bots.botPreviewMedia> medias = new ArrayList<>();
                 if (res instanceof Vector) {
-                    ArrayList<Object> objects = ((Vector) res).objects;
+                    ArrayList<?> objects = ((Vector<?>) res).objects;
                     for (Object o : objects) {
                         TL_bots.botPreviewMedia media = (TL_bots.botPreviewMedia) o;
                         medias.add(media);
@@ -5267,7 +5267,7 @@ public class StoriesController {
         return changed;
     }
 
-    private final HashSet<String> requestingUnsupportedStories = new HashSet();
+    private final HashSet<String> requestingUnsupportedStories = new HashSet<>();
     public void checkUnsupportedStory(long dialogId, int storyId) {
         final String key = TLRPC.LAYER + ":" + dialogId + ":" + storyId;
         if (requestingUnsupportedStories.contains(key)) return;

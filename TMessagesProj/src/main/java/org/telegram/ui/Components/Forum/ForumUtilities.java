@@ -55,7 +55,7 @@ import java.util.ArrayList;
 public class ForumUtilities {
 
     static Drawable dialogGeneralIcon;
-    static SparseArray<Drawable> dialogForumDrawables = new SparseArray();
+    static SparseArray<Drawable> dialogForumDrawables = new SparseArray<>();
 
     public static String getMonoForumTitle(int currentAccount, long dialogId, boolean showChannelName) {
         return getMonoForumTitle(currentAccount, MessagesController.getInstance(currentAccount).getChat(-dialogId), showChannelName);

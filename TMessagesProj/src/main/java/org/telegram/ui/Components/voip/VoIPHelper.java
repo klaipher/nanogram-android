@@ -449,7 +449,7 @@ public class VoIPHelper {
 	public static boolean canRateCall(TLRPC.TL_messageActionPhoneCall call) {
 		if (!(call.reason instanceof TLRPC.TL_phoneCallDiscardReasonBusy) && !(call.reason instanceof TLRPC.TL_phoneCallDiscardReasonMissed)) {
 			SharedPreferences prefs = MessagesController.getNotificationsSettings(UserConfig.selectedAccount); // always called from chat UI
-			Set<String> hashes = prefs.getStringSet("calls_access_hashes", (Set<String>) Collections.EMPTY_SET);
+			Set<String> hashes = prefs.getStringSet("calls_access_hashes", Collections.<String>emptySet());
 			for (String hash : hashes) {
 				String[] d = hash.split(" ");
 				if (d.length < 2) {
@@ -482,7 +482,7 @@ public class VoIPHelper {
 
 	public static void showRateAlert(Context context, TLRPC.TL_messageActionPhoneCall call) {
 		SharedPreferences prefs = MessagesController.getNotificationsSettings(UserConfig.selectedAccount); // always called from chat UI
-		Set<String> hashes = prefs.getStringSet("calls_access_hashes", (Set<String>) Collections.EMPTY_SET);
+		Set<String> hashes = prefs.getStringSet("calls_access_hashes", Collections.<String>emptySet());
 		for (String hash : hashes) {
 			String[] d = hash.split(" ");
 			if (d.length < 2)

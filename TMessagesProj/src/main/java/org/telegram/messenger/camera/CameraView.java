@@ -2165,8 +2165,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
             float scale = surfaceWidth / (float) Math.min(width, height);
 
-            width *= scale;
-            height *= scale;
+            width = (int) (width * scale);
+            height = (int) (height * scale);
 
             if (width == height) {
                 scaleX = 1f;

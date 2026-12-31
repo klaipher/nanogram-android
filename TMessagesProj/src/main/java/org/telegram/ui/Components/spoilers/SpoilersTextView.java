@@ -166,7 +166,7 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
             ClickableSpan span;
             if ((span = hit((int) event.getX(), (int) event.getY())) != null) {
                 if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                    final LinkSpanDrawable link = new LinkSpanDrawable<ClickableSpan>(span, resourcesProvider, event.getX(), event.getY());
+                    final LinkSpanDrawable<ClickableSpan> link = new LinkSpanDrawable<ClickableSpan>(span, resourcesProvider, event.getX(), event.getY());
                     link.setColor(overrideLinkColor());
                     pressedLink = link;
                     links.addLink(pressedLink);
@@ -403,7 +403,7 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
 
     private boolean triedGetInvalidate;
     private static Field mEditor;
-    private static Class editorClass;
+    private static Class<?> editorClass;
     private static Method mEditorInvalidateDisplayList;
     private Object editor;
 

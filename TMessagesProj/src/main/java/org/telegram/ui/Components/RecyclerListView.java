@@ -282,7 +282,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         boolean onInterceptTouchEvent(MotionEvent event);
     }
 
-    public abstract static class SelectionAdapter extends Adapter {
+    public abstract static class SelectionAdapter extends Adapter<ViewHolder> {
         public abstract boolean isEnabled(ViewHolder holder);
 
         public int getSelectionBottomPadding(View view) {

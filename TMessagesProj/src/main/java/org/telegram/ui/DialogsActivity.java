@@ -4165,7 +4165,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                 k = 1f;
                             }
                             viewPage.listView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-                            measuredDy *= PullForegroundDrawable.startPullParallax - PullForegroundDrawable.endPullParallax * k;
+                            measuredDy = (int) (measuredDy * (PullForegroundDrawable.startPullParallax - PullForegroundDrawable.endPullParallax * k));
                             if (measuredDy > -1) {
                                 measuredDy = -1;
                             }
@@ -4178,7 +4178,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                             } else {
                                 viewPage.listView.setOverScrollMode(View.OVER_SCROLL_NEVER);
                             }
-                            measuredDy *= 0.3f;
+                            measuredDy = (int) (measuredDy * 0.3f);
                             if (measuredDy > -1) {
                                 measuredDy = -1;
                             }

@@ -4837,7 +4837,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         double currentTime = System.currentTimeMillis();
                         double diff = currentTime - lastCodeTime;
                         lastCodeTime = currentTime;
-                        codeTime -= diff;
+                        codeTime = (int) (codeTime - diff);
                         if (codeTime <= 1000) {
                             setProblemTextVisible(true);
                             timeText.setVisibility(GONE);
@@ -4884,7 +4884,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         double currentTime = System.currentTimeMillis();
                         double diff = currentTime - lastCurrentTime;
                         lastCurrentTime = currentTime;
-                        time -= diff;
+                        time = (int) (time - diff);
                         if (time >= 1000) {
                             int minutes = time / 1000 / 60;
                             int seconds = time / 1000 - minutes * 60;
@@ -9973,7 +9973,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         double currentTime = System.currentTimeMillis();
                         double diff = currentTime - lastCurrentTime;
                         lastCurrentTime = currentTime;
-                        time -= diff;
+                        time = (int) (time - diff);
                         if (time >= 1000) {
                             int minutes = time / 1000 / 60;
                             int seconds = time / 1000 - minutes * 60;

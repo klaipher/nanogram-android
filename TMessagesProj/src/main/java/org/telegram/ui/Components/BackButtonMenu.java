@@ -41,8 +41,8 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class BackButtonMenu {
-    public static class PulledDialog<T> {
-        Class<T> activity;
+    public static class PulledDialog {
+        Class<?> activity;
         int stackIndex;
         TLRPC.Chat chat;
         TLRPC.User user;

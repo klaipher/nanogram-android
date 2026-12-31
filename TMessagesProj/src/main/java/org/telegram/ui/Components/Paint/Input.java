@@ -47,7 +47,7 @@ public class Input {
         if (shape != null) {
             shape.thickness = renderView.getCurrentWeight();
             if (thicknessSum > 0) {
-                shape.thickness *= (thicknessSum / thicknessCount);
+                shape.thickness = (float) (shape.thickness * (thicknessSum / thicknessCount));
             }
             if (shape.getType() == Brush.Shape.SHAPE_TYPE_ARROW) {
                 shape.arrowTriangleLength *= shape.thickness;

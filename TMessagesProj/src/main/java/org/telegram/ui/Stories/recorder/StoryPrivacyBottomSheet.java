@@ -4028,7 +4028,7 @@ public class StoryPrivacyBottomSheet extends BottomSheet implements Notification
 
         public final ArrayList<TLRPC.InputPrivacyRule> rules = new ArrayList<>();
         public final ArrayList<Long> selectedUserIds = new ArrayList<>();
-        public final HashMap<Long, ArrayList<Long>> selectedUserIdsByGroup = new HashMap();
+        public final HashMap<Long, ArrayList<Long>> selectedUserIdsByGroup = new HashMap<>();
         public final ArrayList<TLRPC.InputUser> selectedInputUsers = new ArrayList<>();
         public final ArrayList<Long> sendToUsers = new ArrayList<>();
 
@@ -4142,7 +4142,7 @@ public class StoryPrivacyBottomSheet extends BottomSheet implements Notification
             for (int i = 0; i < rules.size(); ++i) {
                 TLRPC.PrivacyRule rule = rules.get(i);
                 if (clazz.isInstance(rule)) {
-                    return (T) rule;
+                    return clazz.cast(rule);
                 }
             }
             return null;
@@ -4152,7 +4152,7 @@ public class StoryPrivacyBottomSheet extends BottomSheet implements Notification
             for (int i = 0; i < rules.size(); ++i) {
                 TLRPC.InputPrivacyRule rule = rules.get(i);
                 if (clazz.isInstance(rule)) {
-                    return (T) rule;
+                    return clazz.cast(rule);
                 }
             }
             return null;

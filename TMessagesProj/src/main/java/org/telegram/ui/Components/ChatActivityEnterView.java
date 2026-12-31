@@ -3410,8 +3410,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                             View transformToView = audioTimelineView;
                             View v = (View) transformToView.getParent();
                             while (v != getParent()) {
-                                topOffset += v.getY();
-                                leftOffset += v.getX();
+                                topOffset = (int) (topOffset + v.getY());
+                                leftOffset = (int) (leftOffset + v.getX());
                                 v = (View) v.getParent();
                             }
 
@@ -7287,9 +7287,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             return;
         }
         int top = animatedTop;
-        top += Theme.chat_composeShadowDrawable.getIntrinsicHeight() * (1f - composeShadowAlpha);
+        top = (int) (top + Theme.chat_composeShadowDrawable.getIntrinsicHeight() * (1f - composeShadowAlpha));
         if (topView != null && topView.getVisibility() == View.VISIBLE) {
-            top += (1f - getTopViewEnterProgress()) * topView.getLayoutParams().height;
+            top = (int) (top + (1f - getTopViewEnterProgress()) * topView.getLayoutParams().height);
         }
         int bottom = top + Theme.chat_composeShadowDrawable.getIntrinsicHeight();
 
@@ -18779,7 +18779,7 @@ public class ChatActivityEnterView extends FrameLayout implements
     public int getHeightWithTopView() {
         int h = getMeasuredHeight();
         if (topView != null && topView.getVisibility() == View.VISIBLE) {
-            h -= (1f - getTopViewEnterProgress()) * topView.getLayoutParams().height;
+            h = (int) (h - (1f - getTopViewEnterProgress()) * topView.getLayoutParams().height);
         }
         return h;
     }

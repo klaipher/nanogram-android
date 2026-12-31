@@ -634,7 +634,7 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
 
         private boolean triedGetInvalidate;
         private static Field mEditor;
-        private static Class editorClass;
+        private static Class<?> editorClass;
         private static Method mEditorInvalidateDisplayList;
         private Object editor;
 
@@ -680,7 +680,7 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
                 ClickableSpan span;
                 if ((span = hit((int) event.getX(), (int) event.getY())) != null) {
                     if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                        final LinkSpanDrawable link = new LinkSpanDrawable<ClickableSpan>(span, resourcesProvider, event.getX(), event.getY());
+                        final LinkSpanDrawable<ClickableSpan> link = new LinkSpanDrawable<ClickableSpan>(span, resourcesProvider, event.getX(), event.getY());
                         link.setColor(overrideColor());
                         pressedLink = link;
                         links.addLink(pressedLink);
@@ -852,8 +852,8 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
             if (textLayout == null) {
                 return null;
             }
-            x -= getLayoutX();
-            y -= getLayoutY();
+            x = (int) (x - getLayoutX());
+            y = (int) (y - getLayoutY());
             final int line = textLayout.getLineForVertical(y);
             final int off = textLayout.getOffsetForHorizontal(line, x);
             final float left = textLayout.getLineLeft(line);
@@ -874,7 +874,7 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
                 ClickableSpan span;
                 if ((span = hit((int) event.getX(), (int) event.getY())) != null) {
                     if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                        final LinkSpanDrawable link = new LinkSpanDrawable<ClickableSpan>(span, resourcesProvider, event.getX(), event.getY());
+                        final LinkSpanDrawable<ClickableSpan> link = new LinkSpanDrawable<ClickableSpan>(span, resourcesProvider, event.getX(), event.getY());
                         pressedLink = link;
                         links.addLink(pressedLink);
                         Spannable buffer = new SpannableString(textLayout.getText());

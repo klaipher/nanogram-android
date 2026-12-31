@@ -319,7 +319,7 @@ public class PremiumTierCell extends ViewGroup {
             width = getMeasuredWidth();
         }
         lastUpdateTime = newUpdateTime;
-        totalTranslation += dt * width / 400.0f;
+        totalTranslation = (int) (totalTranslation + dt * width / 400.0f);
         if (totalTranslation >= width * 4) {
             totalTranslation = -gradientWidth * 2;
         }

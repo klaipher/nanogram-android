@@ -585,7 +585,7 @@ public class ReportBottomSheet extends BottomSheet {
             space.id = -1;
             space.transparent = true;
             items.add(space);
-            height += headerView.getMeasuredHeight() / AndroidUtilities.density;
+            height = (int) (height + headerView.getMeasuredHeight() / AndroidUtilities.density);
 
             if (sponsoredOption != null || option != null || commentOption != null) {
                 if (sponsoredOption != null || option != null) {

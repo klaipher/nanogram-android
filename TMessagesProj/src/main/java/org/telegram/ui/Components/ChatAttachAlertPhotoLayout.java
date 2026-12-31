@@ -1772,7 +1772,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 mediaEntity.roundRadius = AvatarConstructorFragment.STICKER_DEFAULT_ROUND_RADIUS;
                 if (MessageObject.isAnimatedStickerDocument(document, true) || MessageObject.isVideoStickerDocument(document)) {
                     boolean isAnimatedSticker = MessageObject.isAnimatedStickerDocument(document, true);
-                    mediaEntity.subType |= isAnimatedSticker ? 1 : 4;
+                    mediaEntity.subType = (byte) (mediaEntity.subType | (isAnimatedSticker ? 1 : 4));
                 }
                 if (MessageObject.isTextColorEmoji(document)) {
                     mediaEntity.color = 0xFFFFFFFF;

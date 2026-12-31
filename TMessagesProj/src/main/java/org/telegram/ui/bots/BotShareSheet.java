@@ -156,7 +156,7 @@ public class BotShareSheet extends BottomSheetWithRecyclerListView {
                         @Override
                         public void didReceivedNotification(int id, int account, Object... args) {
                             if (id == NotificationCenter.didReceivedWebpagesInUpdates) {
-                                final LongSparseArray<TLRPC.WebPage> webPages = (LongSparseArray<TLRPC.WebPage>) args[0];
+                                final LongSparseArray<TLRPC.WebPage> webPages = Utilities.webPages(args[0]);
                                 if (webPages != null && webPages.containsKey(pendingId)) {
                                     final TLRPC.WebPage webpage = webPages.get(pendingId);
                                     if (delegateToRemove[0] != null) {

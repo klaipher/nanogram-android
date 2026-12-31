@@ -49,6 +49,7 @@ import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.Utilities;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserObject;
@@ -1960,7 +1961,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
             cell.setHost(listView instanceof Host ? (Host) listView : null);
             cell.setSwipe(0, false);
             cell.setScrimHidden(false);
-            cell.setMessage((MessageObject) item.object, (ArrayList<MessageObject>) item.object2);
+            cell.setMessage((MessageObject) item.object, Utilities.messageList(item.object2));
             cell.invalidate();
         }
         public static UItem of(MessageObject message) {

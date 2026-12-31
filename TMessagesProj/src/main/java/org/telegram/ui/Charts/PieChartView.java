@@ -333,7 +333,7 @@ public class PieChartView extends StackLinearChartView<PieChartViewData> {
         double theta = Math.atan2(chartArea.centerY() + AndroidUtilities.dp(16) - y, chartArea.centerX() - x);
 
         float a = (float) (Math.toDegrees(theta) - 90);
-        if (a < 0) a += 360D;
+        if (a < 0) a = (float) (a + 360D);
         a /= 360;
 
         float p = 0;

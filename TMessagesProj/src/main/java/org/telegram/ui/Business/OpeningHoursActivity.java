@@ -1,5 +1,6 @@
 package org.telegram.ui.Business;
 
+import org.telegram.messenger.Utilities;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
@@ -170,7 +171,7 @@ public class OpeningHoursActivity extends BaseFragment implements NotificationCe
         } else {
             currentTimezoneId = timezoneId = TimezonesController.getInstance(currentAccount).getSystemTimezoneId();
             currentValue = null;
-            value = new ArrayList[7];
+            value = Utilities.newArray(7);
             for (int i = 0; i < value.length; ++i) {
                 value[i] = new ArrayList<>();
                 if (i >= 0 && i < 5) {
@@ -258,7 +259,7 @@ public class OpeningHoursActivity extends BaseFragment implements NotificationCe
     }
 
     public static ArrayList<Period>[] getDaysHours(ArrayList<TL_account.TL_businessWeeklyOpen> hours) {
-        ArrayList<Period>[] days = new ArrayList[7];
+        ArrayList<Period>[] days = Utilities.newArray(7);
         for (int i = 0; i < days.length; ++i) {
             days[i] = new ArrayList<>();
         }
@@ -416,7 +417,7 @@ public class OpeningHoursActivity extends BaseFragment implements NotificationCe
 
     public boolean enabled;
     public ArrayList<Period>[] currentValue = null;
-    public ArrayList<Period>[] value = new ArrayList[] {
+    public ArrayList<Period>[] value = Utilities.arrayOf(
         new ArrayList<>(),
         new ArrayList<>(),
         new ArrayList<>(),
@@ -424,7 +425,7 @@ public class OpeningHoursActivity extends BaseFragment implements NotificationCe
         new ArrayList<>(),
         new ArrayList<>(),
         new ArrayList<>()
-    };
+    );
     public String currentTimezoneId;
     public String timezoneId;
 

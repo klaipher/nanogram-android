@@ -30,6 +30,14 @@ public class Vector<T extends TLObject> extends TLObject {
         return vector;
     }
 
+    /** A response already known to be a vector, with the element type its request asked for. */
+    public static <T extends TLObject> Vector<T> cast(TLObject response) {
+        // ignored: elements are untyped at run time; the request that got the response fixes their type.
+        @SuppressWarnings("unchecked")
+        final Vector<T> vector = (Vector<T>) response;
+        return vector;
+    }
+
     @Override
     public void readParams(InputSerializedData stream, boolean exception) {
         final int size = stream.readInt32(exception);

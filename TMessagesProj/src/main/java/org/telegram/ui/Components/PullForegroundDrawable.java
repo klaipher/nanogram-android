@@ -331,7 +331,7 @@ public class PullForegroundDrawable {
         }
 
         if (isTopic) {
-            smallCircleY -= (cell.getMeasuredHeight() - AndroidUtilities.dp(41)) * outProgress;
+            smallCircleY = (int) (smallCircleY - (cell.getMeasuredHeight() - AndroidUtilities.dp(41)) * outProgress);
         }
         if (outProgress == 0f || isTopic) {
             paintWhite.setAlpha((int) (startPullProgress * 255 * (1f - outProgress)));

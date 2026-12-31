@@ -2899,9 +2899,9 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             final int page = 1;
 
             this.sampleAttributes = sampleAttributes;
-            models = new BagRandomizer(findAttributes(sampleAttributes, TL_stars.starGiftAttributeModel.class));
-            patterns = new BagRandomizer(findAttributes(sampleAttributes, TL_stars.starGiftAttributePattern.class));
-            backdrops = new BagRandomizer(findAttributes(sampleAttributes, TL_stars.starGiftAttributeBackdrop.class));
+            models = new BagRandomizer<>(findAttributes(sampleAttributes, TL_stars.starGiftAttributeModel.class));
+            patterns = new BagRandomizer<>(findAttributes(sampleAttributes, TL_stars.starGiftAttributePattern.class));
+            backdrops = new BagRandomizer<>(findAttributes(sampleAttributes, TL_stars.starGiftAttributeBackdrop.class));
 
 //            imagesRollView.preload(sampleAttributes);
 

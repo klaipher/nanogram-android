@@ -322,7 +322,7 @@ public class ColorPicker extends FrameLayout {
             a.setInterpolator(interpolator);
             int duration = 300;
             if (wasChangingWeight) {
-                duration += weight * 75;
+                duration = (int) (duration + weight * 75);
             }
             a.setDuration(duration);
             a.start();

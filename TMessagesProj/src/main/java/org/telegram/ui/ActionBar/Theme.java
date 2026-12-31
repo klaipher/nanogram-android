@@ -6432,7 +6432,7 @@ public class Theme {
             long newTime = SystemClock.elapsedRealtime();
             long dt = newTime - lastDelayUpdateTime;
             lastDelayUpdateTime = newTime;
-            switchNightThemeDelay -= dt;
+            switchNightThemeDelay = (int) (switchNightThemeDelay - dt);
             if (switchNightThemeDelay > 0) {
                 return;
             }
@@ -8364,11 +8364,11 @@ public class Theme {
                 float bitmapHeight = serviceBitmap.getHeight();
                 float maxScale = Math.max(background.getMeasuredWidth() / bitmapWidth, background.getMeasuredHeight() / bitmapHeight);
                 float width = bitmapWidth * maxScale;
-                x += ((background.getMeasuredWidth() - width) / 2) -((ThemePreviewActivity.BackgroundView) background).tx;
+                x = (int) (x + (((background.getMeasuredWidth() - width) / 2) -((ThemePreviewActivity.BackgroundView) background).tx));
             } else {
-                x += -((ThemePreviewActivity.BackgroundView) background).tx;
+                x = (int) (x + -((ThemePreviewActivity.BackgroundView) background).tx);
             }
-            y += -((ThemePreviewActivity.BackgroundView) background).ty;
+            y = (int) (y + -((ThemePreviewActivity.BackgroundView) background).ty);
         }
         if (resourcesProvider != null) {
             resourcesProvider.applyServiceShaderMatrix(background.getMeasuredWidth(), background.getMeasuredHeight(), x, y - viewPos[1]);

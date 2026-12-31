@@ -406,7 +406,7 @@ public class MediaActionDrawable extends Drawable {
                         if (nextIcon != ICON_CANCEL && nextIcon != ICON_CANCEL_FILL && nextIcon != ICON_DOWNLOAD) {
                             float backProgress = (1.0f - Math.min(1.0f, transitionProgress / 0.5f));
                             //d *= backProgress;
-                            alpha *= backProgress;
+                            alpha = (int) (alpha * backProgress);
                         }
 
                         if (rotation != 0) {

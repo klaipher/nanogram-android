@@ -124,7 +124,7 @@ class ChatMessageLinkPreview {
                     linkX = cell.backgroundDrawableLeft + dp(cell.drawPinnedBottom ? 12 : 18) + cell.getExtraTextX();
                 }
             }
-            linkX += cell.transitionParams.deltaLeft;
+            linkX = (int) (linkX + cell.transitionParams.deltaLeft);
             linkX -= dp(1.33f);
 
             startY = cell.linkPreviewY;
@@ -249,7 +249,7 @@ class ChatMessageLinkPreview {
                     }
                 }
             }
-            linkPreviewY += cell.photoImage.getImageHeight() + dp(6);
+            linkPreviewY = (int) (linkPreviewY + (cell.photoImage.getImageHeight() + dp(6)));
         }
 
         if (cell.siteNameLayout != null) {
@@ -309,7 +309,7 @@ class ChatMessageLinkPreview {
             if (cell.isSmallImage) {
                 if (cell.transitionParams != null && cell.transitionParams.animateSmallImage) {
                     float diff = (linkPreviewY != startY ? dp(2) : 0) + cell.transitionParams.photoImageFromHeight + dp(6);
-                    linkPreviewY += diff * (1f - cell.transitionParams.animateChangeProgress);
+                    linkPreviewY = (int) (linkPreviewY + diff * (1f - cell.transitionParams.animateChangeProgress));
                 }
             } else {
                 float yProgress = 1f;
@@ -317,7 +317,7 @@ class ChatMessageLinkPreview {
                     yProgress = cell.transitionParams.animateChangeProgress;
                 }
                 if (linkPreviewY != startY) {
-                    linkPreviewY += yProgress * dp(2);
+                    linkPreviewY = (int) (linkPreviewY + yProgress * dp(2));
                 }
                 int photoWidth = width - dp(17);
                 float tx = 0;
@@ -448,9 +448,9 @@ class ChatMessageLinkPreview {
                     }
                 }
                 if (cell.transitionParams != null && cell.transitionParams.animateChange) {
-                    linkPreviewY += yProgress * (cell.transitionParams.animateToImageH + dp(6));
+                    linkPreviewY = (int) (linkPreviewY + yProgress * (cell.transitionParams.animateToImageH + dp(6)));
                 } else {
-                    linkPreviewY += yProgress * (cell.photoImage.getImageHeight() + dp(6));
+                    linkPreviewY = (int) (linkPreviewY + yProgress * (cell.photoImage.getImageHeight() + dp(6)));
                 }
             }
         }
@@ -839,7 +839,7 @@ class ChatMessageLinkPreview {
                                 if (!ignore && !AndroidUtilities.isAccessibilityScreenReaderEnabled()) {
                                     if (cell.pressedLink == null || cell.pressedLink.getSpan() != link[0]) {
                                         cell.links.removeLink(cell.pressedLink);
-                                        cell.pressedLink = new LinkSpanDrawable(link[0], cell.resourcesProvider, x, y, cell.spanSupportsLongPress(link[0]));
+                                        cell.pressedLink = new LinkSpanDrawable<>(link[0], cell.resourcesProvider, x, y, cell.spanSupportsLongPress(link[0]));
                                         cell.pressedLink.setColor(cell.hasLinkPreview && cell.linkLine != null && cell.currentMessageObject != null && !cell.currentMessageObject.isOutOwner() ? Theme.multAlpha(cell.linkLine.getColor(), .10f) : cell.getThemedColor(cell.currentMessageObject.isOutOwner() ? Theme.key_chat_outLinkSelectBackground : Theme.key_chat_linkSelectBackground));
                                         cell.linkBlockNum = -10;
                                         cell.pressedLinkType = 2;
@@ -1083,7 +1083,7 @@ class ChatMessageLinkPreview {
                         if (!ignore && !AndroidUtilities.isAccessibilityScreenReaderEnabled()) {
                             if (cell.pressedLink == null || cell.pressedLink.getSpan() != link[0]) {
                                 cell.links.removeLink(cell.pressedLink);
-                                cell.pressedLink = new LinkSpanDrawable(link[0], cell.resourcesProvider, x, y, cell.spanSupportsLongPress(link[0]));
+                                cell.pressedLink = new LinkSpanDrawable<>(link[0], cell.resourcesProvider, x, y, cell.spanSupportsLongPress(link[0]));
                                 cell.pressedLink.setColor(cell.getThemedColor(cell.currentMessageObject.isOutOwner() ? Theme.key_chat_outLinkSelectBackground : Theme.key_chat_linkSelectBackground));
                                 cell.linkBlockNum = -10;
                                 cell.pressedLinkType = 2;

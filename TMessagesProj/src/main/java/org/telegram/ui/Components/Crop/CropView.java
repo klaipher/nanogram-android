@@ -1175,7 +1175,7 @@ public class CropView extends FrameLayout implements CropAreaView.AreaViewListen
                     entity.textViewX = point[2] / canvasBitmap.getWidth();
                     entity.textViewY = point[3] / canvasBitmap.getHeight();
 
-                    entity.rotation -= (rotation + orientationOnly) * (Math.PI / 180);
+                    entity.rotation = (float) (entity.rotation - (rotation + orientationOnly) * (Math.PI / 180));
                 }
             }
 

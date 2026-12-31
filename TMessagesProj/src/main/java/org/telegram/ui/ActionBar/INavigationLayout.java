@@ -174,7 +174,7 @@ public interface INavigationLayout {
             if (fragment == null || fragment.isFinishing() || fragment.isRemovingFromStack())
                 continue;
             if (clazz.isInstance(fragment))
-                return (T) fragment;
+                return clazz.cast(fragment);
         }
         return null;
     }
@@ -313,6 +313,7 @@ public interface INavigationLayout {
         /**
          * @deprecated You should override {@link INavigationLayoutDelegate#needPresentFragment(INavigationLayout, NavigationParams)} for more fields
          */
+        @Deprecated
         default boolean needPresentFragment(BaseFragment fragment, boolean removeLast, boolean forceWithoutAnimation, INavigationLayout layout) {
             return true;
         }

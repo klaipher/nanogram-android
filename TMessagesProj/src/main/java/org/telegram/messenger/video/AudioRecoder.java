@@ -161,7 +161,7 @@ public class AudioRecoder {
                     short value = input.getNext();
                     //controlling volume
                     value = (short) (value * input.getVolume());
-                    result += value / audioInputs.size();
+                    result = (short) (result + value / audioInputs.size());
                     put = true;
                 }
             }

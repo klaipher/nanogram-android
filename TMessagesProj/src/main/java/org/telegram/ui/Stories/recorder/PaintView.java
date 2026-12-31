@@ -2913,7 +2913,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                                     }
                                     boolean isAnimatedSticker = MessageObject.isAnimatedStickerDocument(tlentity.document, true);
                                     if (isAnimatedSticker || isVideoStickerDocument(tlentity.document)) {
-                                        tlentity.subType |= isAnimatedSticker ? 1 : 4;
+                                        tlentity.subType = (byte) (tlentity.subType | (isAnimatedSticker ? 1 : 4));
                                     }
                                     if (MessageObject.isTextColorEmoji(tlentity.document)) {
                                         tlentity.subType |= 8;
@@ -2948,7 +2948,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                         mediaEntity.text = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(document, true).getAbsolutePath();
                         if (MessageObject.isAnimatedStickerDocument(document, true) || isVideoStickerDocument(document)) {
                             boolean isAnimatedSticker = MessageObject.isAnimatedStickerDocument(document, true);
-                            mediaEntity.subType |= isAnimatedSticker ? 1 : 4;
+                            mediaEntity.subType = (byte) (mediaEntity.subType | (isAnimatedSticker ? 1 : 4));
                             long duration;
                             if (isAnimatedSticker || isVideoStickerDocument(document)) {
                                 duration = stickerView.getDuration();
@@ -3005,7 +3005,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                             tlentity.documentAbsolutePath = FileLoader.getInstance(currentAccount).getPathToAttach(emojiDocument, true).getAbsolutePath();
                             boolean isAnimatedSticker = MessageObject.isAnimatedStickerDocument(tlentity.document, true);
                             if (isAnimatedSticker || isVideoStickerDocument(tlentity.document)) {
-                                tlentity.subType |= isAnimatedSticker ? 1 : 4;
+                                tlentity.subType = (byte) (tlentity.subType | (isAnimatedSticker ? 1 : 4));
                             }
                             mediaEntity.entities.add(tlentity);
                         }
@@ -3033,7 +3033,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                             tlentity.documentAbsolutePath = FileLoader.getInstance(currentAccount).getPathToAttach(emojiDocument, true).getAbsolutePath();
                             boolean isAnimatedSticker = MessageObject.isAnimatedStickerDocument(tlentity.document, true);
                             if (isAnimatedSticker || isVideoStickerDocument(tlentity.document)) {
-                                tlentity.subType |= isAnimatedSticker ? 1 : 4;
+                                tlentity.subType = (byte) (tlentity.subType | (isAnimatedSticker ? 1 : 4));
                             }
                             mediaEntity.entities.add(tlentity);
                         }
@@ -3130,7 +3130,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                                     stickerEntity.text = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(document, true).getAbsolutePath();
                                     if (MessageObject.isAnimatedStickerDocument(document, true) || isVideoStickerDocument(document)) {
                                         final boolean isAnimatedSticker = MessageObject.isAnimatedStickerDocument(document, true);
-                                        stickerEntity.subType |= isAnimatedSticker ? 1 : 4;
+                                        stickerEntity.subType = (byte) (stickerEntity.subType | (isAnimatedSticker ? 1 : 4));
                                         final long duration;
                                         RLottieDrawable lottieDrawable = imageReceiver.getLottieAnimation();
                                         if (lottieDrawable != null && (isAnimatedSticker || isVideoStickerDocument(document))) {
@@ -3157,8 +3157,8 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                                     final float dx = cx * scaleX - v.getWidth() / 2.0f * scaleX;
                                     final float dy = cy * scaleY - v.getHeight() / 2.0f * scaleY;
                                     final float a = (float) (v.getRotation() / 180.0f * Math.PI);
-                                    stickerEntity.x += dx * Math.cos(a) - dy * Math.sin(a);
-                                    stickerEntity.y += dx * Math.sin(a) + dy * Math.cos(a);
+                                    stickerEntity.x = (float) (stickerEntity.x + (dx * Math.cos(a) - dy * Math.sin(a)));
+                                    stickerEntity.y = (float) (stickerEntity.y + (dx * Math.sin(a) + dy * Math.cos(a)));
                                     stickerEntity.x += -size / 2.0f * scaleX;
                                     stickerEntity.y += -size / 2.0f * scaleY;
                                     stickerEntity.x /= entitiesView.getMeasuredWidth();
@@ -5163,8 +5163,8 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
         float height = view.getHeight() * view.getScaleY() * entitiesView.getScaleY();
 //        float px = (float) (width * Math.cos(rotation) - height * Math.sin(rotation));
 //        float py = (float) (width * Math.sin(rotation) + height * Math.cos(rotation));
-        pos[0] += width / 2;
-        pos[1] += height / 2;
+        pos[0] = (int) (pos[0] + width / 2);
+        pos[1] = (int) (pos[1] + height / 2);
         return pos;
     }
 

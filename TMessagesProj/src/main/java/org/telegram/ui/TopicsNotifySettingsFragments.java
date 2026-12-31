@@ -184,7 +184,7 @@ public class TopicsNotifySettingsFragments extends BaseFragment {
         boolean animated = !isPaused && adapter != null;
         ArrayList<Item> oldItems = null;
         if (animated) {
-            oldItems = new ArrayList();
+            oldItems = new ArrayList<>();
             oldItems.addAll(items);
         }
 

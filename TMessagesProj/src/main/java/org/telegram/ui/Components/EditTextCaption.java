@@ -864,7 +864,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
                     try {
                         captionLayout = new StaticLayout(captionFinal, getPaint(), width - size, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
                         if (captionLayout.getLineCount() > 0) {
-                            xOffset += -captionLayout.getLineLeft(0);
+                            xOffset = (int) (xOffset + -captionLayout.getLineLeft(0));
                         }
                         yOffset = (getMeasuredHeight() - captionLayout.getLineBottom(0)) / 2 + AndroidUtilities.dp(0.5f);
                     } catch (Exception e) {

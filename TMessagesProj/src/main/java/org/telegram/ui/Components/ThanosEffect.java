@@ -1247,7 +1247,7 @@ public class ThanosEffect extends TextureView {
                     retrieveMatrixValues();
                 }
 
-                time += Δt * timeScale;
+                time = (float) (time + Δt * timeScale);
 
                 GLES31.glUniformMatrix3fv(matrixHandle, 1, false, glMatrixValues, 0);
                 GLES31.glUniform1f(resetHandle, firstDraw ? 1f : 0f);

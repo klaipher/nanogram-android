@@ -164,7 +164,7 @@ public class FilterShaders {
             if (currentGaussianWeightIndex == 0) {
                 sumOfWeights += standardGaussianWeights[currentGaussianWeightIndex];
             } else {
-                sumOfWeights += 2.0 * standardGaussianWeights[currentGaussianWeightIndex];
+                sumOfWeights = (float) (sumOfWeights + 2.0 * standardGaussianWeights[currentGaussianWeightIndex]);
             }
         }
         for (int currentGaussianWeightIndex = 0; currentGaussianWeightIndex < blurRadius + 1; currentGaussianWeightIndex++) {
@@ -206,7 +206,7 @@ public class FilterShaders {
             if (currentGaussianWeightIndex == 0) {
                 sumOfWeights += standardGaussianWeights[currentGaussianWeightIndex];
             } else {
-                sumOfWeights += 2.0 * standardGaussianWeights[currentGaussianWeightIndex];
+                sumOfWeights = (float) (sumOfWeights + 2.0 * standardGaussianWeights[currentGaussianWeightIndex]);
             }
         }
         for (int currentGaussianWeightIndex = 0; currentGaussianWeightIndex < blurRadius + 1; currentGaussianWeightIndex++) {

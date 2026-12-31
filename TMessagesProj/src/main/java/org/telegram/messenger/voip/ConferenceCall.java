@@ -374,7 +374,7 @@ public class ConferenceCall {
 
     private final int[] last_offset = new int[]{ -1, -1 };
 //    private final long[] blockchainUpToDateTime = new long[]{0, 0};
-    private final LongSparseArray<byte[]>[] blocksQueue = new LongSparseArray[]{new LongSparseArray(), new LongSparseArray()};
+    private final LongSparseArray<byte[]>[] blocksQueue = Utilities.arrayOf(new LongSparseArray<>(), new LongSparseArray<>());
 
     private void readQueue(int sub_chain) {
         if (destroyed) {

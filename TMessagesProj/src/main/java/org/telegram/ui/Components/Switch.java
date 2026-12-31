@@ -517,8 +517,8 @@ public class Switch extends View implements Theme.Colorable {
                         }
                     }
                 } else if (drawIconType == 1) {
-                    tx -= AndroidUtilities.dp(10.8f) - AndroidUtilities.dp(1.3f) * progress;
-                    ty -= AndroidUtilities.dp(8.5f) - AndroidUtilities.dp(0.5f) * progress;
+                    tx = (int) (tx - (AndroidUtilities.dp(10.8f) - AndroidUtilities.dp(1.3f) * progress));
+                    ty = (int) (ty - (AndroidUtilities.dp(8.5f) - AndroidUtilities.dp(0.5f) * progress));
                     int startX2 = (int) AndroidUtilities.dpf2(4.6f) + tx;
                     int startY2 = (int) (AndroidUtilities.dpf2(9.5f) + ty);
                     int endX2 = startX2 + AndroidUtilities.dp(2);

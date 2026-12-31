@@ -663,7 +663,7 @@ public class BoostRepository {
 
         return connection.sendRequest(req, (response, error) -> {
             if (response instanceof Vector) {
-                final Vector<TLRPC.TL_premiumGiftCodeOption> vector = (Vector) response;
+                final Vector<TLRPC.TL_premiumGiftCodeOption> vector = Vector.cast(response);
                 final List<TLRPC.TL_premiumGiftCodeOption> result = new ArrayList<>();
                 final List<QueryProductDetailsParams.Product> products = new ArrayList<>();
                 for (int i = 0; i < vector.objects.size(); i++) {

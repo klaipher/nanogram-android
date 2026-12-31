@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 
+import androidx.collection.LongSparseArray;
+
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -18,6 +20,7 @@ import android.net.Uri;
 import com.carrotsearch.randomizedtesting.Xoroshiro128PlusRandom;
 
 import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.TLRPC;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -25,6 +28,8 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -582,15 +587,50 @@ public class Utilities {
         return v;
     }
 
+    @SafeVarargs
+    public static <T> T[] arrayOf(T... items) {
+        return items;
+    }
+
+    /** An array of a generic type, filled with nulls. */
+    @SafeVarargs
+    public static <T> T[] newArray(int length, T... empty) {
+        return Arrays.copyOf(empty, length);
+    }
+
+    public static ArrayList<MessageObject> messageList(Object value) {
+        // ignored: notification arguments and list items are untyped; every sender of these puts messages.
+        @SuppressWarnings("unchecked")
+        final ArrayList<MessageObject> list = (ArrayList<MessageObject>) value;
+        return list;
+    }
+
+    public static ArrayList<CharSequence> textList(Object value) {
+        // ignored: UItem.object is untyped; the tab factories put only texts there.
+        @SuppressWarnings("unchecked")
+        final ArrayList<CharSequence> list = (ArrayList<CharSequence>) value;
+        return list;
+    }
+
+    public static LongSparseArray<TLRPC.WebPage> webPages(Object value) {
+        // ignored: notification arguments are untyped; didReceivedWebpagesInUpdates sends web pages.
+        @SuppressWarnings("unchecked")
+        final LongSparseArray<TLRPC.WebPage> pages = (LongSparseArray<TLRPC.WebPage>) value;
+        return pages;
+    }
+
+    @SafeVarargs
     public static void doCallbacks(Utilities.Callback<Runnable> ...actions) {
         doCallbacks(0, actions);
     }
+    @SafeVarargs
     private static void doCallbacks(int i, Utilities.Callback<Runnable> ...actions) {
         if (actions != null && actions.length > i) {
             actions[i].run(() -> doCallbacks(i + 1, actions));
         }
     }
 
+    @SafeVarargs
     public static void raceCallbacks(Runnable onFinish, Utilities.Callback<Runnable> ...actions) {
         if (actions == null || actions.length == 0) {
             if (onFinish != null) {

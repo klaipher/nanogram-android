@@ -27,6 +27,8 @@ public class StackLinearChartView<T extends StackLinearViewData> extends BaseCha
     }
 
     @Override
+    // ignored: T is StackLinearViewData here; a subclass with its own view data (PieChartView) overrides this method.
+    @SuppressWarnings("unchecked")
     public T createLineViewData(ChartData.Line line) {
         return (T) new StackLinearViewData(line);
     }
@@ -583,7 +585,7 @@ public class StackLinearChartView<T extends StackLinearViewData> extends BaseCha
                 float xPoint = chartData.xPercentage[i] * fullWidth - offset;
                 float height = (yPercentage) * (getMeasuredHeight() - chartBottom - SIGNATURE_TEXT_HEIGHT);
                 float yPoint = getMeasuredHeight() - chartBottom - height - stackOffset;
-                stackOffset += height;
+                stackOffset = (int) (stackOffset + height);
 
                 if (j == 0) {
                     transitionParams.startX[k] = xPoint;

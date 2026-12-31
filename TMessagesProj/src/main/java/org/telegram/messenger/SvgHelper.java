@@ -1600,8 +1600,8 @@ public class SvgHelper {
                         } else {
                             scale = Math.min(desiredWidth / (float) width, desiredHeight / (float) height);
                         }
-                        width *= scale;
-                        height *= scale;
+                        width = (int) (width * scale);
+                        height = (int) (height * scale);
                     }
                     if (drawable == null) {
                         bitmap = Bitmap.createBitmap(width, height, alphaOnly ? Bitmap.Config.ALPHA_8 : Bitmap.Config.ARGB_8888);

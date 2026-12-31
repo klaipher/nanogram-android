@@ -772,7 +772,7 @@ public class EmbedBottomSheet extends BottomSheet {
                     View view = videoView.getAspectRatioView();
                     view.getLocationInWindow(position);
                     position[0] -= getLeftInset();
-                    position[1] -= containerView.getTranslationY();
+                    position[1] = (int) (position[1] - containerView.getTranslationY());
 
                     TextureView textureView = videoView.getTextureView();
                     ImageView textureImageView = videoView.getTextureImageView();
@@ -934,7 +934,7 @@ public class EmbedBottomSheet extends BottomSheet {
                 View view = videoView.getAspectRatioView();
                 view.getLocationInWindow(position);
                 position[0] -= getLeftInset();
-                position[1] -= containerView.getTranslationY();
+                position[1] = (int) (position[1] - containerView.getTranslationY());
 
                 TextureView textureView = videoView.getTextureView();
                 ImageView textureImageView = videoView.getTextureImageView();

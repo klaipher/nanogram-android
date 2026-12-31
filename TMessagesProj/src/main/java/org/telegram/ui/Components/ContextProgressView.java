@@ -22,7 +22,7 @@ public class ContextProgressView extends View implements Theme.Colorable {
     private Paint innerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Paint outerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private RectF cicleRect = new RectF();
-    private int radOffset = 0;
+    private float radOffset = 0;
     private long lastUpdateTime;
     private int currentColorType;
     private int innerKey;
@@ -98,7 +98,7 @@ public class ContextProgressView extends View implements Theme.Colorable {
         long newTime = System.currentTimeMillis();
         long dt = newTime - lastUpdateTime;
         lastUpdateTime = newTime;
-        radOffset += 360 * dt / 1000.0f;
+        radOffset = (radOffset + 360 * dt / 1000.0f) % 360;
 
         int x = getMeasuredWidth() / 2 - AndroidUtilities.dp(9);
         int y = getMeasuredHeight() / 2 - AndroidUtilities.dp(9);

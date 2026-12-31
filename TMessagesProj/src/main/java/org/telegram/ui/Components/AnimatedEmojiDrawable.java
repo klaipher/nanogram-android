@@ -319,7 +319,7 @@ public class AnimatedEmojiDrawable extends Drawable {
             ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> NotificationCenter.getInstance(currentAccount).doOnIdle(() -> AndroidUtilities.runOnUIThread(() -> {
                 HashSet<Long> loadedFromServer = new HashSet<>(loadFromServerIds);
                 if (res instanceof Vector) {
-                    ArrayList<Object> objects = ((Vector) res).objects;
+                    ArrayList<?> objects = ((Vector<?>) res).objects;
                     putToStorage(objects);
                     processDocuments(objects);
                     for (int i = 0; i < objects.size(); i++) {
@@ -336,7 +336,7 @@ public class AnimatedEmojiDrawable extends Drawable {
             })));
         }
 
-        private void putToStorage(ArrayList<Object> objects) {
+        private void putToStorage(ArrayList<?> objects) {
             MessagesStorage.getInstance(currentAccount).getStorageQueue().postRunnable(() -> {
                 SQLiteDatabase database = MessagesStorage.getInstance(currentAccount).getDatabase();
                 try {

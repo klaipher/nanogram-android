@@ -1112,7 +1112,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                             k = 1f;
                         }
                         recyclerListView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-                        measuredDy *= PullForegroundDrawable.startPullParallax - PullForegroundDrawable.endPullParallax * k;
+                        measuredDy = (int) (measuredDy * (PullForegroundDrawable.startPullParallax - PullForegroundDrawable.endPullParallax * k));
                         if (measuredDy > -1) {
                             measuredDy = -1;
                         }
@@ -2052,7 +2052,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             deleteItem.setColorKeys(Theme.key_text_RedBold, Theme.key_text_RedRegular);
             deleteItem.setMinimumWidth(160);
             deleteItem.setOnClickListener(e -> {
-                HashSet<Integer> hashSet = new HashSet();
+                HashSet<Integer> hashSet = new HashSet<>();
                 hashSet.add(topic.id);
                 deleteTopics(hashSet, this::finishPreviewFragment);
             });

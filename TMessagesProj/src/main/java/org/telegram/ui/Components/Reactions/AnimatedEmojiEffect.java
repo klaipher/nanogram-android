@@ -252,7 +252,7 @@ public class AnimatedEmojiEffect {
                 toY2 = toY1 + bounds.height();
                 duration = 1800;
             }
-            duration /= 1.75f;
+            duration = (long) (duration / 1.75f);
             mirror = Utilities.fastRandom.nextBoolean();
             randomRotation = 20 * ((Utilities.fastRandom.nextInt() % 100) / 100f);
         }

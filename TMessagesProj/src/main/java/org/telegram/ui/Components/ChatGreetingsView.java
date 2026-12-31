@@ -392,10 +392,10 @@ public class ChatGreetingsView extends LinearLayout implements Theme.Colorable {
             photoHeight = (int) maxHeight;
             photoWidth = photoHeight + dp(100);
         }
-        photoHeight *= maxWidth / photoWidth;
+        photoHeight = (int) (photoHeight * (maxWidth / photoWidth));
         photoWidth = (int) maxWidth;
         if (photoHeight > maxHeight) {
-            photoWidth *= maxHeight / photoHeight;
+            photoWidth = (int) (photoWidth * (maxHeight / photoHeight));
             photoHeight = (int) maxHeight;
         }
 

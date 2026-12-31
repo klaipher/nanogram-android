@@ -79,24 +79,24 @@ public class MaxFileSizeCell extends FrameLayout {
             public void onSeekBarDrag(boolean stop, float progress) {
                 int size = 500 * 1024;
                 if (progress <= 0.25f) {
-                    size += 524 * 1024 * (progress / 0.25f);
+                    size = (int) (size + 524 * 1024 * (progress / 0.25f));
                 } else {
                     progress -= 0.25f;
                     size += 524 * 1024;
 
                     if (progress < 0.25f) {
-                        size += 9 * 1024 * 1024 * (progress / 0.25f);
+                        size = (int) (size + 9 * 1024 * 1024 * (progress / 0.25f));
                     } else {
                         progress -= 0.25f;
                         size += 9 * 1024 * 1024;
 
                         if (progress <= 0.25f) {
-                            size += 90 * 1024 * 1024 * (progress / 0.25f);
+                            size = (int) (size + 90 * 1024 * 1024 * (progress / 0.25f));
                         } else {
                             progress -= 0.25f;
                             size += 90 * 1024 * 1024;
 
-                            size += (FileLoader.DEFAULT_MAX_FILE_SIZE - size) * (progress / 0.25f);
+                            size = (int) (size + (FileLoader.DEFAULT_MAX_FILE_SIZE - size) * (progress / 0.25f));
                         }
                     }
                 }

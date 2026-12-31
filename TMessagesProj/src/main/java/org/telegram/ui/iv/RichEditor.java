@@ -176,7 +176,7 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
         if (animateEnterViewTo == null) animateEnterViewTo = new int[2];
         animateEnterViewTo[0] = listView.getPaddingLeft();
         animateEnterViewTo[1] = listView.getPaddingTop();
-        animateEnterViewTo[0] -= animateEnterView.messageEditText.getX() - dp(16);
+        animateEnterViewTo[0] = (int) (animateEnterViewTo[0] - (animateEnterView.messageEditText.getX() - dp(16)));
     }
 
     @Override

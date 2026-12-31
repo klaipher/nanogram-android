@@ -635,6 +635,7 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
     }
 
     @Override
+    @Deprecated
     public boolean needPresentFragment(BaseFragment fragment, boolean removeLast, boolean forceWithoutAnimation, INavigationLayout layout) {
         return true;
     }

@@ -1904,7 +1904,7 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
 
         public void init() {
             if ((parentObject instanceof TLRPC.Photo || parentObject instanceof TLRPC.Document) && (this.inputStickerSets == null || this.inputStickerSets.isEmpty())) {
-                data = new ArrayList[2];
+                data = Utilities.newArray(2);
                 putStickerSet(0, null);
                 putStickerSet(1, null);
                 final TLRPC.TL_messages_getAttachedStickers req = new TLRPC.TL_messages_getAttachedStickers();
@@ -1957,7 +1957,7 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
                 return;
             }
             stickerSets = new ArrayList<>(inputStickerSets.size());
-            data = new ArrayList[inputStickerSets.size()];
+            data = Utilities.newArray(inputStickerSets.size());
             NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.groupStickersDidLoad);
             final boolean[] failed = new boolean[1];
             for (int i = 0; i < data.length; ++i) {

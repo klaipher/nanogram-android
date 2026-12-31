@@ -1099,7 +1099,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         }
         if (hasButtons) {
             if (!verticalButtons) {
-                int buttonsWidth = 0;
+                float buttonsWidth = 0;
                 TextPaint paint = new TextPaint();
                 paint.setTextSize(dp(16));
                 paint.setTypeface(AndroidUtilities.bold());

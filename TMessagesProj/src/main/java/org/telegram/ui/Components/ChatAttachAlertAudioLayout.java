@@ -247,7 +247,7 @@ public class ChatAttachAlertAudioLayout extends ChatAttachAlert.AttachAlertLayou
         }
         padding += parentAlert.getSafeInsetTop();
         padding += dp(56);
-        padding += topPanelLayout.getAnimatedHeightWithPadding(0);
+        padding = (int) (padding + topPanelLayout.getAnimatedHeightWithPadding(0));
         listView.setPadding/*WithoutRequestLayout*/(0, padding, 0, listPaddingBottom);
     }
 

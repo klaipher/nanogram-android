@@ -63,7 +63,7 @@ public class CompoundEmoji {
             code.startsWith("\uD83E\uDD1D") && // 🤝
             (code.length() == 2 || code.length() == 4 && (skinTone1 = getSkinTone(code)) >= 0)
         ) {
-            return new Pair(skinTone1, skinTone1);
+            return new Pair<>(skinTone1, skinTone1);
         }
 
         // compound handshake 🫱 + ZWJ + 🫲
@@ -75,7 +75,7 @@ public class CompoundEmoji {
             (parts[0].length() == 2 || parts[0].length() == 4 && (skinTone1 = getSkinTone(parts[0])) >= 0) &&
             (parts[1].length() == 2 || parts[1].length() == 4 && (skinTone2 = getSkinTone(parts[1])) >= 0)
         ) {
-            return new Pair(skinTone1, skinTone2);
+            return new Pair<>(skinTone1, skinTone2);
         }
 
         return null;

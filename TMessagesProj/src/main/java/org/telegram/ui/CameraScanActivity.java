@@ -430,8 +430,8 @@ public class CameraScanActivity extends BaseFragment {
 //                    Theme.DEBUG_RED.setAlpha(40);
 //                    canvas.drawPath(path, Theme.DEBUG_RED);
 
-                    sizex *= (.5f + qrAppearingValue * .5f);
-                    sizey *= (.5f + qrAppearingValue * .5f);
+                    sizex = (int) (sizex * (.5f + qrAppearingValue * .5f));
+                    sizey = (int) (sizey * (.5f + qrAppearingValue * .5f));
                     int x = cx - sizex / 2,
                         y = cy - sizey / 2;
 
@@ -522,7 +522,7 @@ public class CameraScanActivity extends BaseFragment {
         selectionPaint.setColor(ColorUtils.setAlphaComponent(Color.WHITE, 40));
         titleTextView = new TextView(context) {
             LinkPath textPath;
-            private LinkSpanDrawable<URLSpanNoUnderline> pressedLink;
+            private LinkSpanDrawable<ClickableSpan> pressedLink;
             LinkSpanDrawable.LinkCollector links = new LinkSpanDrawable.LinkCollector(this);
 
             @Override
@@ -564,7 +564,7 @@ public class CameraScanActivity extends BaseFragment {
                         if (link.length != 0) {
                             links.clear();
                             if (e.getAction() == MotionEvent.ACTION_DOWN) {
-                                pressedLink = new LinkSpanDrawable(link[0], null, e.getX(), e.getY());
+                                pressedLink = new LinkSpanDrawable<>(link[0], null, e.getX(), e.getY());
                                 pressedLink.setColor(0x2dffffff);
                                 links.addLink(pressedLink);
                                 int start = buffer.getSpanStart(pressedLink.getSpan());

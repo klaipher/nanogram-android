@@ -1953,9 +1953,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                                         int w = getMeasuredWidth() - dp(messagePaddingStart + 23 + 24);
                                         if (hasNameInMessage) {
                                             if (!TextUtils.isEmpty(messageNameString)) {
-                                                w -= currentMessagePaint.measureText(messageNameString.toString());
+                                                w = (int) (w - currentMessagePaint.measureText(messageNameString.toString()));
                                             }
-                                            w -= currentMessagePaint.measureText(": ");
+                                            w = (int) (w - currentMessagePaint.measureText(": "));
                                         }
                                         if (w > 0 && message.messageTrimmedToHighlightCut) {
                                             text = AndroidUtilities.ellipsizeCenterEnd(text, message.highlightedWords.get(0), w, currentMessagePaint, 130);
@@ -2907,7 +2907,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 }
                 if (left == 0) {
                     if (widthpx < nameWidth) {
-                        nameLeft += (nameWidth - widthpx);
+                        nameLeft = (int) (nameLeft + (nameWidth - widthpx));
                     }
                 }
             }
@@ -2954,7 +2954,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 if (left == 0) {
                     widthpx = Math.ceil(messageNameLayout.getLineWidth(0));
                     if (widthpx < messageWidth) {
-                        messageNameLeft += (messageWidth - widthpx);
+                        messageNameLeft = (int) (messageNameLeft + (messageWidth - widthpx));
                     }
                 }
             }
@@ -2982,7 +2982,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 //                        left += dp(36);
                     }
                     if (widthpx < nameWidth) {
-                        nameLeft -= (nameWidth - widthpx);
+                        nameLeft = (int) (nameLeft - (nameWidth - widthpx));
                     }
                 }
                 if (drawBotVerified) {
@@ -3004,7 +3004,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     for (int a = 0; a < lineCount; a++) {
                         left = Math.min(left, messageLayout.getLineLeft(a));
                     }
-                    messageLeft -= left;
+                    messageLeft = (int) (messageLeft - left);
                 }
             }
             if (buttonLayout != null) {
@@ -3014,7 +3014,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     for (int a = 0; a < lineCount; a++) {
                         left = Math.min(left, buttonLayout.getLineLeft(a));
                     }
-                    buttonLeft -= left;
+                    buttonLeft = (int) (buttonLeft - left);
                 }
             }
             if (typingLayout != null) {
@@ -3024,11 +3024,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     for (int a = 0; a < lineCount; a++) {
                         left = Math.min(left, typingLayout.getLineLeft(a));
                     }
-                    typingLeft -= left;
+                    typingLeft = (int) (typingLeft - left);
                 }
             }
             if (messageNameLayout != null && messageNameLayout.getLineCount() > 0) {
-                messageNameLeft -= messageNameLayout.getLineLeft(0);
+                messageNameLeft = (int) (messageNameLeft - messageNameLayout.getLineLeft(0));
             }
         }
         if (typingLayout != null && printingStringType >= 0 && typingLayout.getText().length() > 0) {
@@ -6038,9 +6038,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 int w = getMeasuredWidth() - dp(messagePaddingStart + 23 + 24);
                 if (hasNameInMessage) {
                     if (!TextUtils.isEmpty(messageNameString)) {
-                        w -= currentMessagePaint.measureText(messageNameString.toString());
+                        w = (int) (w - currentMessagePaint.measureText(messageNameString.toString()));
                     }
-                    w -= currentMessagePaint.measureText(": ");
+                    w = (int) (w - currentMessagePaint.measureText(": "));
                 }
                 if (w > 0 && message.messageTrimmedToHighlightCut) {
                     text = AndroidUtilities.ellipsizeCenterEnd(text, message.highlightedWords.get(0), w, currentMessagePaint, 130);
@@ -6154,9 +6154,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 int w = getMeasuredWidth() - dp(messagePaddingStart + 23 + 10);
                 if (hasNameInMessage) {
                     if (!TextUtils.isEmpty(messageNameString)) {
-                        w -= currentMessagePaint.measureText(messageNameString.toString());
+                        w = (int) (w - currentMessagePaint.measureText(messageNameString.toString()));
                     }
-                    w -= currentMessagePaint.measureText(": ");
+                    w = (int) (w - currentMessagePaint.measureText(": "));
                 }
                 if (w > 0) {
                     mess = AndroidUtilities.ellipsizeCenterEnd(mess, message.highlightedWords.get(0), w, currentMessagePaint, 130);

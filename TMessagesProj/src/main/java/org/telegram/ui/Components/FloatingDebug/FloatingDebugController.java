@@ -58,7 +58,7 @@ public class FloatingDebugController {
         Runnable action;
         float from;
         float to;
-        AnimationProperties.FloatProperty floatProperty;
+        AnimationProperties.FloatProperty<?> floatProperty;
 
         public DebugItem(CharSequence title, Runnable action) {
             this.type = DebugItemType.SIMPLE;

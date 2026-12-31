@@ -1897,7 +1897,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                                     ConnectionsManager.getInstance(currentAccount).sendRequest(req12, (response1, error1) -> AndroidUtilities.runOnUIThread(() -> {
                                         if (response1 instanceof Vector) {
                                             currentForm = new TL_account.authorizationForm();
-                                            Vector<TLRPC.TL_secureValue> vector = (Vector<TLRPC.TL_secureValue>) response1;
+                                            Vector<TLRPC.TL_secureValue> vector = Vector.cast(response1);
                                             for (int a = 0, size = vector.objects.size(); a < size; a++) {
                                                 currentForm.values.add(vector.objects.get(a));
                                             }
@@ -7689,7 +7689,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                         double currentTime = System.currentTimeMillis();
                         double diff = currentTime - lastCodeTime;
                         lastCodeTime = currentTime;
-                        codeTime -= diff;
+                        codeTime = (int) (codeTime - diff);
                         if (codeTime <= 1000) {
                             problemText.setVisibility(VISIBLE);
                             timeText.setVisibility(GONE);
@@ -7726,7 +7726,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                     }
                     final double currentTime = System.currentTimeMillis();
                     double diff = currentTime - lastCurrentTime;
-                    time -= diff;
+                    time = (int) (time - diff);
                     lastCurrentTime = currentTime;
                     AndroidUtilities.runOnUIThread(() -> {
                         if (time >= 1000) {

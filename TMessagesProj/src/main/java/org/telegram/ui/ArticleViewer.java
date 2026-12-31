@@ -3032,7 +3032,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                 if (w > maxWidth) {
                     float scale = maxWidth / (float) w;
                     w = maxWidth;
-                    h *= scale;
+                    h = (int) (h * scale);
                 }
                 if (parentView != null) {
                     final boolean invert = AndroidUtilities.computePerceivedBrightness(parent.getThemedColor(Theme.key_windowBackgroundWhite)) <= 0.705f;
@@ -3048,7 +3048,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                 if (w > maxWidth) {
                     float scale = maxWidth / (float) w;
                     w = maxWidth;
-                    h *= scale;
+                    h = (int) (h * scale);
                 }
                 if (parentView != null) {
                     spannableStringBuilder.setSpan(new TextPaintImageReceiverSpan(parentView, webPhoto, page, w, h, false, false), 0, spannableStringBuilder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -3739,7 +3739,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                                         if (parent.pressedLink != null) {
                                             parent.links.removeLink(parent.pressedLink);
                                         }
-                                        parent.pressedLink = new LinkSpanDrawable(selectedLink, null, x, y);
+                                        parent.pressedLink = new LinkSpanDrawable<>(selectedLink, null, x, y);
                                         parent.pressedLink.setColor(parent.getThemedColor(Theme.key_windowBackgroundWhiteLinkSelection) & 0x33ffffff);
                                         parent.links.addLink(parent.pressedLink, parent.pressedLinkOwnerLayout);
                                         try {
@@ -11919,7 +11919,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
             if (drawImage) {
                 int imageWidth = dp(44);
                 imageView.setImageCoords(width - imageWidth - dp(8), dp(8), imageWidth, imageWidth);
-                availableWidth -= imageView.getImageWidth() + dp(6);
+                availableWidth = (int) (availableWidth - (imageView.getImageWidth() + dp(6)));
             }
 
             int height = dp(18);

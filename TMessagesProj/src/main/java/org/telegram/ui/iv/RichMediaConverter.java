@@ -123,15 +123,15 @@ public class RichMediaConverter implements NotificationCenter.NotificationCenter
                 width = height;
                 height = temp;
             }
-            width *= entry.cropState.cropPw;
-            height *= entry.cropState.cropPh;
+            width = (int) (width * entry.cropState.cropPw);
+            height = (int) (height * entry.cropState.cropPh);
         }
         float scale = Math.max(width / maxSize, height / maxSize);
         if (scale < 1) {
             scale = 1;
         }
-        width /= scale;
-        height /= scale;
+        width = (int) (width / scale);
+        height = (int) (height / scale);
         if (width % 16 != 0) {
             width = Math.max(1, Math.round(width / 16.0f)) * 16;
         }

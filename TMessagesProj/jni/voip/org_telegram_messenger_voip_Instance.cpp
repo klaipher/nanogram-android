@@ -464,7 +464,7 @@ DataSaving parseDataSaving(JNIEnv *env, jint dataSaving) {
             throwNewJavaIllegalArgumentException(env, "DATA_SAVING_ROAMING is not supported");
             return DataSaving::Never;
         default:
-            throwNewJavaIllegalArgumentException(env, "Unknown data saving constant: " + dataSaving);
+            throwNewJavaIllegalArgumentException(env, ("Unknown data saving constant: " + std::to_string(dataSaving)).c_str());
             return DataSaving::Never;
     }
 }
@@ -718,11 +718,8 @@ JNIEXPORT jlong JNICALL Java_org_telegram_messenger_voip_NativeInstance_makeGrou
                 unsigned int size = ssrcs.size();
                 jintArray intArray = env->NewIntArray(size);
 
-                jint intFill[size];
-                for (int a = 0; a < size; a++) {
-                    intFill[a] = ssrcs[a];
-                }
-                env->SetIntArrayRegion(intArray, 0, size, intFill);
+                std::vector<jint> intFill(ssrcs.begin(), ssrcs.end());
+                env->SetIntArrayRegion(intArray, 0, size, intFill.data());
 
                 jobject globalRef = ((AndroidContext *) platformContext.get())->getJavaGroupInstance();
                 env->CallVoidMethod(globalRef, env->GetMethodID(NativeInstanceClass, "onParticipantDescriptionsRequired", "(J[I)V"), (jlong) task.get(), intArray);

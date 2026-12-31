@@ -3679,7 +3679,10 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
 
             @Override
             public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
-                ((Tabs) view).set(item.id, (ArrayList<CharSequence>) item.object, item.intValue, (Utilities.Callback<Integer>) item.object2);
+                // ignored: UItem.object2 is untyped; asTabs() puts this callback there.
+                @SuppressWarnings("unchecked")
+                final Utilities.Callback<Integer> whenTabSelected = (Utilities.Callback<Integer>) item.object2;
+                ((Tabs) view).set(item.id, Utilities.textList(item.object), item.intValue, whenTabSelected);
             }
 
             public static UItem asTabs(int id, ArrayList<CharSequence> tabs, int selected, Utilities.Callback<Integer> whenTabSelected) {
@@ -3707,7 +3710,7 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
             public boolean equals(UItem a, UItem b) {
                 return (
                     a.id == b.id &&
-                    eq((ArrayList<CharSequence>) a.object, (ArrayList<CharSequence>) b.object)
+                    eq(Utilities.textList(a.object), Utilities.textList(b.object))
                 );
             }
 

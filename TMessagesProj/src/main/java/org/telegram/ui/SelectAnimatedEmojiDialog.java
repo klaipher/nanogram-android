@@ -195,7 +195,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     public SelectAnimatedEmojiDialog.onRecentClearedListener onRecentClearedListener;
     private boolean isAttached;
     HashSet<ReactionsLayoutInBubble.VisibleReaction> selectedReactions = new HashSet<>();
-    HashSet<Long> selectedDocumentIds = new HashSet();
+    HashSet<Long> selectedDocumentIds = new HashSet<>();
     public Paint selectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     public Paint selectorAccentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Drawable forumIconDrawable;

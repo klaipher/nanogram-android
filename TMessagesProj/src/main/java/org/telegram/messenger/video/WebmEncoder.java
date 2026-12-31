@@ -112,7 +112,7 @@ public class WebmEncoder {
         long fileSize = params.cacheFile.length();
         if (triesLeft > 0 && fileSize > maxFileSize) {
             int oldBitrate = params.bitrate;
-            params.bitrate *= ((float) maxFileSize / fileSize) * .9f;
+            params.bitrate = (int) (params.bitrate * (((float) maxFileSize / fileSize) * .9f));
             params.cacheFile.delete();
             FileLog.d("webm encoded too much, got " + fileSize + ", old bitrate = " + oldBitrate + " new bitrate = " + params.bitrate);
             return convert(params, triesLeft - 1);
@@ -397,7 +397,7 @@ public class WebmEncoder {
                 if (entity.type == VideoEditedInfo.MediaEntity.TYPE_PHOTO && entity.bitmap != null) {
                     entity.roundRadius = AndroidUtilities.dp(12) / (float) Math.min(entity.viewWidth, entity.viewHeight);
                     Pair<Integer, Integer> orientation = AndroidUtilities.getImageOrientation(entity.text);
-                    entity.rotation -= Math.toRadians(orientation.first);
+                    entity.rotation = (float) (entity.rotation - Math.toRadians(orientation.first));
                     if ((orientation.first / 90 % 2) == 1) {
                         float cx = entity.x + entity.width / 2f, cy = entity.y + entity.height / 2f;
 

@@ -529,7 +529,7 @@ public class InviteLinkBottomSheet extends BottomSheet {
         ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
             AndroidUtilities.runOnUIThread(() -> {
                 if (response instanceof Vector) {
-                    Vector<TLRPC.User> vector = (Vector<TLRPC.User>) response;
+                    Vector<TLRPC.User> vector = Vector.cast(response);
                     if (vector.objects.isEmpty()) return;
                     TLRPC.User user = vector.objects.get(0);
                     users.put(invite.admin_id, user);

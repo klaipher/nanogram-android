@@ -319,7 +319,7 @@ public class GestureDetector2 {
                             final long longPressTimeout = ViewConfiguration.getLongPressTimeout();
                             mHandler.sendMessageDelayed(mHandler.obtainMessage(LONG_PRESS, 0, 0), (long) (longPressTimeout * multiplier));
                         }
-                        slopSquare *= multiplier * multiplier;
+                        slopSquare = (int) (slopSquare * (multiplier * multiplier));
                     }
 
                     if (distance > slopSquare) {

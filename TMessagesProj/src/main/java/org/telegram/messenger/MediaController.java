@@ -7170,7 +7170,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             minCompressFactor = 0.7f;
         }
         int remeasuredBitrate = (int) (originalBitrate / (Math.min(originalHeight / (float) (height), originalWidth / (float) (width))));
-        remeasuredBitrate *= compressFactor;
+        remeasuredBitrate = (int) (remeasuredBitrate * compressFactor);
         int minBitrate = (int) (getVideoBitrateWithFactor(minCompressFactor) / (1280f * 720f / (width * height)));
         if (originalBitrate < minBitrate) {
             return remeasuredBitrate;

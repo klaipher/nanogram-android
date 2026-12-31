@@ -1287,7 +1287,7 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
                 @Override
                 public boolean onTouchEvent(MotionEvent event) {
                     if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                        LinkSpanDrawable link = new LinkSpanDrawable(null, resourcesProvider, event.getX(), event.getY());
+                        LinkSpanDrawable<?> link = new LinkSpanDrawable<>(null, resourcesProvider, event.getX(), event.getY());
                         link.setColor(Theme.multAlpha(getThemedColor(Theme.key_player_actionBarSubtitle), .1175f));
                         LinkPath path = link.obtainNewPath();
                         if (LocaleController.isRTL) {

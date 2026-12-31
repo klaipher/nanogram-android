@@ -191,7 +191,7 @@ public class HintView extends FrameLayout {
         int centerX;
         if (currentType == TYPE_NOSOUND) {
             ImageReceiver imageReceiver = cell.getPhotoImage();
-            top += imageReceiver.getImageY();
+            top = (int) (top + imageReceiver.getImageY());
             int height = (int) imageReceiver.getImageHeight();
             int bottom = top + height;
             int parentHeight = parentView.getMeasuredHeight();
