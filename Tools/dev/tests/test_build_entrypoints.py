@@ -77,3 +77,13 @@ class BuildEntrypointsTests(unittest.TestCase):
         launcher = (ROOT / "Tools/dev/ng").read_text()
         self.assertRegex(pins, r"(?m)^meson=[0-9]+[.][0-9]+[.][0-9]+$")
         self.assertIn('"MESON_VERSION": TC["meson"]', launcher)
+
+    def test_tdlib_host_links_keep_object_flags_on_the_device_only(self):
+        script = (ROOT / "TMessagesProj/jni/prebuild/build_tdlib.sh").read_text()
+        host, device = script.split("for abi in $ABIS; do", 1)
+        for policy in ("CMP0156", "CMP0179"):
+            self.assertIn(f"-DCMAKE_POLICY_DEFAULT_{policy}=NEW", host)
+        for language in ("C", "CXX"):
+            flags = "CMAKE_REPRO_" + language + "_FLAGS"
+            self.assertIn("${" + flags + "//-fno-ident/}", host)
+            self.assertIn("$" + flags + " $(nanogram_hardening_cflags", device)
