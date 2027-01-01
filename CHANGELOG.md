@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- 2027-01-01. (5d67ca526) shared 34074ea8a → 704011410. Recorded the Mac inspector and library revision in the common dependency manifest. No change to the Android application.
+
 - 2027-01-01. (f3e10b084) shared 8eae34b1b → 34074ea8a. Recorded the Mac editor initial panel sizes in the common dependency manifest. No change to the Android application.
 
 - 2027-01-01. (5cb72a764) shared 739fdfaa9 → 8eae34b1b. Updated only the Mac editor revision in the common dependency manifest. No change to the Android application.
