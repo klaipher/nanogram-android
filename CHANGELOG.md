@@ -5,6 +5,8 @@ Newest first: version, build number, date, commit; what changed and how.
 
 ## Unreleased
 
+- 2027-01-01. (5cb72a764) shared 739fdfaa9 → 8eae34b1b. Updated only the Mac editor revision in the common dependency manifest. No change to the Android application.
+
 - 2027-01-01. (`191f9aea`) twidget ab61acd58 → 0d7236dad and shared f444855ff → 739fdfaa9. Only the Apple package manifest and fork records changed. Android uses the same native sources.
 
 - 2027-01-01. (`a6e0f86b`) TDLib host generator links let CMake remove duplicate static libraries. Android target objects keep the full reproducibility and hardening flags.
